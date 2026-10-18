@@ -13,8 +13,6 @@ Type or paste an IELTS Academic Task 2 question and essay, receive four criterio
 - **Presentation outline:** [docs/presentation.md](docs/presentation.md).
 - **Official requirements:** [AC215 Milestone 2](https://harvard-iacs.github.io/2026-AC215/milestone2/).
 
-This submission integrates the current `bei-li` implementation, Dimitris' Windows launcher and instructions, and the application screenshots from the existing `milestone2` branch. The member branches and their histories remain available; `main` remains the empty shared workspace.
-
 ## Run the complete pipeline
 
 Prerequisites: Docker with Compose v2, Python 3, make on Linux/macOS, an authorized gcloud login, and a Google Cloud project with billing and Vertex AI access. Follow [setup instructions](docs/setup.md) before the launch command:
