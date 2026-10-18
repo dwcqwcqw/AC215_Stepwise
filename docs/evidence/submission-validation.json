@@ -1,0 +1,38 @@
+{
+  "checked_on": "2026-10-18",
+  "submission_branch": "milestone2",
+  "repository": "https://github.com/dwcqwcqw/AC215_Stepwise",
+  "integrated_heads": {
+    "bei-li": "927471ebbf5c527d313e0e3bab63696a0a45f514",
+    "dimitris-pipinis": "1dc0803fbf4682468b955eb0dfdd5283a0062a3e",
+    "previous_milestone2": "5f35c419b81a42bbdecd27c31ef1ad93fc7ff0c3",
+    "main_ernest_xiahui_empty_workspace": "22b7742edf3d90e7d27bee92ffedf847c58c8bfe"
+  },
+  "verification": {
+    "python_unit_tests": {
+      "passed": 179,
+      "failed": 0,
+      "provider_calls": false
+    },
+    "javascript_tests": {
+      "passed": 6,
+      "failed": 0
+    },
+    "production_readiness": {
+      "status": "ready",
+      "points": 359,
+      "index_id": "34ed51cdcb06ed7c",
+      "model": "gemini-3.8-flash",
+      "fallback_model": "gemini-3.5-flash",
+      "prompt_version": "official-rubric-v6.4-target-grounded-commentary"
+    },
+    "new_paid_inference_run": false
+  },
+  "artifacts": {
+    "report": "docs/Stepwise_MS2_Report.pdf",
+    "report_markdown": "docs/report.md",
+    "application_screenshots": "docs/wireframe image",
+    "prior_real_provider_release": "docs/evidence/target-commentary-release.json"
+  },
+  "scope": "Submission-time checks verify merged source, local tests, and deployed rubric readiness. Existing model-backed receipts document real inference. Windows execution was contributed separately and was not executed on this macOS validation host."
+}
