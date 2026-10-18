@@ -18,7 +18,7 @@ Vercel hosts the UI and a same-origin gateway. A restricted, short-lived OIDC id
 | --- | --- | --- |
 | [`bei-li`](https://github.com/dwcqwcqw/stepwise/tree/bei-li) | Bei Li; default view | Complete implementation, report and evidence |
 | [`ernest-ferdian`](https://github.com/dwcqwcqw/stepwise/tree/ernest-ferdian) | Ernest Ferdian | Empty workspace |
-| [`dimitris-pipinis`](https://github.com/dwcqwcqw/stepwise/tree/dimitris-pipinis) | Dimitris Pipinis | Empty workspace |
+| [`dimitris-pipinis`](https://github.com/dwcqwcqw/stepwise/tree/dimitris-pipinis) | Dimitris Pipinis | Complete implementation (added script run.cmd to run pipeline in  Windows) + instructions for running in Windows|
 | [`xiahui-huang`](https://github.com/dwcqwcqw/stepwise/tree/xiahui-huang) | Xiahui Huang | Empty workspace |
 | [`main`](https://github.com/dwcqwcqw/stepwise/tree/main) | Shared team integration | Empty workspace |
 | [`milestone2`](https://github.com/dwcqwcqw/stepwise/tree/milestone2) | Existing course delivery snapshot | Preserved implementation and submission artifacts |
@@ -32,6 +32,7 @@ See [setup instructions](docs/setup.md) for authorized Google Cloud configuratio
 ```bash
 make run
 ```
+On Windows, first see [Running the pipeline in Windows](#running-the-pipeline-in-windows).
 
 [Official milestone requirements](https://harvard-iacs.github.io/2026-AC215/milestone2/) · [Application design](docs/application.md) · [Sources and coverage](docs/data.md) · [Engineering decisions](docs/decisions.md) · [Evidence](docs/evidence/README.md)
 
@@ -52,6 +53,42 @@ flowchart LR
 ```
 
 Five custom Dockerfiles, five `pyproject.toml`/`uv.lock` pairs and upstream Qdrant are composed in `compose.yaml`. Source locks, chunk manifests, embedding fingerprints and model-call receipts identify what each stage used.
+
+
+## Running the pipeline in Windows
+
+Prerequisites: Docker Desktop (running), Git, Python 3, the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install), and a Google Cloud project with billing and the Vertex AI API enabled. Run all commands in PowerShell from the repository folder.
+
+Run steps A and B below once:
+
+**Step A**
+Create a file called `.env` in the repository folder (Docker compose reads it automatically).
+
+```
+GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
+GOOGLE_CLOUD_LOCATION=global
+GEMINI_MODEL=gemini-3.5-flash
+STEPWISE_AUTH_DIR=./runtime/auth
+```
+**Step B**
+
+Sign in to Google (use `gcloud.cmd`, not `gcloud`):
+
+```powershell
+gcloud.cmd auth login
+gcloud.cmd config set project YOUR_PROJECT_ID
+```
+
+**Note**: If several Google accounts are signed in to your browser, the sign-in page may fail. In this case, copy the link that `gcloud.cmd auth login` prints in PowerShell and paste it into a Chrome window signed in only with the account that has access to the Google Cloud project. Keep PowerShell open while you sign in.
+
+
+**Step C**
+
+This needs to be executed every time. It runs the pipeline end to end. This is the equivalent of `make run`.
+
+```powershell
+scripts\run.cmd
+```
 
 ## Official assessment knowledge
 
