@@ -1,0 +1,132 @@
+"""MS3 essay data: schema checks, audit, cleaning and prompt-grouped splits.
+
+Pure Python (no pandas), so the rules are unit-tested with the existing suite.
+The dataset is a training candidate only; it never enters the official rubric index.
+"""
+import hashlib
+import re
+from collections import Counter
+from decimal import Decimal, ROUND_HALF_UP
+
+# Dataset column -> Stepwise criterion. The source names the first criterion
+# "task_achievement" (the Task 1 name); every essay answers a Task 2 question,
+# so it is mapped to Task Response. The audit records this assumption.
+SCORE_COLUMNS = {
+    'TR': 'task_achievement_band',
+    'CC': 'coherence_cohesion_band',
+    'LR': 'lexical_resource_band',
+    'GRA': 'grammatical_range_band',
+}
+REQUIRED_COLUMNS = ['essay_id', 'topic', 'question', 'essay_text', 'overall_band', *SCORE_COLUMNS.values()]
+SPLITS = ('train', 'val', 'test')
+
+
+def normalize(text) -> str:
+    """Lower-case letters and digits only: catches copies that differ in spacing or punctuation."""
+    return re.sub(r'[^a-z0-9]+', ' ', str(text or '').lower()).strip()
+
+
+def half_up(value: float) -> float:
+    """Nearest half band, .25 and .75 rounding up (as the app's score_summary)."""
+    return float((Decimal(str(value)) * 2).quantize(Decimal('1'), rounding=ROUND_HALF_UP) / 2)
+
+
+def check_schema(columns) -> None:
+    missing = [c for c in REQUIRED_COLUMNS if c not in columns]
+    if missing: raise ValueError(f'Essay dataset is missing columns: {missing}')
+
+
+def _scores(row):
+    return {code: row.get(column) for code, column in SCORE_COLUMNS.items()}
+
+
+def _valid_band(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 9
+
+
+def audit(rows) -> dict:
+    """Facts about the raw data; nothing is removed here."""
+    scores = [_scores(r) for r in rows]
+    complete = [s for s in scores if all(_valid_band(v) for v in s.values())]
+    half = [s for s in complete if any(float(v) % 1 for v in s.values())]
+    consistent = sum(1 for r, s in zip(rows, scores) if all(_valid_band(v) for v in s.values())
+                     and half_up(sum(float(v) for v in s.values()) / 4) == float(r.get('overall_band')))
+    essays = Counter(normalize(r.get('essay_text')) for r in rows)
+    questions = Counter(normalize(r.get('question')) for r in rows)
+    words = sorted(len(str(r.get('essay_text') or '').split()) for r in rows)
+    return {
+        'rows': len(rows),
+        'missing_text': sum(1 for r in rows if not str(r.get('essay_text') or '').strip() or not str(r.get('question') or '').strip()),
+        'invalid_scores': len(rows) - len(complete),
+        'half_band_criterion_rows': len(half),
+        'half_band_by_criterion': {c: sum(1 for s in complete if float(s[c]) % 1) for c in SCORE_COLUMNS},
+        'overall_matches_criteria_mean': consistent,
+        'overall_mismatch': len(complete) - consistent,
+        'duplicate_essays_normalized': sum(n - 1 for n in essays.values() if n > 1),
+        'distinct_questions_normalized': len(questions),
+        'largest_question_groups': [n for _, n in questions.most_common(5)],
+        'topics': len({r.get('topic') for r in rows}),
+        'word_count': {'min': words[0], 'median': words[len(words) // 2], 'max': words[-1]} if words else {},
+        'score_values': {c: sorted({float(s[c]) for s in complete}) for c in SCORE_COLUMNS},
+        'criterion_mapping': 'task_achievement_band -> TR (Task 2 essays; the column uses the Task 1 name)',
+    }
+
+
+def clean(rows, *, drop_half_bands=True) -> tuple[list[dict], dict]:
+    """Return training records and the count removed by each rule, in order."""
+    removed = Counter(); kept = []; seen = set()
+    for r in rows:
+        essay = str(r.get('essay_text') or '').strip(); question = str(r.get('question') or '').strip()
+        scores = _scores(r)
+        if not essay or not question: removed['missing_text'] += 1; continue
+        if not all(_valid_band(v) for v in scores.values()): removed['invalid_scores'] += 1; continue
+        # Official criterion scores are whole bands; half-band criterion labels are not
+        # IELTS-shaped and are excluded by default (decision recorded in the manifest).
+        if drop_half_bands and any(float(v) % 1 for v in scores.values()): removed['half_band_criterion'] += 1; continue
+        key = normalize(essay)
+        if key in seen: removed['duplicate_essay'] += 1; continue
+        seen.add(key)
+        labels = {c: float(v) for c, v in scores.items()}
+        kept.append({
+            'essay_id': str(r['essay_id']), 'topic': str(r.get('topic') or ''), 'question': question, 'essay': essay,
+            'group': hashlib.sha256(normalize(question).encode()).hexdigest()[:16],
+            'scores': labels, 'overall': half_up(sum(labels.values()) / 4),
+            'overall_listed': float(r['overall_band']), 'word_count': len(essay.split()),
+        })
+    return kept, dict(removed)
+
+
+def split(records, *, seed=215, fractions=(0.8, 0.1, 0.1), max_eval_group_share=0.02) -> dict:
+    """Assign whole question groups to train/val/test, so no question is in two splits.
+
+    Groups are ordered by a seeded hash (deterministic on any machine). Test and
+    validation are filled first up to their target size; groups larger than
+    max_eval_group_share of the data always go to train, so one prompt cannot
+    dominate evaluation.
+    """
+    if abs(sum(fractions) - 1) > 1e-9: raise ValueError('Split fractions must sum to 1')
+    groups = {}
+    for record in records: groups.setdefault(record['group'], []).append(record)
+    order = sorted(groups, key=lambda g: hashlib.sha256(f'{seed}:{g}'.encode()).hexdigest())
+    total = len(records); cap = max_eval_group_share * total
+    target = {'test': fractions[2] * total, 'val': fractions[1] * total}
+    result = {name: [] for name in SPLITS}
+    for group in order:
+        members = groups[group]
+        destination = 'train'
+        if len(members) <= cap:
+            for name in ('test', 'val'):
+                if len(result[name]) + len(members) <= target[name]: destination = name; break
+        result[destination].extend(members)
+    for name in SPLITS: result[name].sort(key=lambda r: (r['group'], r['essay_id']))
+    return result
+
+
+def check_split(splits) -> None:
+    """No essay or question group may appear in more than one split."""
+    seen_groups = {}; seen_ids = set()
+    for name, rows in splits.items():
+        for r in rows:
+            if r['essay_id'] in seen_ids: raise ValueError(f"Essay {r['essay_id']} appears in two splits")
+            seen_ids.add(r['essay_id'])
+            if seen_groups.setdefault(r['group'], name) != name: raise ValueError('A question group appears in two splits')

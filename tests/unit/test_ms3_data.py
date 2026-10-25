@@ -1,0 +1,60 @@
+import pytest
+from shared.ms3_data import audit, check_schema, check_split, clean, half_up, normalize, split
+
+
+def row(i, question='Q', essay=None, tr=7, cc=6, lr=7, gra=6, overall=6.5):
+    return {'essay_id': str(i), 'topic': 'T', 'question': question, 'essay_text': essay or f'Essay number {i} text.',
+            'overall_band': overall, 'task_achievement_band': tr, 'coherence_cohesion_band': cc,
+            'lexical_resource_band': lr, 'grammatical_range_band': gra}
+
+
+def test_schema_requires_score_columns():
+    check_schema(list(row(1)))
+    with pytest.raises(ValueError, match='missing columns'): check_schema(['essay_id', 'essay_text'])
+
+
+def test_normalize_and_half_up():
+    assert normalize('  Hello, World!\n') == 'hello world'
+    assert half_up(6.25) == 6.5 and half_up(6.75) == 7.0 and half_up(6.5) == 6.5
+
+
+def test_clean_drops_half_bands_duplicates_and_invalid():
+    rows = [row(1), row(2, tr=6.5), row(3, essay='Essay number 1 text!'), row(4, gra=10), row(5, essay=' ')]
+    kept, removed = clean(rows)
+    assert [r['essay_id'] for r in kept] == ['1']
+    assert removed == {'half_band_criterion': 1, 'duplicate_essay': 1, 'invalid_scores': 1, 'missing_text': 1}
+    assert kept[0]['scores'] == {'TR': 7.0, 'CC': 6.0, 'LR': 7.0, 'GRA': 6.0} and kept[0]['overall'] == 6.5
+
+
+def test_clean_can_keep_half_bands():
+    kept, removed = clean([row(1, tr=6.5)], drop_half_bands=False)
+    assert len(kept) == 1 and not removed
+
+
+def test_audit_counts_without_removing():
+    facts = audit([row(1), row(2, tr=6.5, overall=6.5), row(3, essay='essay number 1 TEXT')])
+    assert facts['rows'] == 3 and facts['half_band_criterion_rows'] == 1 and facts['duplicate_essays_normalized'] == 1
+    assert facts['half_band_by_criterion']['TR'] == 1
+
+
+def test_split_keeps_question_groups_together_and_is_deterministic():
+    records, _ = clean([row(i, question=f'Question {i % 40}') for i in range(400)])
+    # 40 groups of 10 essays; a 5% cap (20 essays) lets them enter validation and test.
+    first, second = split(records, seed=7, max_eval_group_share=0.05), split(records, seed=7, max_eval_group_share=0.05)
+    assert first == second
+    check_split(first)
+    assert sum(len(v) for v in first.values()) == 400
+    assert 0 < len(first['test']) <= 40 and 0 < len(first['val']) <= 40
+
+
+def test_large_question_groups_stay_in_training():
+    records, _ = clean([row(i, question='Huge' if i < 100 else f'Q{i}') for i in range(300)])
+    result = split(records, max_eval_group_share=0.02)
+    huge = records[0]['group']
+    assert all(r['group'] == huge for r in result['train'] if r['question'] == 'Huge')
+    assert not any(r['question'] == 'Huge' for r in result['test'] + result['val'])
+
+
+def test_check_split_rejects_shared_group():
+    a = {'essay_id': '1', 'group': 'g'}; b = {'essay_id': '2', 'group': 'g'}
+    with pytest.raises(ValueError, match='question group'): check_split({'train': [a], 'val': [], 'test': [b]})

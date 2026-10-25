@@ -69,3 +69,29 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+  # MS3 services: started only with `docker compose --profile ms3 ...`, never by `make run`.
+  essays:
+    profiles: ["ms3"]
+    build: {context: ., dockerfile: services/essays/Dockerfile}
+    environment:
+      <<: *environment
+      MS3_SPLIT_SEED: ${MS3_SPLIT_SEED:-215}
+      MS3_DROP_HALF_BANDS: ${MS3_DROP_HALF_BANDS:-1}
+    volumes: *data
+  train:
+    profiles: ["ms3"]
+    build: {context: ., dockerfile: services/train/Dockerfile}
+    environment:
+      <<: *environment
+      HF_HOME: /cache/huggingface
+      WANDB_API_KEY: ${WANDB_API_KEY:-}
+      WANDB_MODE: ${WANDB_MODE:-disabled}
+      WANDB_ENTITY: ${WANDB_ENTITY:-}
+      GIT_COMMIT: ${GIT_COMMIT:-}
+    volumes:
+      - ./runtime/data:/data
+      - ./runtime/artifacts:/artifacts
+      - ./runtime/model-cache:/cache
+    command: ["python", "services/train/train.py", "--config", "services/train/configs/smoke.yaml"]
+    depends_on:
+      essays: {condition: service_completed_successfully}

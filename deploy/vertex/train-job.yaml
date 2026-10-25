@@ -1,0 +1,26 @@
+# Vertex AI custom job for the full MS3 run (one NVIDIA L4).
+# Replace the four <...> values, then:
+#   gcloud ai custom-jobs create --region=us-central1 --display-name=stepwise-qwen3-4b-lora \
+#     --config=deploy/vertex/train-job.yaml --service-account=<training service account email>
+workerPoolSpecs:
+  - machineSpec:
+      machineType: g2-standard-8
+      acceleratorType: NVIDIA_L4
+      acceleratorCount: 1
+    replicaCount: 1
+    diskSpec:
+      bootDiskType: pd-ssd
+      bootDiskSizeGb: 100
+    containerSpec:
+      imageUri: <REGION>-docker.pkg.dev/<PROJECT>/stepwise/train:<TAG>
+      args:
+        - --config=services/train/configs/qwen3-4b-lora.yaml
+        - --data-dir=gs://<BUCKET>/ms3/processed
+        - --output-dir=gs://<BUCKET>/ms3/models
+      env:
+        - name: WANDB_MODE
+          value: online
+        - name: WANDB_SECRET
+          value: projects/<PROJECT>/secrets/wandb-api-key/versions/latest
+        - name: HF_HOME
+          value: /tmp/huggingface
