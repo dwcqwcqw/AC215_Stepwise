@@ -66,6 +66,66 @@ def question_families(questions, threshold=0.5) -> dict:
     return {text: hashlib.sha256(group[0].encode()).hexdigest()[:16] for group in members.values() for text in group}
 
 
+def merge_families(family: dict, pairs) -> dict:
+    """Merge families given as pairs of family IDs (transitively); returns a new {text: family ID}.
+
+    A merged family's ID is again the hash of its alphabetically first text, so it is order-independent.
+    """
+    parent = {f: f for f in set(family.values())}
+
+    def root(f):
+        while parent[f] != f:
+            parent[f] = parent[parent[f]]; f = parent[f]
+        return f
+
+    for a, b in pairs: parent[root(a)] = root(b)
+    members = {}
+    for text in sorted(family): members.setdefault(root(family[text]), []).append(text)
+    return {text: hashlib.sha256(group[0].encode()).hexdigest()[:16] for group in members.values() for text in group}
+
+
+def family_representatives(questions, family: dict) -> dict:
+    """{family ID: its most common wording} (whitespace collapsed, original case), e.g. for embedding."""
+    wordings = {}
+    for q in questions:
+        wordings.setdefault(family[normalize(q)], Counter())[' '.join(str(q).split())] += 1
+    return {f: c.most_common(1)[0][0] for f, c in sorted(wordings.items())}
+
+
+def similar_family_pairs(vectors: dict, threshold: float) -> list:
+    """Pairs of families whose embedding vectors have cosine similarity >= threshold: [(id_a, id_b, cosine)].
+
+    Catches rewordings of one prompt that share too few characters for question_families.
+    """
+    ids = sorted(vectors)
+    unit = {}
+    for f in ids:
+        length = sum(x * x for x in vectors[f]) ** 0.5 or 1.0
+        unit[f] = [x / length for x in vectors[f]]
+    pairs = []
+    for i, a in enumerate(ids):
+        for b in ids[i + 1:]:
+            cosine = sum(x * y for x, y in zip(unit[a], unit[b]))
+            if cosine >= threshold: pairs.append((a, b, round(cosine, 4)))
+    return pairs
+
+
+def apply_merge_groups(family: dict, groups) -> dict:
+    """Apply reviewed merges: each group is a list of question texts that must form one family.
+
+    Stops if a listed text is not in the data, so the reviewed list cannot silently go stale.
+    """
+    pairs = []
+    for group in groups:
+        ids = []
+        for text in group:
+            key = normalize(text)
+            if key not in family: raise ValueError(f'Prompt merge list names a question not in the data: {text[:80]}')
+            ids.append(family[key])
+        pairs += [(ids[0], other) for other in ids[1:]]
+    return merge_families(family, pairs)
+
+
 def check_schema(columns) -> None:
     missing = [c for c in REQUIRED_COLUMNS if c not in columns]
     if missing: raise ValueError(f'Essay dataset is missing columns: {missing}')
@@ -79,12 +139,13 @@ def _valid_band(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 9
 
 
-def audit(rows, *, question_similarity=0.5) -> dict:
-    """Facts about the raw data; nothing is removed here."""
+def audit(rows, *, question_similarity=0.5, family=None) -> dict:
+    """Facts about the raw data; nothing is removed here. `family` ({text: family ID}) overrides the grouping."""
     scores = [_scores(r) for r in rows]
     families = Counter()
-    if question_similarity:
+    if family is None and question_similarity:
         family = question_families([r.get('question') for r in rows], question_similarity)   # computed once
+    if family is not None:
         families = Counter(family[normalize(r.get('question'))] for r in rows)
     complete = [s for s in scores if all(_valid_band(v) for v in s.values())]
     half = [s for s in complete if any(float(v) % 1 for v in s.values())]
@@ -113,11 +174,13 @@ def audit(rows, *, question_similarity=0.5) -> dict:
     }
 
 
-def clean(rows, *, drop_half_bands=True, question_similarity=0.5) -> tuple[list[dict], dict]:
+def clean(rows, *, drop_half_bands=True, question_similarity=0.5, family=None) -> tuple[list[dict], dict]:
     """Return training records and the count removed by each rule, in order.
 
-    Each record's `group` identifies its question family (question_families), so the split keeps
-    every variant of a prompt in one split; question_similarity=None groups identical texts only.
+    Each record's `group` identifies its question family, so the split keeps every variant of a prompt
+    in one split. `family` ({text: family ID}, e.g. after meaning-based and reviewed merges) is used if
+    given; otherwise question_families(question_similarity); question_similarity=None groups identical
+    texts only.
     """
     removed = Counter(); kept = []; seen = set()
     for r in rows:
@@ -138,8 +201,9 @@ def clean(rows, *, drop_half_bands=True, question_similarity=0.5) -> tuple[list[
             'scores': labels, 'overall': half_up(sum(labels.values()) / 4),
             'overall_listed': float(r['overall_band']), 'word_count': len(essay.split()),
         })
-    if question_similarity:
+    if family is None and question_similarity:
         family = question_families([r['question'] for r in kept], question_similarity)
+    if family is not None:
         for record in kept: record['group'] = family[normalize(record['question'])]
     return kept, dict(removed)
 

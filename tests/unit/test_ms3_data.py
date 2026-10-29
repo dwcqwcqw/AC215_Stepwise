@@ -1,6 +1,7 @@
 import hashlib
 import pytest
-from shared.ms3_data import audit, check_schema, check_split, clean, half_up, normalize, question_families, split
+from shared.ms3_data import (apply_merge_groups, audit, check_schema, check_split, clean, family_representatives, half_up,
+                             merge_families, normalize, question_families, similar_family_pairs, split)
 
 
 def row(i, question='Q', essay=None, tr=7, cc=6, lr=7, gra=6, overall=6.5):
@@ -79,3 +80,36 @@ def test_clean_groups_variants_of_one_prompt():
     assert groups['1'] == groups['2'] != groups['3']
     exact, _ = clean([row(1, question=HISTORY), row(2, question=HISTORY_TYPOS)], question_similarity=None)
     assert exact[0]['group'] != exact[1]['group']          # exact-text grouping keeps them apart
+
+
+REWORDED = 'Some think history is the most vital subject at school, while others believe science matters more. Discuss.'
+
+
+def test_merge_families_is_transitive_and_order_independent():
+    family = question_families([HISTORY, REWORDED, ECONOMY])
+    h, r, e = (family[normalize(q)] for q in (HISTORY, REWORDED, ECONOMY))
+    assert len({h, r, e}) == 3
+    merged = merge_families(family, [(h, r)])
+    assert merged[normalize(HISTORY)] == merged[normalize(REWORDED)] != merged[normalize(ECONOMY)]
+    assert merged == merge_families(family, [(r, h)])
+    assert len(set(merge_families(family, [(h, r), (r, e)]).values())) == 1
+
+
+def test_similar_family_pairs_uses_cosine():
+    vectors = {'a': [1.0, 0.0], 'b': [2.0, 0.1], 'c': [0.0, 1.0]}
+    assert [(a, b) for a, b, _ in similar_family_pairs(vectors, 0.99)] == [('a', 'b')]
+    assert similar_family_pairs(vectors, 0.0)[0][2] == pytest.approx(0.9988, abs=1e-4)
+
+
+def test_family_representatives_picks_most_common_wording():
+    family = question_families([HISTORY, HISTORY, HISTORY_TYPOS])
+    assert family_representatives([HISTORY, HISTORY, HISTORY_TYPOS], family) == {family[normalize(HISTORY)]: HISTORY}
+
+
+def test_apply_merge_groups_and_clean_with_given_families():
+    family = apply_merge_groups(question_families([HISTORY, REWORDED, ECONOMY]), [[HISTORY, REWORDED]])
+    kept, _ = clean([row(1, question=HISTORY), row(2, question=REWORDED), row(3, question=ECONOMY)], family=family)
+    groups = {r['essay_id']: r['group'] for r in kept}
+    assert groups['1'] == groups['2'] != groups['3']
+    assert audit([row(1, question=HISTORY), row(2, question=REWORDED)], family=family)['question_families'] == 1
+    with pytest.raises(ValueError, match='not in the data'): apply_merge_groups(family, [[HISTORY, 'An unseen prompt']])

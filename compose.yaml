@@ -78,7 +78,11 @@ services:
       MS3_SPLIT_SEED: ${MS3_SPLIT_SEED:-215}
       MS3_DROP_HALF_BANDS: ${MS3_DROP_HALF_BANDS:-1}
       MS3_QUESTION_SIMILARITY: ${MS3_QUESTION_SIMILARITY:-0.5}
-    volumes: *data
+      MS3_MEANING_SIMILARITY: ${MS3_MEANING_SIMILARITY:-0.91}
+    volumes:
+      - ./runtime/data:/data
+      - ./runtime/artifacts:/artifacts
+      - ./runtime/model-cache:/cache
   train:
     profiles: ["ms3"]
     build: {context: ., dockerfile: services/train/Dockerfile}

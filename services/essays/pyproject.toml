@@ -2,4 +2,4 @@
 name = "stepwise-essays"
 version = "0.3.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["pyarrow==21.0.0"]
+dependencies = ["pyarrow==21.0.0", "fastembed==0.7.3"]

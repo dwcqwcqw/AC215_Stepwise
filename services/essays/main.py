@@ -8,11 +8,48 @@ import urllib.request
 from pathlib import Path
 import pyarrow.parquet as pq
 from shared.common import DATA, ARTIFACTS, digest, jsonl, log, read_json, write_json
-from shared.ms3_data import SPLITS, audit, check_schema, check_split, clean, split
+from shared.ms3_data import (SPLITS, apply_merge_groups, audit, check_schema, check_split, clean,
+                             family_representatives, merge_families, normalize, question_families,
+                             similar_family_pairs, split)
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = ROOT/'data/ms3/sources.lock.json'
+MERGES = ROOT/'data/ms3/prompt_merges.json'
 OUT = DATA/'ms3'
+EMBEDDING_MODEL = 'BAAI/bge-small-en-v1.5'   # the MS2 rubric index model, so its download is shared
+
+
+def prompt_families(questions, typo_threshold, meaning_threshold):
+    """Three steps: typed variants (character overlap), rewordings (meaning), reviewed merges (file).
+
+    Returns ({normalised question: family ID}, a record of each step for the manifest).
+    """
+    if typo_threshold:
+        family = question_families(questions, typo_threshold)
+    else:
+        family = {t: digest(t.encode())[:16] for t in {normalize(q) for q in questions}}
+    steps = {'typo': {'method': f'character 4-gram Jaccard >= {typo_threshold}, single linkage' if typo_threshold
+                      else 'identical normalised text', 'families': len(set(family.values()))}}
+    if meaning_threshold:
+        from fastembed import TextEmbedding
+        cache = Path(os.getenv('MODEL_CACHE', '/cache'))
+        representatives = family_representatives(questions, family)
+        model = TextEmbedding(model_name=EMBEDDING_MODEL, cache_dir=str(cache))
+        ids = list(representatives)
+        vectors = {f: v.tolist() for f, v in zip(ids, model.embed([representatives[f] for f in ids]))}
+        pairs = similar_family_pairs(vectors, meaning_threshold)
+        family = merge_families(family, [(a, b) for a, b, _ in pairs])
+        weights = sorted(cache.rglob('*.onnx'))
+        steps['meaning'] = {'method': f'cosine of {EMBEDDING_MODEL} embeddings >= {meaning_threshold}',
+                            'weights_sha256': digest(weights[0].read_bytes()) if weights else None,
+                            'merged': [{'cosine': c, 'a': representatives[a][:90], 'b': representatives[b][:90]}
+                                       for a, b, c in pairs],
+                            'families': len(set(family.values()))}
+    groups = read_json(MERGES)['groups'] if MERGES.exists() else []
+    family = apply_merge_groups(family, [g['questions'] for g in groups])
+    steps['reviewed'] = {'file': 'data/ms3/prompt_merges.json', 'groups': len(groups),
+                         'reasons': [g['reason'] for g in groups], 'families': len(set(family.values()))}
+    return family, steps
 
 
 def collect(source):
@@ -42,8 +79,11 @@ def main():
     drop_half = os.getenv('MS3_DROP_HALF_BANDS', '1') != '0'
     seed = int(os.getenv('MS3_SPLIT_SEED', '215'))
     similarity = float(os.getenv('MS3_QUESTION_SIMILARITY', '0.5')) or None   # 0 groups identical texts only
-    facts = audit(rows, question_similarity=similarity)
-    records, removed = clean(rows, drop_half_bands=drop_half, question_similarity=similarity)
+    meaning = float(os.getenv('MS3_MEANING_SIMILARITY', '0.91')) or None      # 0 skips the meaning step
+    family, grouping = prompt_families([r['question'] for r in rows], similarity, meaning)
+    log('prompt_families', **{step: info['families'] for step, info in grouping.items()})
+    facts = audit(rows, family=family)
+    records, removed = clean(rows, drop_half_bands=drop_half, family=family)
     splits = split(records, seed=seed)
     check_split(splits)
     files = {}
@@ -53,8 +93,7 @@ def main():
                        'sha256': digest((OUT/'processed'/f'{name}.jsonl').read_bytes())}
     receipt = {k: source[k] for k in ('id', 'url', 'sha256', 'revision', 'filename')}
     rules = {'drop_half_band_criterion_labels': drop_half, 'drop_duplicate_essays': 'normalized text',
-             'question_grouping': (f'question families: character 4-gram Jaccard >= {similarity}, single linkage'
-                                   if similarity else 'identical normalised question text'),
+             'question_grouping': grouping,
              'split': 'whole question families, seeded hash order, test and val filled first',
              'max_eval_group_share': 0.02, 'fractions': [0.8, 0.1, 0.1], 'seed': seed,
              'labels': 'TR, CC, LR, GRA whole bands; overall = half-up mean of the four'}

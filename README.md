@@ -113,7 +113,8 @@ held-out essays. Full guide: [docs/ms3-training.md](docs/ms3-training.md).
 
 - `services/essays`: new container. Downloads the pinned essay dataset (`data/ms3/sources.lock.json`, SHA-256 checked),
   audits it, removes half-band criterion labels and duplicates, and splits it into train / validation / test by
-  **prompt family** (typed variants of one prompt grouped together), so test essays answer prompts never seen in
+  **prompt family** (typed variants and rewordings of one prompt grouped together: character overlap, embedding
+  similarity, and a reviewed list in `data/ms3/prompt_merges.json`), so test essays answer prompts never seen in
   training. Writes the splits and a manifest with `source_snapshot` and `split_snapshot` IDs.
 - `services/train`: new container. LoRA fine-tuning, evaluation on the test split (MAE per criterion, within-0.5-band
   agreement), W&B logging, and the trained adapter plus `results.json`. Runs as a CPU smoke test locally and as a

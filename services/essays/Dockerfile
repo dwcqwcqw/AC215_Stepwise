@@ -8,5 +8,6 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY shared /app/shared
 COPY services/essays /app/services/essays
 COPY data/ms3/sources.lock.json /app/data/ms3/sources.lock.json
+COPY data/ms3/prompt_merges.json /app/data/ms3/prompt_merges.json
 ENV PATH="/app/.venv/bin:$PATH"
 CMD ["python", "services/essays/main.py"]

@@ -34,7 +34,7 @@ Writes to `runtime/data/ms3/processed/`: `train.jsonl`, `val.jsonl`, `test.jsonl
 | overall band different from the half-up mean of the four criteria | 847 | the overall label is recalculated from the criteria |
 | duplicate essays after normalising case and punctuation | 7 (6 after the rule above) | duplicates removed |
 | distinct question texts (normalised) | 1,328 | users typed the prompts, so one prompt has many variants (typos, small rewordings) |
-| prompt families (character 4-gram similarity >= 0.5) | 140 (the dataset card lists 128 prompts); largest 996, 981, 899, 854, 232 essays | split by prompt family |
+| prompt families | 140 by character overlap, 135 after meaning-based merges, 130 after the reviewed merge (the dataset card lists 128 prompts) | split by prompt family |
 | criterion columns | `task_achievement_band` is the Task 1 name | mapped to TR (all essays answer Task 2 questions) |
 | score range | criteria mostly 4-9; bands 0-3 almost absent | the model cannot learn the lowest bands |
 
@@ -45,9 +45,22 @@ texts form one family. 0.5 was chosen by inspecting the data: at 0.45 different 
 (e.g. a social-networking prompt with a "society is based on rules and laws" prompt). Set
 `MS3_QUESTION_SIMILARITY` to change it (`0` groups identical texts only).
 
+Character overlap misses rewordings of one prompt. Two further steps follow:
+
+1. **Meaning.** One wording per family (its most common) is embedded with `BAAI/bge-small-en-v1.5`, the model of
+   the MS2 rubric index, and families with cosine similarity >= 0.91 are merged. On this data the five merged pairs
+   score 0.927-0.956 and the most similar pair of different prompts 0.898. 140 -> 135 families. Set
+   `MS3_MEANING_SIMILARITY` to change it (`0` skips the step). The model is cached in `runtime/model-cache`.
+2. **Reviewed merges.** `data/ms3/prompt_merges.json` lists groups of prompts that must stay together although
+   no threshold separates them cleanly: six History prompts on schools teaching practical skills versus traditional
+   subjects (similarity 0.84-0.90; a lower threshold would also merge different prompts). 135 -> 130 families. The
+   container stops if a listed text is no longer in the data.
+
+`manifest.json` records each step: method, threshold, embedding weights SHA-256, merged pairs and family counts.
+
 **Split:** whole prompt families, ordered by a seeded hash (seed 215), test and validation filled first to 10% each;
 families with more than 2% of all essays always go to training so one prompt cannot dominate evaluation.
-Result: train 5,778 essays (83 prompt families), validation 722 (37), test 722 (20); no family in two splits, so the
+Result: train 5,778 essays (74 prompt families), validation 722 (36), test 722 (20); no family in two splits, so the
 test essays answer prompts the model never saw in training. `manifest.json` records the SHA-256 of each split file and
 a `split_snapshot` ID, carried into every training run.
 
