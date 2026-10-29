@@ -57,6 +57,8 @@ Character overlap misses rewordings of one prompt. Two further steps follow:
    container stops if a listed text is no longer in the data.
 
 `manifest.json` records each step: method, threshold, embedding weights SHA-256, merged pairs and family counts.
+The decisions (about 135 distinct prompts, grouped into 130 for the split; the six History prompts; the rare
+prompts) are in [ms3-prompt-families.md](ms3-prompt-families.md).
 
 **Split:** whole prompt families, ordered by a seeded hash (seed 215), test and validation filled first to 10% each;
 families with more than 2% of all essays always go to training so one prompt cannot dominate evaluation.
