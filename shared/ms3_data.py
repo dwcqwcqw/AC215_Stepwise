@@ -31,6 +31,41 @@ def half_up(value: float) -> float:
     return float((Decimal(str(value)) * 2).quantize(Decimal('1'), rounding=ROUND_HALF_UP) / 2)
 
 
+def _char_ngrams(text: str, n: int = 4) -> set:
+    joined = text.replace(' ', '')
+    return {joined[i:i + n] for i in range(len(joined) - n + 1)} or {joined}
+
+
+def question_families(questions, threshold=0.5) -> dict:
+    """Group question texts that are the same prompt typed differently (typos, small rewordings).
+
+    Question texts were typed by users, so one prompt appears in hundreds of variants.
+    Similarity is the Jaccard overlap of character 4-grams (spaces removed), which tolerates
+    typos; texts at or above `threshold` are linked, and linked texts form one family
+    (single linkage). 0.5 was chosen on this dataset: it gives about 140 families (the card
+    lists 128 prompts); at 0.45 different prompts start to chain together.
+    Returns {normalised question: family ID}.
+    """
+    texts = sorted({normalize(q) for q in questions})
+    grams = [_char_ngrams(t) for t in texts]
+    parent = list(range(len(texts)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]; i = parent[i]
+        return i
+
+    for i in range(len(texts)):
+        for j in range(i + 1, len(texts)):
+            a, b = grams[i], grams[j]
+            if min(len(a), len(b)) < threshold * max(len(a), len(b)): continue   # cannot reach the threshold
+            if len(a & b) >= threshold * len(a | b): parent[root(i)] = root(j)
+    members = {}
+    for i, text in enumerate(texts): members.setdefault(root(i), []).append(text)
+    # The family ID is a hash of its alphabetically first text, so it does not depend on processing order.
+    return {text: hashlib.sha256(group[0].encode()).hexdigest()[:16] for group in members.values() for text in group}
+
+
 def check_schema(columns) -> None:
     missing = [c for c in REQUIRED_COLUMNS if c not in columns]
     if missing: raise ValueError(f'Essay dataset is missing columns: {missing}')
@@ -44,9 +79,13 @@ def _valid_band(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 9
 
 
-def audit(rows) -> dict:
+def audit(rows, *, question_similarity=0.5) -> dict:
     """Facts about the raw data; nothing is removed here."""
     scores = [_scores(r) for r in rows]
+    families = Counter()
+    if question_similarity:
+        family = question_families([r.get('question') for r in rows], question_similarity)   # computed once
+        families = Counter(family[normalize(r.get('question'))] for r in rows)
     complete = [s for s in scores if all(_valid_band(v) for v in s.values())]
     half = [s for s in complete if any(float(v) % 1 for v in s.values())]
     consistent = sum(1 for r, s in zip(rows, scores) if all(_valid_band(v) for v in s.values())
@@ -65,6 +104,8 @@ def audit(rows) -> dict:
         'duplicate_essays_normalized': sum(n - 1 for n in essays.values() if n > 1),
         'distinct_questions_normalized': len(questions),
         'largest_question_groups': [n for _, n in questions.most_common(5)],
+        'question_families': len(families),
+        'largest_question_families': [n for _, n in families.most_common(5)],
         'topics': len({r.get('topic') for r in rows}),
         'word_count': {'min': words[0], 'median': words[len(words) // 2], 'max': words[-1]} if words else {},
         'score_values': {c: sorted({float(s[c]) for s in complete}) for c in SCORE_COLUMNS},
@@ -72,8 +113,12 @@ def audit(rows) -> dict:
     }
 
 
-def clean(rows, *, drop_half_bands=True) -> tuple[list[dict], dict]:
-    """Return training records and the count removed by each rule, in order."""
+def clean(rows, *, drop_half_bands=True, question_similarity=0.5) -> tuple[list[dict], dict]:
+    """Return training records and the count removed by each rule, in order.
+
+    Each record's `group` identifies its question family (question_families), so the split keeps
+    every variant of a prompt in one split; question_similarity=None groups identical texts only.
+    """
     removed = Counter(); kept = []; seen = set()
     for r in rows:
         essay = str(r.get('essay_text') or '').strip(); question = str(r.get('question') or '').strip()
@@ -93,6 +138,9 @@ def clean(rows, *, drop_half_bands=True) -> tuple[list[dict], dict]:
             'scores': labels, 'overall': half_up(sum(labels.values()) / 4),
             'overall_listed': float(r['overall_band']), 'word_count': len(essay.split()),
         })
+    if question_similarity:
+        family = question_families([r['question'] for r in kept], question_similarity)
+        for record in kept: record['group'] = family[normalize(record['question'])]
     return kept, dict(removed)
 
 

@@ -77,6 +77,7 @@ services:
       <<: *environment
       MS3_SPLIT_SEED: ${MS3_SPLIT_SEED:-215}
       MS3_DROP_HALF_BANDS: ${MS3_DROP_HALF_BANDS:-1}
+      MS3_QUESTION_SIMILARITY: ${MS3_QUESTION_SIMILARITY:-0.5}
     volumes: *data
   train:
     profiles: ["ms3"]

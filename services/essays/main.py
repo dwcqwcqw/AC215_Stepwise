@@ -39,20 +39,23 @@ def main():
     table = pq.read_table(collect(source))
     check_schema(table.column_names)
     rows = table.select([c for c in table.column_names if c not in ('gpt_advices', 'gpt_positive_highlights')]).to_pylist()
-    facts = audit(rows)
     drop_half = os.getenv('MS3_DROP_HALF_BANDS', '1') != '0'
     seed = int(os.getenv('MS3_SPLIT_SEED', '215'))
-    records, removed = clean(rows, drop_half_bands=drop_half)
+    similarity = float(os.getenv('MS3_QUESTION_SIMILARITY', '0.5')) or None   # 0 groups identical texts only
+    facts = audit(rows, question_similarity=similarity)
+    records, removed = clean(rows, drop_half_bands=drop_half, question_similarity=similarity)
     splits = split(records, seed=seed)
     check_split(splits)
     files = {}
     for name in SPLITS:
         jsonl(OUT/'processed'/f'{name}.jsonl', splits[name])
-        files[name] = {'rows': len(splits[name]), 'questions': len({r['group'] for r in splits[name]}),
+        files[name] = {'rows': len(splits[name]), 'question_families': len({r['group'] for r in splits[name]}),
                        'sha256': digest((OUT/'processed'/f'{name}.jsonl').read_bytes())}
     receipt = {k: source[k] for k in ('id', 'url', 'sha256', 'revision', 'filename')}
     rules = {'drop_half_band_criterion_labels': drop_half, 'drop_duplicate_essays': 'normalized text',
-             'split': 'whole question groups, seeded hash order, test and val filled first',
+             'question_grouping': (f'question families: character 4-gram Jaccard >= {similarity}, single linkage'
+                                   if similarity else 'identical normalised question text'),
+             'split': 'whole question families, seeded hash order, test and val filled first',
              'max_eval_group_share': 0.02, 'fractions': [0.8, 0.1, 0.1], 'seed': seed,
              'labels': 'TR, CC, LR, GRA whole bands; overall = half-up mean of the four'}
     manifest = {

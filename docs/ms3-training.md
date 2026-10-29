@@ -33,15 +33,23 @@ Writes to `runtime/data/ms3/processed/`: `train.jsonl`, `val.jsonl`, `test.jsonl
 | criterion scores in half bands (official criterion scores are whole bands) | 821 rows (TR 816, CC 16) | removed (set `MS3_DROP_HALF_BANDS=0` to keep) |
 | overall band different from the half-up mean of the four criteria | 847 | the overall label is recalculated from the criteria |
 | duplicate essays after normalising case and punctuation | 7 (6 after the rule above) | duplicates removed |
-| distinct questions (normalised) | 1,328; largest groups 604, 358, 288, 237, 177 | split by question |
+| distinct question texts (normalised) | 1,328 | users typed the prompts, so one prompt has many variants (typos, small rewordings) |
+| prompt families (character 4-gram similarity >= 0.5) | 140 (the dataset card lists 128 prompts); largest 996, 981, 899, 854, 232 essays | split by prompt family |
 | criterion columns | `task_achievement_band` is the Task 1 name | mapped to TR (all essays answer Task 2 questions) |
 | score range | criteria mostly 4-9; bands 0-3 almost absent | the model cannot learn the lowest bands |
 
-**Split:** whole question groups, ordered by a seeded hash (seed 215), test and validation filled first to 10% each;
-questions with more than 2% of all essays always go to training so one prompt cannot dominate evaluation.
-Result: train 5,778 essays (961 questions), validation 722 (133), test 722 (158), no question in two splits.
-`manifest.json` records the SHA-256 of each split file and a `split_snapshot` ID (`7aade2643eb6ceb4`), carried
-into every training run.
+**Prompt families.** Grouping identical texts only is not enough: with that rule, 636 of the 722 test essays had a
+variant of their prompt in training. Question texts are therefore grouped into families by the Jaccard overlap of
+their character 4-grams (spaces removed), which tolerates typos; texts with overlap >= 0.5 are linked, and linked
+texts form one family. 0.5 was chosen by inspecting the data: at 0.45 different prompts start to chain together
+(e.g. a social-networking prompt with a "society is based on rules and laws" prompt). Set
+`MS3_QUESTION_SIMILARITY` to change it (`0` groups identical texts only).
+
+**Split:** whole prompt families, ordered by a seeded hash (seed 215), test and validation filled first to 10% each;
+families with more than 2% of all essays always go to training so one prompt cannot dominate evaluation.
+Result: train 5,778 essays (83 prompt families), validation 722 (37), test 722 (20); no family in two splits, so the
+test essays answer prompts the model never saw in training. `manifest.json` records the SHA-256 of each split file and
+a `split_snapshot` ID, carried into every training run.
 
 ## 2. Local smoke test (CPU)
 

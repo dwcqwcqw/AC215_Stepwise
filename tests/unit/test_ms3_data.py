@@ -1,5 +1,6 @@
+import hashlib
 import pytest
-from shared.ms3_data import audit, check_schema, check_split, clean, half_up, normalize, split
+from shared.ms3_data import audit, check_schema, check_split, clean, half_up, normalize, question_families, split
 
 
 def row(i, question='Q', essay=None, tr=7, cc=6, lr=7, gra=6, overall=6.5):
@@ -38,7 +39,8 @@ def test_audit_counts_without_removing():
 
 
 def test_split_keeps_question_groups_together_and_is_deterministic():
-    records, _ = clean([row(i, question=f'Question {i % 40}') for i in range(400)])
+    # 40 unrelated question texts (hex strings share almost no character 4-grams).
+    records, _ = clean([row(i, question=hashlib.sha256(str(i % 40).encode()).hexdigest()) for i in range(400)])
     # 40 groups of 10 essays; a 5% cap (20 essays) lets them enter validation and test.
     first, second = split(records, seed=7, max_eval_group_share=0.05), split(records, seed=7, max_eval_group_share=0.05)
     assert first == second
@@ -58,3 +60,22 @@ def test_large_question_groups_stay_in_training():
 def test_check_split_rejects_shared_group():
     a = {'essay_id': '1', 'group': 'g'}; b = {'essay_id': '2', 'group': 'g'}
     with pytest.raises(ValueError, match='question group'): check_split({'train': [a], 'val': [], 'test': [b]})
+
+
+HISTORY = 'Some people say history is one of the most important school subjects. Other people think science is more important. Discuss both views.'
+HISTORY_TYPOS = 'some people say histroy is one of the most importnat school subjects other people think sience is more important discuss both views'
+ECONOMY = 'Many governments think that economic progress is their most important goal. To what extent do you agree or disagree?'
+
+
+def test_question_families_merge_typed_variants_only():
+    family = question_families([HISTORY, HISTORY_TYPOS, ECONOMY])
+    assert family[normalize(HISTORY)] == family[normalize(HISTORY_TYPOS)]
+    assert family[normalize(HISTORY)] != family[normalize(ECONOMY)]
+
+
+def test_clean_groups_variants_of_one_prompt():
+    kept, _ = clean([row(1, question=HISTORY), row(2, question=HISTORY_TYPOS), row(3, question=ECONOMY)])
+    groups = {r['essay_id']: r['group'] for r in kept}
+    assert groups['1'] == groups['2'] != groups['3']
+    exact, _ = clean([row(1, question=HISTORY), row(2, question=HISTORY_TYPOS)], question_similarity=None)
+    assert exact[0]['group'] != exact[1]['group']          # exact-text grouping keeps them apart
