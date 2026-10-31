@@ -81,8 +81,13 @@ def main():
 
     def benchmark(name):
         model.eval()
-        predictions = [{'id': row['id'], 'reference': row['labels'],
-                        **predict(model, tokenizer, row, config['max_length'])} for row in test]
+        predictions = []
+        for index, row in enumerate(test, 1):
+            predictions.append({'id': row['id'], 'reference': row['labels'],
+                                **predict(model, tokenizer, row, config['max_length'])})
+            if index % 8 == 0 or index == len(test):
+                print(json.dumps({'event': 'benchmark_progress', 'phase': name,
+                                  'completed': index, 'total': len(test)}), flush=True)
         metrics = evaluate([r['reference'] for r in predictions], [r['prediction'] for r in predictions])
         (output / f'{name}-predictions.json').write_text(json.dumps(predictions, indent=2))
         (output / f'{name}-metrics.json').write_text(json.dumps(metrics, indent=2))
@@ -127,7 +132,7 @@ def main():
         output_dir=str(output / 'checkpoints'), num_train_epochs=config['epochs'],
         learning_rate=config['learning_rate'], per_device_train_batch_size=config['batch_size'],
         per_device_eval_batch_size=1, gradient_accumulation_steps=config['gradient_accumulation_steps'],
-        eval_strategy='steps', eval_steps=16, logging_steps=4, save_strategy='no',
+        eval_strategy='steps', eval_steps=config['eval_steps'], logging_steps=4, save_strategy='no',
         fp16=torch.cuda.is_available(), report_to=['wandb'] if args.wandb_mode != 'disabled' else [],
         seed=config['seed'], data_seed=config['seed'], dataloader_num_workers=0),
         train_dataset=encoded('train', config['train_limit']),
@@ -149,6 +154,7 @@ def main():
         (output / 'receipt.json').write_text(json.dumps(receipt, indent=2))
         print(json.dumps(receipt))
     finally:
+        (output / 'learning-curves.json').write_text(json.dumps(trainer.state.log_history, indent=2))
         run.finish()
 
 
