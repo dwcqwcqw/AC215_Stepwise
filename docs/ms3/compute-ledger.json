@@ -1,0 +1,142 @@
+[
+  {
+    "name": "projects/238092527041/locations/us-east1/customJobs/5866161921668939776",
+    "state": "JOB_STATE_FAILED",
+    "createTime": "2026-10-31T12:07:52.951705Z",
+    "startTime": "2026-10-31T12:22:19Z",
+    "endTime": "2026-10-31T12:23:20Z",
+    "error": {
+      "code": 3,
+      "message": "The replica workerpool0-0 exited with a non-zero status of 1. Termination reason: Error. To find out more about why your job exited please check the logs: https://console.cloud.google.com/logs/viewer?project=238092527041&resource=ml_job%2Fjob_id%2F5866161921668939776&advancedFilter=resource.type%3D%22ml_job%22%0Aresource.labels.job_id%3D%225866161921668939776%22"
+    },
+    "machine_spec": {
+      "machineType": "n1-standard-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "1200s",
+      "strategy": "SPOT"
+    }
+  },
+  {
+    "name": "projects/238092527041/locations/us-east1/customJobs/8665149090079703040",
+    "state": "JOB_STATE_CANCELLED",
+    "createTime": "2026-10-31T12:34:40.557948Z",
+    "startTime": "2026-10-31T12:38:13Z",
+    "endTime": "2026-10-31T12:51:17.404226Z",
+    "error": {
+      "code": 1,
+      "message": "CANCELED"
+    },
+    "machine_spec": {
+      "machineType": "n1-standard-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "1200s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
+  },
+  {
+    "name": "projects/238092527041/locations/us-east1/customJobs/5962989313657405440",
+    "state": "JOB_STATE_SUCCEEDED",
+    "createTime": "2026-10-31T12:54:34.396320Z",
+    "startTime": "2026-10-31T12:58:08Z",
+    "endTime": "2026-10-31T13:02:10Z",
+    "error": null,
+    "machine_spec": {
+      "machineType": "n1-standard-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "1200s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
+  },
+  {
+    "name": "projects/238092527041/locations/us-east1/customJobs/1810951932198518784",
+    "state": "JOB_STATE_FAILED",
+    "createTime": "2026-10-31T13:47:39.351693Z",
+    "startTime": "2026-10-31T13:51:38Z",
+    "endTime": "2026-10-31T13:53:54Z",
+    "error": {
+      "code": 3,
+      "message": "The replica workerpool0-0 exited with a non-zero status of 1. Termination reason: Error. To find out more about why your job exited please check the logs: https://console.cloud.google.com/logs/viewer?project=238092527041&resource=ml_job%2Fjob_id%2F1810951932198518784&advancedFilter=resource.type%3D%22ml_job%22%0Aresource.labels.job_id%3D%221810951932198518784%22"
+    },
+    "machine_spec": {
+      "machineType": "n1-standard-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "1800s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
+  },
+  {
+    "name": "projects/238092527041/locations/us-east1/customJobs/7712919243867553792",
+    "state": "JOB_STATE_FAILED",
+    "createTime": "2026-10-31T13:55:26.019329Z",
+    "startTime": "2026-10-31T13:55:43Z",
+    "endTime": "2026-10-31T13:57:09Z",
+    "error": {
+      "code": 3,
+      "message": "The replica workerpool0-0 exited with a non-zero status of 1. Termination reason: Error. To find out more about why your job exited please check the logs: https://console.cloud.google.com/logs/viewer?project=238092527041&resource=ml_job%2Fjob_id%2F7712919243867553792&advancedFilter=resource.type%3D%22ml_job%22%0Aresource.labels.job_id%3D%227712919243867553792%22"
+    },
+    "machine_spec": {
+      "machineType": "n1-standard-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "1800s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
+  },
+  {
+    "name": "projects/238092527041/locations/us-east1/customJobs/1892298200467898368",
+    "state": "JOB_STATE_SUCCEEDED",
+    "createTime": "2026-10-31T14:03:35.587734Z",
+    "startTime": "2026-10-31T14:07:19Z",
+    "endTime": "2026-10-31T14:13:06Z",
+    "error": null,
+    "machine_spec": {
+      "machineType": "n1-standard-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "1800s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
+  },
+  {
+    "name": "projects/238092527041/locations/us-east1/customJobs/2556297670528335872",
+    "state": "JOB_STATE_FAILED",
+    "createTime": "2026-10-31T14:15:17.064278Z",
+    "startTime": "2026-10-31T14:19:28Z",
+    "endTime": "2026-10-31T15:00:04Z",
+    "error": {
+      "code": 13,
+      "message": "Internal error occurred. Please retry in a few minutes. If you still experience errors, contact Cloud AI Platform."
+    },
+    "machine_spec": {
+      "machineType": "n1-standard-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "14400s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
+  }
+]

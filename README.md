@@ -5,11 +5,11 @@
 MS3 adds deterministic grouped data preparation, Qwen3.5-0.8B LoRA experiments, W&B tracking,
 and a separate trained research scoring API. The implementation and compiled Vertex workflow
 are on `milestone3`. **The GPU engineering run and checkpointed Vertex pipeline succeeded.
-Formal 5,604-essay training is running; the new serving deployment is still pending.**
+A formal 5,604-essay retry has been submitted; completed training and the new serving deployment remain pending.**
 The first training attempts exposed tokenizer, CPU-fallback and activation-memory problems;
 CUDA is now required explicitly before cloud training can proceed. See
 [MS3 status and reproduction](ms3/README.md), [execution evidence](docs/ms3/execution-state.md),
-[data review](docs/ms3/data-review.md) and [research API contract](docs/ms3/api.md).
+[data review](docs/ms3/data-review.md), [working report](docs/ms3/report.md) and [research API contract](docs/ms3/api.md).
 
 AC215 Milestone 2. Type or paste an IELTS Academic Writing Task 2 essay, receive real rubric-grounded Google Gemini scores and specific revisions, then generate an essay from your target and ideas and explore qualitative writing feedback.
 

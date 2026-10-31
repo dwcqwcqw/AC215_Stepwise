@@ -8,8 +8,8 @@ is Finished. Its maximum-length pressure test used 2.5 GiB of allocated GPU memo
 
 Formal attempt `stepwise-ms3-formal-20261031-a` failed with Vertex internal error code 13
 after initial training; it produced no completed adapter. A bounded retry,
-`stepwise-ms3-formal-20261031-b`, uses the same immutable training image and configuration
-on a STANDARD T4: 5,604 training essays, 128 validation essays and 96 frozen test essays.
+`stepwise-ms3-formal-20261031-c`, uses the same immutable training image and configuration
+on a Spot T4 after the STANDARD request was rejected by quota: 5,604 training essays, 128 validation essays and 96 frozen test essays.
 The new model deployment and final comparison remain pending. The existing Gemini/RAG
 96-record baseline is complete. [Execution history](../docs/ms3/execution-state.md) records
 successful and failed attempts separately.
@@ -98,7 +98,7 @@ The actual formal training image uses trainer source `078cc145b402092a95272975f2
 MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:28b953cab3c3047baae8fc85f9085b83c0eea7edd8d258940f69389a7ff0ff95
 python3 -m ms3.launch_pipeline \
   --run stepwise-ms3-reproduce-1 --image "$MS3_TRAIN_IMAGE" \
-  --config ms3/config.json --batch-size 4 --strategy STANDARD --hours 3 --max-pending-seconds 1800
+  --config ms3/config.json --batch-size 4 --strategy SPOT --hours 3 --max-pending-seconds 1800
 ```
 
 The launcher uses the existing gcloud identity and committed `ms3/pipeline.json`. The training
@@ -107,23 +107,32 @@ loads the pinned Qwen checkpoint, logs W&B metrics, evaluates the same test IDs 
 training and uploads artifacts. A completed attempt contains `result/receipt.json`,
 `result/learning-curves.json`, prediction/metric files and `result/adapter/`.
 
-The formal retry has a three-hour running timeout; automatic job retries remain disabled.
+The current formal retry has a three-hour running timeout; automatic job retries remain disabled.
 The launcher supports STANDARD and SPOT, and a separate pending
 supervisor cancels a job that remains queued beyond 30 minutes. `max_wait_duration`
 is a FLEX_START setting and is not used as a Spot queue limit.
 
 To rebuild after code changes, submit `ms3/cloudbuild.yaml` (or `cloudbuild-patch.yaml` for the
 pinned-parent patch image), with `_IMAGE` pointing to this project's Artifact Registry path.
-Reuse `stepwise-build` and `gs://stepwise-ac215-20261010_cloudbuild/source`; resolve the
-successful build's immutable image digest before submission. The build runs `ms3.smoke`
-with the pinned tokenizer and numerical loss/all-gradient checks on Linux.
+The full-image build uses the existing build account and staging bucket:
+
+```bash
+gcloud builds submit . --project=stepwise-ac215-20261010 --region=us-central1 \
+  --config=ms3/cloudbuild.yaml \
+  --substitutions=_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training:reproduce-1 \
+  --service-account=projects/stepwise-ac215-20261010/serviceAccounts/stepwise-build@stepwise-ac215-20261010.iam.gserviceaccount.com \
+  --gcs-source-staging-dir=gs://stepwise-ac215-20261010_cloudbuild/source
+```
+
+Resolve the successful build's immutable image digest before pipeline submission. The build
+runs `ms3.smoke` with the pinned tokenizer and numerical loss/all-gradient checks on Linux.
 
 To change/recompile the DAG, install `ms3/pipeline-requirements.txt` in an isolated environment
 and run `python -m ms3.pipeline --output ms3/pipeline.json`. The checked-in workflow has one
 `CustomTrainingJobOp`; preparation and both evaluations run inside that task's container.
 
 ```bash
-python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-b
+python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-c
 ```
 
 This records actual pipeline/child states and queries the regional log view. JSON quoting
@@ -165,7 +174,7 @@ and inspect the currently serving revision before running:
 
 ```bash
 python3 -m ms3.release \
-  --pipeline stepwise-ms3-formal-20261031-b \
+  --pipeline stepwise-ms3-formal-20261031-c \
   --artifact-uri '<completed gs://.../training/attempt-... URI>' \
   --training-image "$MS3_TRAIN_IMAGE" \
   --expected-live-revision stepwise-api-00060-bil
@@ -222,3 +231,15 @@ The team presentation must use actual results and screenshots. [TF preparation](
 explains the code and proposed work areas, including implementation assistance. Every member
 should understand the complete system. Submit the final full `milestone3` commit hash on
 Canvas; this workflow does not submit it or send messages to the TF.
+
+
+For an actual post-deployment contract check, run:
+
+```bash
+python3 -m ms3.verify_deployment --training-run-id ACTUAL_COMPLETED_RUN_ID \
+  --output runtime/ms3/public-verification.json
+```
+
+This performs one original demonstration prediction, checks missing/blank/over-context
+input rejections, checks rubric readiness before and after, and records response request IDs.
+It uses normal HTTPS verification and does not read or persist an authentication key.

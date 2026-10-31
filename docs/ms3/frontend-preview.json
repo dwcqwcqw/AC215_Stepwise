@@ -1,0 +1,35 @@
+{
+  "deployment_id": "dpl_7np6Tuh4ZD5c5AHaFDW5cFpuWXQq",
+  "url": "https://stepwise-fiyy29d29-baileys-projects-7e3a3dc4.vercel.app",
+  "source_commit": "de4ce30",
+  "verification_location": "Authorized Cloud Shell, Google Cloud",
+  "checks": [
+    {
+      "path": "/research.html",
+      "status": 200,
+      "bytes": 3536,
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/research-example.json",
+      "status": 200,
+      "bytes": 1776,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/static/research.js",
+      "status": 200,
+      "bytes": 3277,
+      "content_type": "application/javascript; charset=utf-8"
+    },
+    {
+      "path": "/api/ready",
+      "status": 200,
+      "bytes": 560,
+      "content_type": "application/json; charset=utf-8",
+      "points": 359,
+      "index_id": "34ed51cdcb06ed7c"
+    }
+  ],
+  "phase": "Frontend preview before formal model deployment"
+}

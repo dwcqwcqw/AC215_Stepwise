@@ -1,0 +1,149 @@
+# Stepwise MS3: integration and deployment
+
+**Execution in progress.** Completed formal training, final model comparison and public
+model inference are still required before this report can describe a completed submission.
+
+## What MS3 adds
+
+MS2 provides the writing workspace, retrieval from official IELTS guidance, Gemini draft
+feedback and target essay generation. MS3 adds a separate experimental Qwen scorer, with
+containerized training, W&B tracking, an automated Vertex workflow, a deployment procedure,
+a prediction endpoint and structured request logs. Generated target essays retain the
+existing write-once, qualitative-commentary policy. The experimental model estimates four
+criteria; it does not replace the established feedback flow.
+
+```mermaid
+flowchart LR
+  U[Writing workspace] --> V[Vercel gateway]
+  V -->|Existing OIDC identity| A[Private Cloud Run API]
+  A --> Q[Isolated CPU Qwen worker]
+  A --> R[Existing rubric retrieval and Gemini]
+  P[Vertex Pipeline] --> T[Single T4 training task]
+  T --> W[W&B experiments]
+  T --> S[Private attempt artifacts]
+  S --> D[Preview verification and deployment]
+  D --> A
+  A --> L[Cloud Logging request events]
+```
+
+## Data and label limitations
+
+The pinned dataset is `chillies/ielts-writing-task2-essays`, revision
+`fa42fa7a2b02941e002cfbf5146c3176ba21f413`. Its 8,049 rows become 8,042 after
+normalized deduplication. Manual alignment review identifies one clear question/essay
+mismatch in training. Quarantining that row leaves 8,041 usable essays: 5,604 training,
+1,241 validation and 1,196 test records. Related prompts and near-duplicate essays are
+assigned together in 238 families before selection. The approximate 80/10/10 allocation
+applies to groups; record counts differ because group sizes vary.
+
+The formal experiment uses all 5,604 training rows, 128 deterministically selected validation
+rows and 96 frozen test IDs. All selected records fit the 1,536-token cap under the pinned
+tokenizer; the longest training sequence has 848 tokens. Test context failures would still
+count as failures. The sample covers 12 families, with 68 of its 96 essays in one family.
+We report both essay-weighted and equal-family summaries, and do not infer broad topic
+generalization from this sample.
+
+The publisher declares CC BY 4.0 and attributes the essays to Writing9. Upstream reuse rights
+and examiner correctness have not been independently verified. Overall-band discrepancies
+are flagged, and overall bands are excluded from the four-criterion targets. Raw essays and
+prediction-level evidence remain private. See [data review](data-review.md),
+[formal audit](formal-data-audit.json), [manual review](manual-alignment-review.json)
+and [context audit](context-length-audit.json).
+
+## Training method and reproducibility
+
+The text-only model is `Qwen/Qwen3.5-0.8B`, pinned at
+`2fc06364715b967f1860aea9cf38778875588b17`. LoRA adapts query/value projections with
+rank 8, alpha 16 and dropout 0.05, training 319,488 parameters. The fixed plan uses one
+epoch, seed 215, learning rate 0.0002 and effective batch eight. Hardware batch four with
+accumulation two runs on one T4 with FP16 and non-reentrant activation checkpointing.
+Multi-GPU execution is unnecessary for this model and budget.
+
+Question and essay tokens are masked from the completion loss. Only answer-token positions
+produce vocabulary logits. Numerical checks compare the loss and every parameter gradient
+with full-logit causal training, including accumulated and checkpointed gradients. These
+checks validate the numerical objective; they do not establish scoring quality. FP16 can
+skip initial overflowed optimizer attempts, so completed receipts distinguish attempted
+steps from scheduler advances.
+
+The immutable formal training image is
+`us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:28b953cab3c3047baae8fc85f9085b83c0eea7edd8d258940f69389a7ff0ff95`,
+built from trainer source `078cc145b402092a95272975f2ddd882f5d16378`. The pipeline task
+verifies the dataset digest, prepares and validates the splits, benchmarks unadapted Qwen,
+trains LoRA, evaluates the same test IDs, and uploads a unique attempt folder. Caching and
+automatic training retries are disabled. [The runbook](../../ms3/README.md) provides commands,
+runtime credentials, resource scope and rebuilding instructions.
+
+## Evaluation
+
+The comparison measures agreement with third-party labels, not examiner accuracy.
+The training-median predictor uses training data only. Gemini/RAG is the existing full
+feedback service. Qwen uses greedy generation of four numeric criterion estimates.
+
+| Method | Frozen test rows | Macro criterion MAE |
+| --- | ---: | ---: |
+| Per-criterion training median | 96 | 1.464844 |
+| Existing Gemini/RAG | 96 | 1.423177 |
+| Unadapted Qwen, formal image | Pending complete formal receipt | Pending |
+| Adapted Qwen, formal image | Pending complete formal receipt | Pending |
+
+Gemini returned 65 valid first-pass responses; one retained transport-only retry recovered
+the remaining 31, resulting in 96 valid responses. Both first-pass and completed receipts
+remain available. Successful full-feedback requests had median latency 28,928 ms, including
+transport and qualitative feedback. This is different work from Qwen generation, so the
+latencies are not directly ranked. Final comparison must verify exact ID/reference pairing
+and retain invalid outputs in completion and all-record agreement metrics.
+
+## Deployment and observability
+
+The research route is `POST /api/research-score`. The public same-origin gateway uses the
+existing Vercel identity federation to invoke private Cloud Run. A separate Python environment
+hosts the CPU model because Transformers 5 and the established retrieval environment require
+incompatible Hugging Face Hub versions. The worker communicates through private pipes, has
+a 280-second response deadline and opens no additional network listener.
+
+The guarded release requires successful formal pipeline and child-job states, matching image
+and test fingerprints, a completed receipt, private service IAM and unchanged live traffic.
+It verifies readiness and a real original demonstration essay on a private preview before
+promotion. Cloud Run uses four CPUs, 8 GiB, concurrency one, a 300-second request timeout,
+zero minimum instances and one maximum instance. A failed post-promotion readiness check
+restores the previous live traffic.
+
+Each response records route, method, status, elapsed time and request ID. The gateway forwards
+the request ID for correlation with Cloud Logging. These completion events exclude essay
+text, query strings and credentials. The project stores logs in `us-east4`; explicit bucket/view
+queries are documented in [the API guide](api.md). HTTP status does not capture every possible
+semantic error inside streamed feedback.
+
+## Validation, failures and budget
+
+Local verification currently includes 196 Python tests, six JavaScript gateway tests on the
+production builder's Node 22.23.4, zero advisories in the locked npm dependency tree and the
+actual tokenizer/loss/gradient smoke checks. The public frontend preview serves the page,
+original example, JavaScript and 359-point readiness response successfully. These checks
+remain separate from final real-model deployment evidence.
+
+The 64-example engineering workflow completed on T4 and verified the data/training/artifact
+path. Earlier failures exposed tokenization assumptions, CPU fallback and GPU memory use;
+the corresponding fixes are retained. The first formal job failed with Vertex internal
+error code 13. A STANDARD-T4 attempt then failed before training because that quota was
+unavailable. The current deliberate retry uses existing Spot capacity, the same immutable
+image and fixed statistical configuration. [Execution history](execution-state.md) retains
+all attempts and their states.
+
+The user authorized an incremental USD 50 budget. Known completed/cancelled/failed training
+allocations before the current retry total about 1.14 node-hours; this is a resource ledger,
+not an invoice. Current training has a three-hour execution limit and a separate 30-minute
+pending supervisor. Reported Gemini usage has nominal value USD 5.58690825, excluding
+unreported failed-request usage and unresolved fallback/caching price differences. Build,
+storage, serving and pipeline charges also count toward the budget. Final billed cost has
+not been retrieved. See [compute ledger](compute-ledger.json) and
+[Gemini usage receipt](gemini-baseline-metrics.json).
+
+## Team presentation
+
+The team comprises Bei Li, Ernest Ferdian, Dimitris Pipinis and Xiahui Huang. Suggested
+presentation areas are data/product, model experiments, cloud workflow, and API/monitoring.
+These are proposed work areas, not verified individual contribution claims. Every member
+must understand the full implementation for TF questions. Implementation and documentation
+received Codex assistance. [TF preparation](tf-prep.md) supports the 15-minute presentation.

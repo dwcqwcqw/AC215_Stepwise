@@ -140,3 +140,10 @@ six gateway tests passed on Node 22.23.4, locked JavaScript dependency audit zer
 advisories. The full-image rebuild recipe now copies the quarantine/source assets
 and executes the same smoke command as the patch recipe. Actual formal image
 `28b953...` already included those assets; the running trainer is unchanged.
+
+
+The STANDARD attempt `stepwise-ms3-formal-20261031-b` failed before creating a CustomJob:
+`RESOURCE_EXHAUSTED`, metric `custom_model_training_nvidia_t4_gpus`. It allocated no
+training worker. The same-image Spot retry is `stepwise-ms3-formal-20261031-c`, child
+`4365618820824432640`, with a three-hour execution limit. The deployment watcher is
+started only after the pipeline exists, with the repository explicitly on `PYTHONPATH`.
