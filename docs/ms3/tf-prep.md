@@ -163,3 +163,9 @@ Evidence: `cpu-serving-pilot.json`, `cpu-request-log.json`, `legacy-preview-veri
 These preview results use the 64-example engineering adapter, not a completed formal adapter.
 The formal benchmark uses GPU FP16 while serving uses CPU FP32; contract verification alone
 does not establish complete numerical equivalence across hardware.
+
+## Why use a training subset?
+
+“We kept the first formal experiment small: 2,048 essays from the separate training pool. It is a fixed, reproducible sample. Every score band present in each of the four criteria is covered by at least eight examples, or all available examples when that band has fewer than eight. We do not invent missing bands. The validation and test sets stay separate, and we keep the same 96 test IDs for every model. This makes the experiment cheaper without letting test results influence the sample.”
+
+Code: `ms3/subset.py`, `ms3/config-subset.json`; evidence: `docs/ms3/training-score-coverage.md`.

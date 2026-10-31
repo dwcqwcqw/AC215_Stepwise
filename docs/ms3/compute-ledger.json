@@ -180,5 +180,26 @@
       "strategy": "SPOT",
       "disableRetries": true
     }
+  },
+  {
+    "name": "projects/238092527041/locations/us-central1/customJobs/4822654339560505344",
+    "state": "JOB_STATE_CANCELLED",
+    "createTime": "2026-10-31T16:43:49.304045Z",
+    "startTime": "2026-10-31T16:46:12.429431Z",
+    "endTime": "2026-10-31T16:51:27.771317Z",
+    "error": {
+      "code": 1,
+      "message": "CANCELED"
+    },
+    "machine_spec": {
+      "machineType": "a2-highgpu-1g",
+      "acceleratorType": "NVIDIA_TESLA_A100",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "7200s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
   }
 ]

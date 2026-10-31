@@ -1,17 +1,17 @@
 {
   "status": "planning_estimate_not_invoice",
   "budget_usd": 50,
-  "verified_prior_training_node_hours": 2.2052279705555557,
-  "current_formal_run": "stepwise-ms3-formal-20261031-e-a100",
-  "current_running_timeout_hours": 2,
+  "verified_prior_training_node_hours": 2.292822938888889,
+  "current_formal_run": "stepwise-ms3-formal-20261031-f-subset",
+  "current_running_timeout_hours": 1.5,
   "training_rate_planning_allowance_usd_per_node_hour": 5,
-  "training_allowance_basis": "Conservative USD5 per node-hour for single A100/12vCPU/85GiB; official Compute Spot reference USD2.12081/hour is not a Vertex invoice. Previous T4 attempts valued separately at USD2/node-hour.",
-  "training_allowance_including_full_current_timeout_usd": 14.410455941111111,
-  "verified_build_minutes": 31.030055416666666,
-  "build_valuation_at_assumed_0006_usd_per_minute": 0.1861803325,
+  "training_allowance_basis": "Conservative USD5/A100-node-hour and USD2/T4-node-hour, not billed SKU prices. Includes full current 90-minute runtime plus 30-minute preparation/queue allowance; all prior terminal jobs are counted from start to end.",
+  "training_allowance_including_full_current_timeout_usd": 14.848430782777779,
+  "verified_build_minutes": 33.70313828333333,
+  "build_valuation_at_assumed_0006_usd_per_minute": 0.2022188297,
   "other_cost_reserve_usd": 10,
   "other_reserve_scope": "Includes build, pipeline, serving and initial storage charges; build valuation is included here, not added twice.",
-  "planned_envelope_usd": 30.07697519111111,
+  "planned_envelope_usd": 30.51495003277778,
   "billing_limitations": [
     "Actual billed cost has not been retrieved.",
     "Reported Gemini usage can omit failed-request usage; fallback and caching price differences are unresolved.",
@@ -30,5 +30,12 @@
   "reported_gemini_baseline_nominal_usd": 5.58690825,
   "reported_legacy_verification_nominal_usd": 0.079611,
   "reported_gemini_nominal_total_usd": 5.6665192499999995,
-  "prior_t4_allowance_usd": 4.4104559411111115
+  "prior_t4_allowance_usd": 4.4104559411111115,
+  "current_pending_supervisor_hours": 0.5,
+  "bounded_current_node_hours": 2,
+  "verified_prior_hours_by_accelerator": {
+    "NVIDIA_TESLA_T4": 2.2052279705555557,
+    "NVIDIA_TESLA_A100": 0.08759496833333333
+  },
+  "verified_prior_training_planning_allowance_usd": 4.848430782777778
 }

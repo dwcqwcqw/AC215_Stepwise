@@ -42,5 +42,16 @@
     "completion_rate": 1.0,
     "macro_mae_valid": 1.46484375
   },
-  "limitation": "Third-party label agreement. This reference exposes the effect of label priors."
+  "limitation": "Third-party label agreement. This reference exposes the effect of label priors.",
+  "score_covered_subset_check": {
+    "records": 2048,
+    "train_sha256": "6699a8ccbe18d694e2c4507125332aa20a61641c02d6afa692068c632486610c",
+    "criterion_medians": {
+      "TR": 6.0,
+      "CC": 6.0,
+      "LR": 6.0,
+      "GRA": 6.0
+    },
+    "result": "Identical baseline predictions; no change to frozen test metrics."
+  }
 }

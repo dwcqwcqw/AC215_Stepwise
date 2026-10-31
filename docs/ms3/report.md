@@ -37,7 +37,7 @@ assigned together in 238 families before selection. The approximate 80/10/10 all
 applies to groups; record counts differ because group sizes vary.
 
 At the user's request, the formal experiment uses 2,048 deterministically selected training rows from the 5,604-row training pool, 128 validation rows and the same 96 frozen test IDs. Every observed band in each of the four criteria has at least min(8, available) examples: rare bands are covered first, then the remaining sample follows proportional half-band mean-label strata. The train-only selection and per-band counts appear in [the coverage audit](training-subset-coverage.json). Missing source bands are not synthesized. All selected records fit the 1,536-token cap under the pinned
-tokenizer; the longest training sequence has 848 tokens. Test context failures would still
+tokenizer; the longest training prompt plus 64 reserved output tokens has 886 tokens. Test context failures would still
 count as failures. The sample covers 12 families, with 68 of its 96 essays in one family.
 We report both essay-weighted and equal-family summaries, and do not infer broad topic
 generalization from this sample.
@@ -66,8 +66,8 @@ skip initial overflowed optimizer attempts, so completed receipts distinguish at
 steps from scheduler advances.
 
 The immutable formal training image is
-`us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de`,
-built from trainer source `22d01dbe2daca0cd31c8f5d61507b74004eb1026`. The pipeline task
+`us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d`,
+built from trainer source `5180d43603570fc12251adfc322d8d684509dea7`. The pipeline task
 verifies the dataset digest, prepares and validates the splits, benchmarks unadapted Qwen,
 trains LoRA, evaluates the same test IDs, and uploads a unique attempt folder. Caching and
 automatic training retries are disabled. [The runbook](../../ms3/README.md) provides commands,
@@ -144,7 +144,7 @@ formal adapter. Its underlying stall cause is unverified. The recovery-enabled i
 all attempts and their states.
 
 The user authorized an incremental USD 50 budget. The repository retains completed/cancelled/failed training allocations as a resource ledger,
-not an invoice. The A100 run has a two-hour execution limit and a separate 30-minute
+not an invoice. The subset A100 run has a 90-minute execution limit and a separate 30-minute
 pending supervisor. Reported Gemini usage has nominal value USD 5.58690825, excluding
 unreported failed-request usage and unresolved fallback/caching price differences. Build,
 storage, serving and pipeline charges also count toward the budget. The two real legacy

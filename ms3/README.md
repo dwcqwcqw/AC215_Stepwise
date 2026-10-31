@@ -10,7 +10,7 @@ Formal attempt `-a` failed with Vertex internal error 13. Attempt `-b` was rejec
 before training by STANDARD-T4 quota. Attempt `stepwise-ms3-formal-20261031-c` was
 cancelled after training/log activity stopped at 57.7%; both its pipeline and child are
 confirmed CANCELLED. It produced no completed formal adapter. Its underlying stall cause
-is unverified. West retry `stepwise-ms3-formal-20261031-d-west` was cancelled during platform preparation. The current recovery-enabled run is `stepwise-ms3-formal-20261031-e-a100`, using one Spot A100 in `us-central1` with the same frozen data, model and statistical hyperparameters.
+is unverified. West retry `stepwise-ms3-formal-20261031-d-west` was cancelled during platform preparation. The first A100 preparation was cancelled at the user's request to reduce training size. Current run `stepwise-ms3-formal-20261031-f-subset` uses 2,048 score-covered training examples on one Spot A100 in us-central1, with unchanged separate validation/test data.
 The recovery image build has succeeded; the former `28b953...` image
 is retained in history and does not support the new recovery argument.
 
@@ -66,8 +66,7 @@ fingerprints, precision and training plan. It needs no additional IAM permission
 
 The prototype context cap is 1,536 tokens. Overlength training/validation records are counted
 and excluded, and test context failures remain failures. Nothing is silently truncated. The
-pinned-tokenizer audit finds all selected formal records within the cap; the longest training
-sequence is 848 tokens. Actual used counts must still be checked against the completed receipt.
+pinned-tokenizer audit finds all selected formal records within the cap; the longest training prompt plus 64 output-token reserve is 886 tokens. Actual used counts must still be checked against the completed receipt.
 
 ## Existing cloud resources and access
 
@@ -100,16 +99,16 @@ and available single-GPU quota before starting another paid experiment. Reuse th
 run ID after an uncertain submission; choose a new ID only for an intentional new experiment.
 Do not launch a standalone job in parallel with the pipeline.
 
-Recovery image build `242bd5bf-8b65-481a-a137-6800dcd33e69` succeeded from trainer
-source `22d01dbe2daca0cd31c8f5d61507b74004eb1026`. The Linux build passed tokenizer,
+Recovery image build `4ebd811a-b95a-4ae7-baa0-3519b6105bd0` succeeded from trainer
+source `5180d43603570fc12251adfc322d8d684509dea7`. The Linux build passed tokenizer,
 loss/gradient and checkpoint/resume equivalence checks. Use its verified digest:
 
 ```bash
-MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de
+MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d
 python3 -m ms3.launch_pipeline \
   --run stepwise-ms3-reproduce-1 --image "$MS3_TRAIN_IMAGE" \
   --config ms3/config-subset.json --batch-size 4 --strategy SPOT --region us-central1 \
-  --machine-type a2-highgpu-1g --accelerator-type NVIDIA_TESLA_A100 --hours 2 --max-pending-seconds 1800
+  --machine-type a2-highgpu-1g --accelerator-type NVIDIA_TESLA_A100 --hours 1.5 --max-pending-seconds 1800
 ```
 
 The launcher uses the existing gcloud identity and committed `ms3/pipeline.json`. The training
@@ -118,7 +117,7 @@ loads the pinned Qwen checkpoint, logs W&B metrics, evaluates the same test IDs 
 training and uploads artifacts. A completed attempt contains `result/receipt.json`,
 `result/learning-curves.json`, prediction/metric files and `result/adapter/`.
 
-The current formal retry has a two-hour running timeout; automatic job retries remain disabled.
+The current formal retry has a 90-minute running timeout; automatic job retries remain disabled.
 The launcher supports STANDARD and SPOT, and a separate pending
 supervisor cancels a job that remains queued beyond 30 minutes. `max_wait_duration`
 is a FLEX_START setting and is not used as a Spot queue limit.
@@ -143,7 +142,7 @@ and run `python -m ms3.pipeline --output ms3/pipeline.json`. The checked-in work
 `CustomTrainingJobOp`; preparation and both evaluations run inside that task's container.
 
 ```bash
-python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-e-a100 --region us-central1
+python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-f-subset --region us-central1
 ```
 
 This records actual pipeline/child states and queries the regional log view. JSON quoting
@@ -185,7 +184,7 @@ and inspect the currently serving revision before running:
 
 ```bash
 python3 -m ms3.release \
-  --pipeline stepwise-ms3-formal-20261031-e-a100 --training-region us-central1 \
+  --pipeline stepwise-ms3-formal-20261031-f-subset --training-region us-central1 \
   --artifact-uri '<completed gs://.../training/attempt-... URI>' \
   --training-image "$MS3_TRAIN_IMAGE" \
   --expected-live-revision stepwise-api-00060-bil

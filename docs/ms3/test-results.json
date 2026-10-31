@@ -20,8 +20,8 @@
     }
   },
   "training_image": {
-    "build": "242bd5bf-8b65-481a-a137-6800dcd33e69",
-    "status": "NEW_SUBSET_BUILD_PENDING",
+    "build": "4ebd811a-b95a-4ae7-baa0-3519b6105bd0",
+    "status": "SUCCESS",
     "checks": [
       "Pinned tokenizer smoke check",
       "Full-logit loss and all-gradient equivalence",
@@ -30,7 +30,7 @@
       "Checkpoint/resume adapter parameter equivalence with dropout",
       "Restored optimizer moments and scheduler"
     ],
-    "image": "sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de"
+    "image": "sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d"
   },
   "limitation": "Unit tests are separate from actual cloud training and deployed inference evidence.",
   "current_local_training_smoke": {
