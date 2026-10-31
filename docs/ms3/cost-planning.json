@@ -7,12 +7,11 @@
   "training_rate_planning_allowance_usd_per_node_hour": 2,
   "training_allowance_basis": "Conservative planning assumption for one T4 plus VM; not an observed SKU or invoice price.",
   "training_allowance_including_full_current_timeout_usd": 8.273557903333334,
-  "reported_gemini_nominal_usd": 5.58690825,
   "verified_build_minutes": 28.287194433333333,
   "build_valuation_at_assumed_0006_usd_per_minute": 0.1697231666,
   "other_cost_reserve_usd": 10,
   "other_reserve_scope": "Includes build, pipeline, serving and initial storage charges; build valuation is included here, not added twice.",
-  "planned_envelope_usd": 23.860466153333334,
+  "planned_envelope_usd": 23.940077153333334,
   "billing_limitations": [
     "Actual billed cost has not been retrieved.",
     "Reported Gemini usage can omit failed-request usage; fallback and caching price differences are unresolved.",
@@ -24,5 +23,8 @@
     "https://cloud.google.com/build/pricing",
     "https://cloud.google.com/artifact-registry/pricing",
     "https://cloud.google.com/run/pricing"
-  ]
+  ],
+  "reported_gemini_baseline_nominal_usd": 5.58690825,
+  "reported_legacy_verification_nominal_usd": 0.079611,
+  "reported_gemini_nominal_total_usd": 5.6665192499999995
 }

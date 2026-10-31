@@ -125,6 +125,11 @@ semantic error inside streamed feedback.
 
 ## Validation, failures and budget
 
+Private deployed regression checks also verified an actual Gemini draft response with all
+119 descriptor decisions and 20 skill details, and a 300-word target-6.5 generated essay
+with 20 qualitative details and no numeric rescoring. See
+[the regression receipt](legacy-preview-verification.json).
+
 Local verification currently includes 196 Python tests, six JavaScript gateway tests on the
 production builder's Node 22.23.4, zero advisories in the locked npm dependency tree and the
 actual tokenizer/loss/gradient smoke checks. The public frontend preview serves the page,
@@ -144,7 +149,10 @@ allocations before the current retry total about 1.14 node-hours; this is a reso
 not an invoice. Current training has a three-hour execution limit and a separate 30-minute
 pending supervisor. Reported Gemini usage has nominal value USD 5.58690825, excluding
 unreported failed-request usage and unresolved fallback/caching price differences. Build,
-storage, serving and pipeline charges also count toward the budget. Final billed cost has
+storage, serving and pipeline charges also count toward the budget. The two real legacy
+verification requests added six reported Gemini calls, nominally USD 0.079611.
+[The conservative planning envelope](cost-planning.json) includes the full current timeout
+and a USD 10 reserve; it is not the final billed amount. Final billed cost has
 not been retrieved. See [compute ledger](compute-ledger.json) and
 [Gemini usage receipt](gemini-baseline-metrics.json).
 
