@@ -1,3 +1,5 @@
 FROM us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:77427b61f0febd13e17b45573ef77dbb956c7b91e7d20bef6df193737d159013
 COPY ms3 /app/ms3
 COPY data/ms3 /app/data/ms3
+ENV NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility
+ENV LD_LIBRARY_PATH=/usr/local/nvidia/lib64:/usr/local/nvidia/lib

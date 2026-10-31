@@ -224,6 +224,18 @@
                           {
                             "name": "WANDB_SECRET_RESOURCE",
                             "value": "{{$.inputs.parameters['pipelinechannel--wandb_secret']}}"
+                          },
+                          {
+                            "name": "NVIDIA_VISIBLE_DEVICES",
+                            "value": "all"
+                          },
+                          {
+                            "name": "NVIDIA_DRIVER_CAPABILITIES",
+                            "value": "compute,utility"
+                          },
+                          {
+                            "name": "LD_LIBRARY_PATH",
+                            "value": "/usr/local/nvidia/lib64:/usr/local/nvidia/lib"
                           }
                         ],
                         "image_uri": "{{$.inputs.parameters['pipelinechannel--image']}}"

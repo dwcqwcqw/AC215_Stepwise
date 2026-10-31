@@ -7,6 +7,7 @@ submission must follow the quota/cost review in ms3/README.md.
 import argparse
 import json
 from pathlib import Path
+from .launch_pilot import GPU_ENV
 
 
 def main():
@@ -34,7 +35,7 @@ def main():
                     '--source-url', lock['url'], '--source-sha256', lock['sha256'],
                     '--output-uri', output_uri, '--config', config], 'env': [
                         {'name': 'WANDB_ENTITY', 'value': wandb_entity},
-                        {'name': 'WANDB_SECRET_RESOURCE', 'value': wandb_secret}]},
+                        {'name': 'WANDB_SECRET_RESOURCE', 'value': wandb_secret}, *GPU_ENV]},
             }]).set_caching_options(False)
 
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)

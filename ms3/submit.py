@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from .launch_pilot import GPU_ENV
 
 
 def main():
@@ -35,8 +36,8 @@ def main():
             '--source-url', lock['url'], '--source-sha256', lock['sha256'], '--output-uri', args.output_uri,
             '--config', args.config],
             'env': [{'name': 'WANDB_ENTITY', 'value': args.wandb_entity},
-                    {'name': 'WANDB_SECRET_RESOURCE', 'value': args.wandb_secret}]}}],
-        'scheduling': {'timeout': f'{int(args.hours * 3600)}s', 'strategy': args.strategy},
+                    {'name': 'WANDB_SECRET_RESOURCE', 'value': args.wandb_secret}, *GPU_ENV]}}],
+        'scheduling': {'timeout': f'{int(args.hours * 3600)}s', 'strategy': args.strategy, 'disableRetries': True},
         'service_account': args.service_account}
     # Dry-run output contains resource names only, never credential values.
     print(json.dumps({'planned_cost_usd': projected, 'job_spec': spec}, indent=2))
@@ -46,7 +47,7 @@ def main():
         job = aiplatform.CustomJob(display_name='stepwise-ms3-lora',
               worker_pool_specs=spec['worker_pool_specs'])
         job.run(service_account=args.service_account, timeout=int(args.hours * 3600),
-                scheduling_strategy=args.strategy, sync=False)
+                scheduling_strategy=args.strategy, disable_retries=True, max_wait_duration=1800, sync=False)
         print(job.resource_name)
 
 

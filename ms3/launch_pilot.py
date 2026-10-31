@@ -16,6 +16,9 @@ import urllib.request
 PROJECT = 'stepwise-ac215-20261010'
 PROJECT_NUMBER = '238092527041'
 BUILD = '234ab2ee-40f5-4b60-8db9-6244281a6d7f'
+GPU_ENV = [{'name': 'NVIDIA_VISIBLE_DEVICES', 'value': 'all'},
+           {'name': 'NVIDIA_DRIVER_CAPABILITIES', 'value': 'compute,utility'},
+           {'name': 'LD_LIBRARY_PATH', 'value': '/usr/local/nvidia/lib64:/usr/local/nvidia/lib'}]
 
 
 def api(url, body=None, method=None):
@@ -76,7 +79,7 @@ def main():
                         '--output-uri', f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/{args.run}',
                         '--config', args.config], 'env': [
                             {'name': 'WANDB_ENTITY', 'value': 'bel472-kkr'},
-                            {'name': 'WANDB_SECRET_RESOURCE', 'value': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1'}]}}]}}
+                            {'name': 'WANDB_SECRET_RESOURCE', 'value': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1'}, *GPU_ENV]}}]}}
         (folder / 'job-request.json').write_text(json.dumps(payload, indent=2))
         job = api(parent, payload)
     (folder / 'job.json').write_text(json.dumps(job, indent=2))
