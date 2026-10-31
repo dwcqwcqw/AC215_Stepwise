@@ -25,3 +25,4 @@ services/api/
 services/ingest/
 services/chunk/
 services/index/
+.chart-data-*

@@ -25,3 +25,4 @@ public/
 .ms3-local-test/
 .vercel
 .env*
+.chart-data-*/
