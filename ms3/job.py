@@ -34,6 +34,7 @@ def main():
         raise ValueError('Source checksum mismatch')
     client = storage.Client()
     bucket_name, prefix = args.output_uri.removeprefix('gs://').split('/', 1)
+    os.environ.setdefault('MS3_RUN_NAME', prefix.split('/', 1)[0])
     prefix = prefix.rstrip('/') + '/attempt-' + attempt
     os.environ['MS3_ARTIFACT_URI'] = f'gs://{bucket_name}/{prefix}'
     print(json.dumps({'event': 'attempt_started', 'artifact_uri': os.environ['MS3_ARTIFACT_URI']}), flush=True)

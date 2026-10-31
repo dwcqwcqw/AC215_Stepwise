@@ -14,6 +14,9 @@ test('gateway forwards progress before completion and reuses unexpired identity'
   globalThis.fetch=async(url)=>{
     if(url.includes('sts.googleapis.com')){exchanges++;return Response.json({access_token:'unit-test-only'});}
     if(url.includes('iamcredentials.googleapis.com')){identities++;return Response.json({token});}
+    if(url.endsWith('/api/research-score')) return Response.json(
+      {mode:'trained_research_scorer',scores:{TR:6,CC:6,LR:6,GRA:6}},
+      {headers:{'X-Request-ID':'research-request-from-backend'}});
     return new Response(new ReadableStream({start(c){controller=c;c.enqueue(new TextEncoder().encode('{"type":"progress","phase":"retrieval"}\n'));}}),{headers:{'Content-Type':'application/x-ndjson'}});
   };
   class Result extends EventEmitter {
@@ -35,6 +38,11 @@ test('gateway forwards progress before completion and reuses unexpired identity'
     // Observe the second request's first forwarded chunk before releasing its stream.
     await new Promise(resolve=>{resolveWritten=resolve;});
     controller.close();await next;
+    const research=new Result();
+    await handler({query:{path:'research-score'},method:'POST',body:{prompt:'Example question',essay:'Example essay'}},research);
+    assert.equal(research.statusCode,200);
+    assert.equal(research.headers['X-Request-ID'],'research-request-from-backend');
+    assert.deepEqual(JSON.parse(Buffer.concat(research.chunks).toString()).scores,{TR:6,CC:6,LR:6,GRA:6});
     assert.equal(exchanges,1);assert.equal(identities,1);
   }finally{globalThis.fetch=savedFetch;for(const key of Object.keys(process.env))if(!(key in savedEnv))delete process.env[key];Object.assign(process.env,savedEnv);}
 });

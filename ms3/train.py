@@ -37,7 +37,7 @@ def predict(model, tokenizer, row, max_length=1536):
     started = time.monotonic()
     with torch.inference_mode():
         output = model.generate(**inputs,
-                                do_sample=False, max_new_tokens=64,
+                                do_sample=False, max_new_tokens=64, use_cache=True,
                                 pad_token_id=tokenizer.pad_token_id)
     text = tokenizer.decode(output[0, prompt_length:], skip_special_tokens=True)
     try:
@@ -97,7 +97,8 @@ def main():
                              ('expected_exclusions_sha256', 'exclusions_sha256')]:
         if expected in config and config[expected] != audit.get(actual):
             raise ValueError(f'Data fingerprint mismatch: {actual}')
-    run = wandb.init(project=config['wandb_project'], config={**config, 'data_audit': audit},
+    run = wandb.init(project=config['wandb_project'], name=os.environ.get('MS3_RUN_NAME'),
+                     config={**config, 'data_audit': audit, 'compute': compute},
                      mode=args.wandb_mode, job_type='train-and-evaluate')
     tokenizer = AutoTokenizer.from_pretrained(config['model'], revision=config['revision'])
     tokenizer.pad_token = tokenizer.eos_token
@@ -126,6 +127,7 @@ def main():
     baseline = benchmark('unadapted')
     model = get_peft_model(model, LoraConfig(r=config['lora_r'], lora_alpha=config['lora_alpha'],
                    target_modules=['q_proj', 'v_proj'], lora_dropout=.05, task_type='CAUSAL_LM'))
+    model.config.use_cache = False
     parameter_counts = {'trainable': sum(p.numel() for p in model.parameters() if p.requires_grad),
                         'total': sum(p.numel() for p in model.parameters())}
     samples_used = {'test': len(test)}
@@ -160,6 +162,8 @@ def main():
         learning_rate=config['learning_rate'], per_device_train_batch_size=config['batch_size'],
         per_device_eval_batch_size=1, gradient_accumulation_steps=config['gradient_accumulation_steps'],
         eval_strategy='steps', eval_steps=config['eval_steps'], logging_steps=4, save_strategy='no',
+        gradient_checkpointing=config.get('gradient_checkpointing', False),
+        gradient_checkpointing_kwargs={'use_reentrant': False},
         fp16=torch.cuda.is_available(), report_to=['wandb'] if args.wandb_mode != 'disabled' else [],
         seed=config['seed'], data_seed=config['seed'], dataloader_num_workers=0),
         train_dataset=encoded('train', config['train_limit']),

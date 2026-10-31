@@ -73,6 +73,18 @@ is authorized. Final evidence and slides must use actual successful executions a
 - CPU serving-base build `8d53e9d4-9f6c-4ef4-aff2-fba59b51d292` uses source `68cb5ab`.
   Its uploaded archive SHA-256 is `65a2920cb09b3f4e9a1d4a6bf9a9926cd5f7fca87631ab082f6fd269853fe020`.
 - Full Python verification after the checkpoint correction: 194 passed.
+- Pipeline `-b` launched actual T4 job `1810951932198518784` but failed at the first
+  training step with CUDA out-of-memory at batch 4 and 1,536-token padding. W&B `gu5hz17h`.
+- Pipeline `-c` launched T4 job `7712919243867553792`; batch 2 also failed the same
+  maximum-length pressure test with CUDA out-of-memory. W&B `n91moj8c`.
+- Next patch enables non-reentrant gradient checkpointing and disables unused training KV
+  caches. The local full-loss/all-parameter-gradient check passes with checkpointing,
+  and all 194 Python tests pass. Another GPU check is required before formal training.
+- Serving-base build succeeded. Immutable image digest:
+  `us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-serving-base@sha256:15f9528d0896e11b65effbe483a2e1fbafec5a6e2854e9a6f610c66b81c1fb34`.
+- The CLI identity already has log-read/view access. The project stores its log buckets in
+  `us-east4`; querying that explicit view succeeds without a new permission grant.
+  Actual Vertex training logs use resource type `ml_job`. `ms3/monitor.py` records both.
 - Gemini/RAG final comparison: 96/96 valid after 31 retained transport retries, macro MAE 1.423177.
   Reported tokens correspond to USD 5.59 when all are valued at Gemini 3.8 introductory rates.
   Seven reported calls used the fallback model, so this valuation is not exact billing.

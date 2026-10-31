@@ -4,7 +4,10 @@
 **/__pycache__
 runtime
 secrets
-.env
+.env*
+.vercel
+credentials*.json
+*service-account*.json
 .dev
 node_modules
 public

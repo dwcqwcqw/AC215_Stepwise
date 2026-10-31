@@ -43,7 +43,16 @@ def check():
         completion_loss(selected, {k: v[row:row + 1] for k, v in inputs.items()},
                         num_items_in_batch=denominator).backward()
     compare_gradients()
-    return {'completion_loss_equivalence': 'passed', 'accumulated_gradient_equivalence': 'passed'}
+    selected.zero_grad(set_to_none=True)
+    selected.train()
+    selected.config.use_cache = False
+    selected.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
+    checkpoint_loss = completion_loss(selected, inputs)
+    torch.testing.assert_close(checkpoint_loss, full_loss, rtol=1e-5, atol=1e-6)
+    checkpoint_loss.backward()
+    compare_gradients()
+    return {'completion_loss_equivalence': 'passed', 'accumulated_gradient_equivalence': 'passed',
+            'checkpointed_gradient_equivalence': 'passed'}
 
 
 if __name__ == '__main__':

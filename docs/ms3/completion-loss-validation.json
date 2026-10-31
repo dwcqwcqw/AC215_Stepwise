@@ -7,7 +7,8 @@
   "checks": [
     "loss agrees with full vocabulary logits on ragged masked targets",
     "every parameter gradient agrees with the full-logit reference",
-    "accumulated microbatch gradients agree using the shared target-token denominator"
+    "accumulated microbatch gradients agree using the shared target-token denominator",
+    "non-reentrant gradient checkpointing preserves the loss and every parameter gradient"
   ],
   "comparison_tolerance": {
     "loss_rtol": 1e-05,

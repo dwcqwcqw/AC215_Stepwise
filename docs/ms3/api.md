@@ -48,11 +48,17 @@ After deployment, inspect the request logs in the existing project:
 ```bash
 gcloud logging read \
   'resource.type="cloud_run_revision" AND resource.labels.service_name="stepwise-api" AND jsonPayload.event="http_request_completed"' \
-  --project=stepwise-ac215-20261010 --limit=20 --format=json
+  --project=stepwise-ac215-20261010 --location=us-east4 \
+  --bucket=_Default --view=_AllLogs --limit=20 --format=json
 ```
 
 The local HTTP-contract tests use an injected predictor to verify response handling.
 They are separate from the required real cloud training and deployed inference evidence.
+
+The project stores its log buckets in `us-east4`. A project-only log query can return
+"Permission denied for all log views" despite the caller having the necessary permissions;
+select the actual regional bucket and view explicitly. `python -m ms3.monitor --pipeline RUN_ID`
+uses this view and the platform's `ml_job` resource type for training logs.
 
 The Cloud Run serving image keeps the established API/RAG environment separate from the
 Transformers 5 model environment because their Hugging Face Hub version requirements conflict.

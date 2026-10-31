@@ -60,6 +60,8 @@ export default async function handler(req, res) {
       method: route.method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body, signal: AbortSignal.timeout(270000),
     });
+    const requestId = response.headers.get('x-request-id');
+    if (requestId) res.setHeader('X-Request-ID', requestId);
     if (response.ok && response.headers.get('content-type')?.includes('application/x-ndjson')) {
       res.statusCode = response.status;
       res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
