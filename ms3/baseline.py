@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--limit', type=int, default=8)
     parser.add_argument('--api', default='https://stepwise-one.vercel.app')
     parser.add_argument('--output', required=True)
+    parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
     if not 1 <= args.limit <= 96:
         raise ValueError('Explicit inference budget requires 1 to 96 records')
@@ -25,8 +26,20 @@ def main():
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     readiness = json.load(urllib.request.urlopen(args.api.rstrip('/') + '/api/ready', timeout=90))
+    previous = {}
+    if args.resume and (output / 'gemini-rag-predictions.json').is_file():
+        old = json.loads((output / 'gemini-rag-metrics.json').read_text())
+        if old['api'] != args.api or old['readiness'] != readiness:
+            raise ValueError('Deployment changed; do not mix baseline versions')
+        previous = {row['id']: row for row in json.loads((output / 'gemini-rag-predictions.json').read_text())}
     results = []
     for row in records:
+        if row['id'] in previous:
+            result = previous[row['id']]
+            if result['reference'] != row['labels']:
+                raise ValueError('Reference labels changed; do not reuse this prediction')
+            results.append(result)
+            continue
         started = time.monotonic()
         result = {'id': row['id'], 'reference': row['labels'], 'prediction': None}
         request = urllib.request.Request(args.api.rstrip('/') + '/api/feedback',
