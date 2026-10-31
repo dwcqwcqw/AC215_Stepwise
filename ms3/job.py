@@ -44,6 +44,9 @@ def main():
     try:
         subprocess.run([sys.executable, '-m', 'ms3.data', '--source', str(source),
                         '--output', str(work / 'data')], check=True)
+        if json.loads(Path(args.config).read_text()).get('training_subset'):
+            subprocess.run([sys.executable, '-m', 'ms3.subset', '--data', str(work / 'data'),
+                            '--config', args.config], check=True)
         subprocess.run([sys.executable, '-m', 'ms3.train', '--data', str(work / 'data'),
                         '--output', str(work / 'result'), '--config', args.config,
                         *(['--resume-uri', args.resume_uri] if args.resume_uri else [])], check=True)

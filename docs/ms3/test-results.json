@@ -2,7 +2,7 @@
   "verification_date": "2026-10-31",
   "python": {
     "command": "services/api/.venv/bin/python -m pytest -q",
-    "passed": 203,
+    "passed": 206,
     "warnings": 1,
     "warning": "Starlette test client uses a deprecated AnyIO BlockingPortal alias; no test failed."
   },
@@ -21,7 +21,7 @@
   },
   "training_image": {
     "build": "242bd5bf-8b65-481a-a137-6800dcd33e69",
-    "status": "SUCCESS",
+    "status": "NEW_SUBSET_BUILD_PENDING",
     "checks": [
       "Pinned tokenizer smoke check",
       "Full-logit loss and all-gradient equivalence",

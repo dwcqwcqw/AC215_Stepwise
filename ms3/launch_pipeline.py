@@ -24,7 +24,7 @@ def main():
     parser.add_argument('--resume-uri', default='')
     parser.add_argument('--max-pending-seconds', type=int, default=1800)
     parser.add_argument('--config', choices=['ms3/config.json', 'ms3/pilot.json',
-                        'ms3/pilot-throughput.json'], default='ms3/config.json')
+                        'ms3/pilot-throughput.json', 'ms3/config-subset.json'], default='ms3/config.json')
     args = parser.parse_args()
     if not re.fullmatch(r'[a-z][a-z0-9-]{1,100}', args.run):
         raise ValueError('Use a stable lowercase run ID')

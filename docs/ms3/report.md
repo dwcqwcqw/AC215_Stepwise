@@ -36,8 +36,7 @@ mismatch in training. Quarantining that row leaves 8,041 usable essays: 5,604 tr
 assigned together in 238 families before selection. The approximate 80/10/10 allocation
 applies to groups; record counts differ because group sizes vary.
 
-The formal experiment uses all 5,604 training rows, 128 deterministically selected validation
-rows and 96 frozen test IDs. All selected records fit the 1,536-token cap under the pinned
+At the user's request, the formal experiment uses 2,048 deterministically selected training rows from the 5,604-row training pool, 128 validation rows and the same 96 frozen test IDs. Every observed band in each of the four criteria has at least min(8, available) examples: rare bands are covered first, then the remaining sample follows proportional half-band mean-label strata. The train-only selection and per-band counts appear in [the coverage audit](training-subset-coverage.json). Missing source bands are not synthesized. All selected records fit the 1,536-token cap under the pinned
 tokenizer; the longest training sequence has 848 tokens. Test context failures would still
 count as failures. The sample covers 12 families, with 68 of its 96 essays in one family.
 We report both essay-weighted and equal-family summaries, and do not infer broad topic
@@ -130,7 +129,7 @@ Private deployed regression checks also verified an actual Gemini draft response
 with 20 qualitative details and no numeric rescoring. See
 [the regression receipt](legacy-preview-verification.json).
 
-Local verification currently includes 203 Python tests, six JavaScript gateway tests on the
+Local verification currently includes 206 Python tests, six JavaScript gateway tests on the
 production builder's Node 22.23.4, zero advisories in the locked npm dependency tree and the
 actual tokenizer/loss/gradient smoke checks. The public frontend preview serves the page,
 original example, JavaScript and 359-point readiness response successfully. These checks

@@ -107,13 +107,16 @@ def main():
     receipt = json.loads((model_folder / 'receipt.json').read_text())
     config = receipt['config']
     progress = receipt.get('training_progress', {})
-    expected_test_hash = json.loads(Path('ms3/config.json').read_text())['expected_test_sha256']
+    expected_config = json.loads(Path('ms3/config-subset.json').read_text())
+    expected_train = expected_config['train_limit']
+    expected_test_hash = expected_config['expected_test_sha256']
     if (receipt.get('status') != 'completed' or receipt.get('artifact_uri') != args.artifact_uri
-            or config['train_limit'] != 5604 or config['test_limit'] != 96
-            or receipt.get('samples_used') != {'train': 5604, 'validation': 128, 'test': 96}
+            or config['train_limit'] != expected_train or config['test_limit'] != 96
+            or receipt.get('samples_used') != {'train': expected_train, 'validation': 128, 'test': 96}
             or not progress.get('planned_steps')
             or progress.get('completed_steps') != progress['planned_steps']
             or progress.get('epoch', 0) < config['epochs'] - 1e-6
+            or receipt['data_audit']['train_sha256'] != expected_config['expected_training_sha256']
             or receipt['adapted']['total'] != 96
             or receipt['data_audit']['test_sha256'] != expected_test_hash):
         raise ValueError('Require a completed formal receipt on the frozen 96-record test')

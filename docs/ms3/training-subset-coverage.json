@@ -1,0 +1,106 @@
+{
+  "method": "Training-only rare-band coverage, then proportional half-band mean-label strata",
+  "seed": 215,
+  "pool_records": 5604,
+  "selected_records": 2048,
+  "minimum_per_criterion_band": 8,
+  "coverage_rule": "At least min(8, available) rows for every numeric band observed in each criterion",
+  "pool_criterion_band_counts": {
+    "TR": {
+      "1.0": 1,
+      "2.0": 1,
+      "4.0": 1038,
+      "4.5": 61,
+      "5.0": 881,
+      "5.5": 226,
+      "6.0": 1105,
+      "6.5": 159,
+      "7.0": 829,
+      "7.5": 58,
+      "8.0": 414,
+      "8.5": 7,
+      "9.0": 824
+    },
+    "CC": {
+      "1.0": 1,
+      "2.0": 1,
+      "4.0": 1164,
+      "5.0": 658,
+      "5.5": 2,
+      "6.0": 2038,
+      "6.5": 8,
+      "7.0": 1201,
+      "7.5": 2,
+      "8.0": 12,
+      "9.0": 517
+    },
+    "LR": {
+      "4.0": 1884,
+      "5.0": 570,
+      "6.0": 877,
+      "7.0": 771,
+      "8.0": 986,
+      "9.0": 516
+    },
+    "GRA": {
+      "4.0": 1809,
+      "5.0": 399,
+      "6.0": 652,
+      "7.0": 367,
+      "8.0": 674,
+      "9.0": 1703
+    }
+  },
+  "selected_criterion_band_counts": {
+    "TR": {
+      "1.0": 1,
+      "2.0": 1,
+      "4.0": 371,
+      "4.5": 17,
+      "5.0": 328,
+      "5.5": 82,
+      "6.0": 405,
+      "6.5": 72,
+      "7.0": 293,
+      "7.5": 23,
+      "8.0": 147,
+      "8.5": 7,
+      "9.0": 301
+    },
+    "CC": {
+      "1.0": 1,
+      "2.0": 1,
+      "4.0": 420,
+      "5.0": 252,
+      "5.5": 2,
+      "6.0": 735,
+      "6.5": 8,
+      "7.0": 431,
+      "7.5": 2,
+      "8.0": 8,
+      "9.0": 188
+    },
+    "LR": {
+      "4.0": 669,
+      "5.0": 208,
+      "6.0": 340,
+      "7.0": 271,
+      "8.0": 374,
+      "9.0": 186
+    },
+    "GRA": {
+      "4.0": 646,
+      "5.0": 148,
+      "6.0": 244,
+      "7.0": 132,
+      "8.0": 251,
+      "9.0": 627
+    }
+  },
+  "selected_id_sha256": "a7f9aac00ffbc649c7dc9cf856adf852c75d4f4def6fb4086155a09de967dfca",
+  "limitation": "Coverage is limited to bands present in the isolated training pool; no synthetic missing labels.",
+  "pool_sha256": "a49040f8ad2bff68d3743ddad51c2c6301f1b81d9ac42c11719754913aa9944f",
+  "train_sha256": "6699a8ccbe18d694e2c4507125332aa20a61641c02d6afa692068c632486610c",
+  "frozen_validation_sha256": "30ce7be7983eb3a3810b6a1e36800e60ccbd4f1607f4c1017a355f3b59f1d7dd",
+  "frozen_test_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c"
+}

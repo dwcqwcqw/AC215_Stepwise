@@ -45,7 +45,7 @@ Its parquet SHA-256 is `634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e
 Of 8,049 records, seven normalized duplicates and one confirmed training question/essay
 mismatch leave 8,041 records: 5,604/1,241/1,196 in training/validation/test. Whole-group
 allocation targets 80/10/10 of groups; unequal group sizes produce different record proportions.
-The formal configuration selects 128 validation records and 96 test IDs deterministically.
+The current user-directed formal plan selects 2,048 training rows, 128 validation rows and 96 test IDs deterministically. Every observed band in each criterion is covered by at least min(8, available) training rows; the remaining sample follows proportional half-band mean-label strata. [Coverage audit](../docs/ms3/training-subset-coverage.json). The original full-data plan is retained in config.json; use config-subset.json for the current formal run.
 
 The publisher declares CC BY 4.0 and identifies Writing9 as upstream. This does not independently
 verify upstream reuse rights or examiner provenance. Raw essays and prediction-level evidence
@@ -108,7 +108,7 @@ loss/gradient and checkpoint/resume equivalence checks. Use its verified digest:
 MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de
 python3 -m ms3.launch_pipeline \
   --run stepwise-ms3-reproduce-1 --image "$MS3_TRAIN_IMAGE" \
-  --config ms3/config.json --batch-size 4 --strategy SPOT --region us-central1 \
+  --config ms3/config-subset.json --batch-size 4 --strategy SPOT --region us-central1 \
   --machine-type a2-highgpu-1g --accelerator-type NVIDIA_TESLA_A100 --hours 2 --max-pending-seconds 1800
 ```
 
