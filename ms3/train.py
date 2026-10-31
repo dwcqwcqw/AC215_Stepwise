@@ -53,12 +53,19 @@ def main():
     parser.add_argument('--output', required=True)
     parser.add_argument('--config', default='ms3/config.json')
     parser.add_argument('--wandb-mode', choices=['online', 'offline', 'disabled'], default='online')
+    parser.add_argument('--allow-cpu', action='store_true', help='Explicit local debugging only')
     args = parser.parse_args()
     import torch
     import wandb
     from datasets import Dataset
     from peft import LoraConfig, get_peft_model
     from transformers import Qwen3_5ForCausalLM, AutoTokenizer, Trainer, TrainingArguments, set_seed
+
+    if not torch.cuda.is_available() and not args.allow_cpu:
+        raise RuntimeError('CUDA is required for cloud training; refusing a silent CPU fallback')
+    compute = {'torch_version': str(torch.__version__), 'cuda_version': torch.version.cuda,
+               'device': torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu'}
+    print(json.dumps({'event': 'training_compute', **compute}), flush=True)
 
     config = json.loads(Path(args.config).read_text())
     set_seed(config['seed'])
@@ -146,6 +153,7 @@ def main():
         receipt = {'status': 'completed', 'config': config, 'data_audit': audit,
                    'artifact_uri': os.environ.get('MS3_ARTIFACT_URI'),
                    'samples_used': samples_used, 'parameters': parameter_counts,
+                   'compute': compute,
                    'wandb_run_id': run.id, 'wandb_url': run.url,
                    'training': train_result.metrics, 'validation': validation_result,
                    'unadapted': baseline, 'adapted': adapted,
