@@ -27,7 +27,7 @@ def main():
         CustomTrainingJobOp(
             project=project, location=location, display_name='stepwise-ms3-lora',
             service_account=service_account, timeout=timeout, strategy=strategy,
-            restart_job_on_worker_restart=False, max_wait_duration='1800s',
+            restart_job_on_worker_restart=False,
             worker_pool_specs=[{
                 'machine_spec': {'machine_type': 'n1-standard-4',
                                  'accelerator_type': 'NVIDIA_TESLA_T4', 'accelerator_count': 1},

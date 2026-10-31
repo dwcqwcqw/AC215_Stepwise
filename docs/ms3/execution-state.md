@@ -1,6 +1,7 @@
 # MS3 execution state — in progress, 2026-10-31
 
-This progress record does not claim completed training, pipeline execution or deployment.
+The standalone GPU engineering pilot succeeded. Formal training, successful pipeline execution
+and the new model deployment remain outstanding.
 
 - Repository: https://github.com/dwcqwcqw/AC215_Stepwise, published branch `milestone3`.
 - Base: `77f44704bbe8ba5ef0df4626d4168fc8364f3465` (`bei-li`).
@@ -31,12 +32,10 @@ This progress record does not claim completed training, pipeline execution or de
   The platform returned `JOB_STATE_SUCCEEDED`. It trained 64 examples in 96.1748 seconds,
   evaluated eight records before/after adaptation and saved artifacts. W&B run `5kgcqkpu`. Supervisor log `/tmp/stepwise-ms3-pilot-c.log`
   and private receipts are under `/home/bel472/stepwise-ms3-deploy-20261031/runtime/ms3/` in Cloud Shell.
-- The 96-record Gemini/RAG first pass completed with 65 valid responses and 31 transport failures
-  (29 URL errors, one timeout and one remote disconnect). First-pass metrics remain separately
-  preserved. One transport-only retry is running on the same deployment snapshot and IDs,
-  retaining all earlier attempts. Reported successful-call token usage estimates USD 3.77 at
-  the current nominal token rates, before uncaptured retries and other resources.
-- The Vertex pipeline compiles locally; execution is still outstanding. Minimum pipeline storage-read and nested-job identity permissions may need separate approval; no broader IAM grant has been made.
+- The 96-record Gemini/RAG baseline is complete: 96 valid responses after one retained
+  transport-only retry for 31 failures. First-pass results are separately preserved.
+- The first Vertex pipeline attempt failed its pre-start permission check, specifically
+  `storage.objects.get`; no GPU training child task was created by that attempt.
 - Trained research API route and structured request logging are implemented and locally tested;
   deployment remains outstanding. The established Gemini/RAG flow remains the baseline.
 
@@ -44,10 +43,17 @@ This progress record does not claim completed training, pipeline execution or de
 
 Project `stepwise-ac215-20261010`, project number `238092527041`. Existing runtime identity:
 `stepwise-runtime@stepwise-ac215-20261010.iam.gserviceaccount.com`.
-The user explicitly approved only resource-scoped `roles/storage.objectCreator` on
+The user initially approved resource-scoped `roles/storage.objectCreator` on
 `gs://stepwise-ms3-output-238092527041` and `roles/secretmanager.secretAccessor` on
 `projects/238092527041/secrets/stepwise-ms3-wandb`. No credential values are stored in source.
-No broader IAM grant is authorized by this record.
+After the observed pipeline error, the user separately approved these exact additions:
+- `storage.buckets.get` and `storage.objects.get` on this dedicated MS3 bucket only,
+  using custom role `stepwiseMs3PipelineRead`.
+- `iam.serviceAccounts.actAs` for the runtime principal on its own service-account resource
+  only, using custom role `stepwiseMs3PipelineSelfActAs`.
+
+Role definitions are in `ms3/pipeline-read-role.yaml` and `ms3/pipeline-actas-role.yaml`.
+No deletion, project-wide storage access or access to another service account is authorized.
 
 Actual billed total has not been retrieved. Cost estimates must distinguish reported token
 usage and bounded resource reservations from final billing. No Canvas submission or TF message
@@ -64,6 +70,9 @@ is authorized. Final evidence and slides must use actual successful executions a
 - Pipeline validation submitted as `stepwise-ms3-throughput-pipeline-20261031-a`, with 64 training
   records, batch 4, accumulation 2, maximum-length padding and a 30-minute execution limit.
   Its log is `/tmp/stepwise-ms3-throughput-pipeline-a.log` in the original authorized Cloud Shell.
+- CPU serving-base build `8d53e9d4-9f6c-4ef4-aff2-fba59b51d292` uses source `68cb5ab`.
+  Its uploaded archive SHA-256 is `65a2920cb09b3f4e9a1d4a6bf9a9926cd5f7fca87631ab082f6fd269853fe020`.
+- Full Python verification after the checkpoint correction: 194 passed.
 - Gemini/RAG final comparison: 96/96 valid after 31 retained transport retries, macro MAE 1.423177.
   Reported tokens correspond to USD 5.59 when all are valued at Gemini 3.8 introductory rates.
   Seven reported calls used the fallback model, so this valuation is not exact billing.

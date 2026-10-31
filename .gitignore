@@ -23,3 +23,5 @@ public/
 .ms3-serving-model/
 .ms3-slide-build/
 .ms3-local-test/
+.vercel
+.env*

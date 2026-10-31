@@ -164,11 +164,6 @@
               "location": {
                 "componentInputParameter": "location"
               },
-              "max_wait_duration": {
-                "runtimeValue": {
-                  "constant": "1800s"
-                }
-              },
               "pipelinechannel--config": {
                 "componentInputParameter": "config"
               },
