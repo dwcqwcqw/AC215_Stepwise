@@ -5,12 +5,22 @@ Changes are published on `milestone3` in this checkout. The older dirty `stepwis
 
 ## Current status
 
-Cloud training and deployment remain in progress. The first Spot T4 engineering run
-loaded Qwen weights and connected W&B, then failed because the Transformers 5 tokenizer
-returns a dictionary by default. The corrected image adds a real tokenizer smoke check
-before any GPU job is launched. Artifact uploads use unique attempt directories and
-create-only preconditions, within the approved object-creation permission.
-The 96-record Gemini/RAG comparison is running with resumable prediction receipts.
+The 64-essay engineering run succeeded on a Tesla T4 with CUDA 12.4. Training took
+96.17 seconds. Both eight-record predictions and the saved adapter are recorded by
+[W&B run 5kgcqkpu](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/5kgcqkpu).
+This engineering run tests execution and does not establish improved scoring quality.
+The earlier tokenizer and CPU-fallback failures are documented in the execution record.
+
+The matching 96-record Gemini/RAG comparison completed with valid responses for all records
+after one transport-only retry of 31 failed requests. First-pass failures remain separately
+preserved. Macro criterion MAE is 1.4232 against third-party labels, with a 28.9-second median
+successful full-feedback request. See `docs/ms3/gemini-baseline-metrics.json`.
+
+A full-logit reference test confirms the optimized completion loss and accumulated gradients.
+The Linux training-image build repeats the checks before paid GPU execution. A bounded
+64-record pipeline run will validate larger batches at the maximum 1,536-token input length.
+Formal training and the deployed research scorer remain outstanding.
+
 Total authorized incremental budget: **USD 50**.
 The remote `milestone3` branch is updated using the existing Git credential configuration.
 

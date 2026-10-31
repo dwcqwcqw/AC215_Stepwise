@@ -1,0 +1,6 @@
+title: Stepwise MS3 pipeline artifact read
+description: Bucket metadata and object reads for the dedicated MS3 output bucket. Bind only on that bucket after explicit approval.
+stage: GA
+includedPermissions:
+  - storage.buckets.get
+  - storage.objects.get

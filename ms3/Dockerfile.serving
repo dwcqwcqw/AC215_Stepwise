@@ -1,4 +1,4 @@
-FROM us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/api@sha256:dcccdc42041d56732fb00d5a9db4ae3d26c0a06102a1a0192bcde5b0dcdcc842
+FROM us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/api@sha256:dcccdc42041d56732fb00d5a9db4ae3d26c0a06102a1a0192bcde5b0dcdcc842 AS model-base
 COPY ms3 /app/ms3
 COPY shared /app/shared
 COPY services/api/main.py /app/services/api/main.py
@@ -7,7 +7,8 @@ RUN uv venv /opt/ms3-env && uv pip install --python /opt/ms3-env/bin/python \
     --index https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match \
     -r ms3/serving-requirements.lock.txt
 RUN /opt/ms3-env/bin/python -m ms3.download_base
-COPY .ms3-serving-model/adapter /opt/stepwise-ms3-model/adapter
-COPY .ms3-serving-model/receipt.json /opt/stepwise-ms3-model/receipt.json
 ENV MS3_WORKER_PYTHON=/opt/ms3-env/bin/python MS3_MODEL_DIR=/opt/stepwise-ms3-model
 ENV OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
+FROM model-base AS serving
+COPY .ms3-serving-model/adapter /opt/stepwise-ms3-model/adapter
+COPY .ms3-serving-model/receipt.json /opt/stepwise-ms3-model/receipt.json

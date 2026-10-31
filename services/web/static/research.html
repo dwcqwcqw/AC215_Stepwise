@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stepwise Research Scorer</title>
+  <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .research-main{max-width:980px}.research-main h1{font-size:38px;margin:20px 0 12px}.research-main p{line-height:1.65}.research-intro{max-width:760px;color:var(--muted)}
+    .research-notice{border-left:3px solid var(--accent);padding:10px 18px;background:var(--tint);margin:24px 0 30px}
+    .research-form label{display:block;font-weight:650;margin:24px 0 10px}.research-form textarea{display:block;width:100%;border:1px solid var(--line);border-radius:10px;padding:14px;line-height:1.65;resize:vertical;background:white;color:var(--ink)}
+    .research-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.research-actions button{padding:12px 20px;border-radius:9px;border:1px solid var(--line);background:white;color:var(--ink)}.research-actions .research-submit{background:var(--accent);color:white;border-color:var(--accent)}.research-actions button:disabled{opacity:.65;cursor:wait}
+    .research-status{min-height:28px;color:var(--muted)}.research-status[data-error=true]{color:#a32740}.research-results{border-top:1px solid var(--line);margin-top:28px;padding-top:22px}.research-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0}.research-scores div{padding:18px 0}.research-scores dt{font-size:13px;color:var(--muted)}.research-scores dd{font-size:38px;font-weight:700;margin:12px 0 0}.research-receipt{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.research-nav{margin-left:auto;color:var(--accent);font-size:14px}
+    @media(max-width:650px){.research-main{padding:22px}.research-main h1{font-size:30px}.research-scores{grid-template-columns:repeat(2,1fr)}.research-nav{font-size:12px}header{gap:20px}}
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/">Stepwise</a><a class="research-nav" href="/">Writing workspace</a></header>
+  <main class="research-main">
+    <h1>Research scorer</h1>
+    <p class="research-intro">Try the fine-tuned Qwen3.5-0.8B model on an IELTS Academic Writing Task 2 essay.</p>
+    <p class="research-notice">This experimental model learns from third-party dataset labels. Its scores have not been calibrated against official examiners. The writing workspace provides the established rubric-based feedback experience.</p>
+    <form id="research-form" class="research-form">
+      <label for="research-prompt">Task 2 question</label>
+      <textarea id="research-prompt" name="prompt" rows="3" minlength="10" maxlength="2000" required></textarea>
+      <label for="research-essay">Your essay</label>
+      <textarea id="research-essay" name="essay" rows="12" maxlength="15000" required></textarea>
+      <div class="research-actions"><button type="button" id="research-example">Load example</button><button class="research-submit" type="submit">Score with Qwen</button></div>
+    </form>
+    <p id="research-status" class="research-status" role="status" aria-live="polite"></p>
+    <section id="research-results" class="research-results" hidden>
+      <h2>Criterion estimates</h2>
+      <dl id="research-scores" class="research-scores"></dl>
+      <p id="research-notice" class="research-receipt"></p>
+      <p id="research-receipt" class="research-receipt"></p>
+    </section>
+  </main>
+  <script type="module" src="/static/research.js"></script>
+</body>
+</html>

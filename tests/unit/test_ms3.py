@@ -6,6 +6,41 @@ from ms3.metrics import evaluate
 from shared.monitoring import RequestMetricsMiddleware
 
 
+def test_transport_resume_keeps_reused_tail_and_original_attempts(tmp_path, monkeypatch):
+    import io
+    import sys
+    from ms3 import baseline
+    from ms3.train import read_rows
+    labels = dict(TR=5, CC=5, LR=5, GRA=5)
+    source = tmp_path / 'test.jsonl'
+    source.write_text(''.join(json.dumps(dict(id=str(i), prompt='An example question',
+        essay='An example essay', labels=labels)) + '\n' for i in range(3)))
+    ordered = read_rows(source, 3)
+    output = tmp_path / 'results'
+    output.mkdir()
+    previous = [dict(id=r['id'], reference=labels, prediction=labels) for r in ordered]
+    previous[1].update(prediction=None, error_type='URLError')
+    (output / 'gemini-rag-predictions.json').write_text(json.dumps(previous))
+    (output / 'gemini-rag-metrics.json').write_text(json.dumps(
+        {'api': 'https://example.test', 'readiness': {'status': 'ready'}}))
+    posts = []
+    def urlopen(request, timeout):
+        if isinstance(request, str):
+            return io.BytesIO(b'{"status":"ready"}')
+        posts.append(json.loads(request.data))
+        return io.BytesIO(json.dumps({'criteria': [dict(criterion=k, score=v)
+                                  for k, v in labels.items()]}).encode())
+    monkeypatch.setattr(baseline.urllib.request, 'urlopen', urlopen)
+    monkeypatch.setattr(sys, 'argv', ['baseline', '--test', str(source), '--limit', '3',
+        '--api', 'https://example.test', '--output', str(output), '--resume', '--retry-transport-errors'])
+    baseline.main()
+    final = json.loads((output / 'gemini-rag-predictions.json').read_text())
+    assert [r['id'] for r in final] == [r['id'] for r in ordered]
+    assert len(posts) == 1
+    assert final[-1] == previous[-1]
+    assert final[1]['previous_attempts'][0]['error_type'] == 'URLError'
+
+
 def record(i, prompt, essay):
     return {'essay_id': str(i), 'question': prompt, 'essay_text': essay,
             'task_achievement_band': 5, 'coherence_cohesion_band': 6,

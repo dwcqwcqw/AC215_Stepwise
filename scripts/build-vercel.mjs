@@ -1,7 +1,9 @@
 import { mkdir, copyFile } from 'node:fs/promises';
 await mkdir('public/static', { recursive: true });
 await copyFile('services/web/static/index.html', 'public/index.html');
-for (const name of ['app.js', 'progress.js', 'styles.css'])
+await copyFile('services/web/static/research.html', 'public/research.html');
+await copyFile('data/ms3/demo-request.json', 'public/research-example.json');
+for (const name of ['app.js', 'progress.js', 'styles.css', 'research.js'])
   await copyFile(`services/web/static/${name}`, `public/static/${name}`);
 for (const name of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'])
   await copyFile(`services/web/static/${name}`, `public/${name}`);

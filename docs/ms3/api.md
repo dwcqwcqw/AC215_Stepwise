@@ -11,13 +11,13 @@ text (1–15,000 characters). Both require nonblank content. The prototype model
 additional 1,536-token combined prompt/output context limit; oversized requests do not
 silently truncate the learner's writing.
 
-After deployment, reproduce the demonstration using the repository's authored example:
+After deployment, reproduce the demonstration using the original MS3 example:
 
 ```bash
 curl --fail-with-body --show-error \
   https://stepwise-one.vercel.app/api/research-score \
   -H 'Content-Type: application/json' \
-  --data-binary @data/sample_essay.json
+  --data-binary @data/ms3/demo-request.json
 ```
 
 ## Response contract

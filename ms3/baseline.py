@@ -70,6 +70,8 @@ def main():
         (output / 'gemini-rag-predictions.json').write_text(json.dumps(results, indent=2))
         print(json.dumps({'completed': len(results), 'total': len(records),
                           'success': result['prediction'] is not None}), flush=True)
+    # A resumed run can finish with reused records after its last new request.
+    (output / 'gemini-rag-predictions.json').write_text(json.dumps(results, indent=2))
     metrics = evaluate([r['reference'] for r in results], [r['prediction'] for r in results])
     first = [r.get('previous_attempts', [r])[0] for r in results]
     receipt = {'api': args.api, 'readiness': readiness, 'metrics': metrics,

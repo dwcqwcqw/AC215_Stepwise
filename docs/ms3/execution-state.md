@@ -26,10 +26,10 @@ This progress record does not claim completed training, pipeline execution or de
   It also exports per-step learning curves and emits benchmark progress. Formal validation
   runs every 64 optimizer steps to avoid unnecessary repeated full validation passes.
 - CUDA visibility fix: `e0a2e1c`, setting NVIDIA device/capability variables and driver-library
-  paths in the image and submitted job definitions. This remains a hypothesis until a real
-  CUDA-positive run passes. Cloud launcher and compiled pipeline SHA-256 match local files.
+  paths in the image and submitted job definitions. This was verified by the third pilot: Tesla T4, Torch 2.6.0+cu124, CUDA 12.4. Cloud launcher and compiled pipeline SHA-256 match local files.
 - Third limited pilot: `projects/238092527041/locations/us-east1/customJobs/5962989313657405440`.
-  It uses the CUDA guard and GPU runtime environment. Supervisor log `/tmp/stepwise-ms3-pilot-c.log`
+  The platform returned `JOB_STATE_SUCCEEDED`. It trained 64 examples in 96.1748 seconds,
+  evaluated eight records before/after adaptation and saved artifacts. W&B run `5kgcqkpu`. Supervisor log `/tmp/stepwise-ms3-pilot-c.log`
   and private receipts are under `/home/bel472/stepwise-ms3-deploy-20261031/runtime/ms3/` in Cloud Shell.
 - The 96-record Gemini/RAG first pass completed with 65 valid responses and 31 transport failures
   (29 URL errors, one timeout and one remote disconnect). First-pass metrics remain separately
@@ -52,3 +52,20 @@ No broader IAM grant is authorized by this record.
 Actual billed total has not been retrieved. Cost estimates must distinguish reported token
 usage and bounded resource reservations from final billing. No Canvas submission or TF message
 is authorized. Final evidence and slides must use actual successful executions and results.
+
+
+## Validated optimization and next pipeline
+
+- Optimized image source `fc84bad`, build `6a10142e-d34c-46a4-b99f-e4b155447e6f`, SUCCESS.
+- Image: `us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:81024664e3ee1b98998f5254839eb90b902484ea50cdbd304dea933812e7b709`.
+- The build validates pinned tokenization and loss/gradient equivalence against complete Qwen
+  vocabulary logits, including microbatch accumulation. The optimized loss calculates logits
+  only at positions contributing to the completion objective.
+- Pipeline validation submitted as `stepwise-ms3-throughput-pipeline-20261031-a`, with 64 training
+  records, batch 4, accumulation 2, maximum-length padding and a 30-minute execution limit.
+  Its log is `/tmp/stepwise-ms3-throughput-pipeline-a.log` in the original authorized Cloud Shell.
+- Gemini/RAG final comparison: 96/96 valid after 31 retained transport retries, macro MAE 1.423177.
+  Reported tokens correspond to USD 5.59 when all are valued at Gemini 3.8 introductory rates.
+  Seven reported calls used the fallback model, so this valuation is not exact billing.
+- A training-median reference predicts 6 in every criterion and has macro MAE 1.464844 on
+  the identical frozen 96 test IDs. This baseline uses training labels only.
