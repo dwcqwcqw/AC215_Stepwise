@@ -3,6 +3,7 @@ import { getVercelOidcToken } from '@vercel/oidc';
 const ROUTES = new Map([
   ['ready', { method: 'GET', upstream: '/ready' }],
   ['feedback', { method: 'POST', upstream: '/api/feedback' }],
+  ['research-score', { method: 'POST', upstream: '/api/research-score' }],
   ['model-essay', { method: 'POST', upstream: '/api/model-essay' }],
   ['feedback/stream', { method: 'POST', upstream: '/api/feedback/stream' }],
   ['model-essay/stream', { method: 'POST', upstream: '/api/model-essay/stream' }],

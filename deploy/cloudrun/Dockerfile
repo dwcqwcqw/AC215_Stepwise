@@ -6,6 +6,7 @@ WORKDIR /app
 COPY services/api/pyproject.toml services/api/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY shared /app/shared
+COPY ms3 /app/ms3
 COPY services/api /app/services/api
 COPY data/sources.lock.json /app/data/sources.lock.json
 COPY .cloudrun-bundle/data /data

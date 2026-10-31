@@ -9,6 +9,7 @@ from shared.retrieval import active_index, database, retrieve
 from shared.assessment import assess, generate_essay
 from shared.gemini import ModelUnavailable, configuration
 from shared.monitoring import RequestMetricsMiddleware
+from shared.research_scorer import score as research_score, ResearchModelUnavailable
 
 app=FastAPI(title='Stepwise',version='0.3.0',description='Live rubric-grounded IELTS essay feedback and targeted model essays with qualitative commentary.')
 app.add_middleware(RequestMetricsMiddleware)
@@ -60,6 +61,11 @@ def ready():
 def retrieve_context(request:RetrievalRequest):
     try:return retrieve(**request.model_dump())
     except Exception as error:raise HTTPException(503,'Official rubric retrieval unavailable.') from error
+@app.post('/api/research-score')
+def research_scoring(request:EssayRequest):
+    try:return research_score(request.prompt,request.essay)
+    except ResearchModelUnavailable as error:raise HTTPException(503,str(error)) from error
+    except Exception as error:raise HTTPException(503,'The research scoring service is temporarily unavailable.') from error
 @app.post('/api/feedback')
 def feedback(request:EssayRequest):
     started=time.monotonic()
