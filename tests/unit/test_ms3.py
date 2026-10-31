@@ -1,0 +1,62 @@
+import unittest
+import asyncio
+import json
+from ms3.data import prepare
+from ms3.metrics import evaluate
+from shared.monitoring import RequestMetricsMiddleware
+
+
+def record(i, prompt, essay):
+    return {'essay_id': str(i), 'question': prompt, 'essay_text': essay,
+            'task_achievement_band': 5, 'coherence_cohesion_band': 6,
+            'lexical_resource_band': 5, 'grammatical_range_band': 6,
+            'gpt_advices': ['DO NOT LEAK THIS LABEL']}
+
+
+class DataTests(unittest.TestCase):
+    def test_groups_and_duplicates_are_isolated(self):
+        essay = ' '.join(f'word{i}' for i in range(50))
+        prompt = 'Should all school students study music and art every day?'
+        rows = [record(1, prompt, essay), record(2, prompt, essay),
+                record(3, prompt.upper(), essay + ' extra addition'),
+                record(4, 'How should cities improve access to public transport services?', essay + ' minor edit')]
+        splits, audit = prepare(rows)
+        actual = [r for records in splits.values() for r in records]
+        self.assertEqual(audit['rejected']['duplicate_essay'], 1)
+        self.assertEqual(len({r['family'] for r in actual}), 1)
+        self.assertEqual(sum(bool(v) for v in splits.values()), 1)
+        self.assertNotIn('gpt_advices', actual[0])
+        self.assertEqual(prepare(rows), prepare(list(reversed(rows))))
+
+    def test_invalid_scores_rejected(self):
+        row = record(1, 'A sufficiently long question for this test', 'word ' * 50)
+        row['lexical_resource_band'] = float('nan')
+        self.assertEqual(prepare([row])[1]['rejected']['invalid_label'], 1)
+
+    def test_failures_remain_in_agreement_denominator(self):
+        labels = dict(TR=5, CC=6, LR=5, GRA=6)
+        metrics = evaluate([labels, labels], [labels, None])
+        self.assertEqual(metrics['completion_rate'], .5)
+        self.assertEqual(metrics['by_criterion']['TR']['within_half_band_all'], .5)
+        self.assertEqual(metrics['macro_mae_valid'], 0)
+
+    def test_stream_logging_omits_sensitive_content(self):
+        async def app(scope, receive, send):
+            await send({'type': 'http.response.start', 'status': 200, 'headers': []})
+            await send({'type': 'http.response.body', 'body': b'private essay', 'more_body': True})
+            await send({'type': 'http.response.body', 'body': b'private advice'})
+
+        sent = []
+        async def send(message):
+            sent.append(message)
+        async def receive():
+            return {'type': 'http.request', 'body': b'private essay'}
+        with self.assertLogs('stepwise.requests') as logs:
+            asyncio.run(RequestMetricsMiddleware(app)(
+                {'type': 'http', 'method': 'POST', 'path': '/private-user-text',
+                 'query_string': b'token=private-token'}, receive, send))
+        entry = json.loads(logs.records[0].getMessage())
+        self.assertTrue(entry['response_completed'])
+        self.assertEqual(entry['status'], 200)
+        self.assertEqual(sent[0]['headers'][0][0], b'x-request-id')
+        self.assertNotIn('private', logs.output[0])

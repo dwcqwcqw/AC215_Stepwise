@@ -1,5 +1,13 @@
 # Stepwise — IELTS writing feedback and model essays
 
+## Milestone 3 work in progress
+
+MS3 extends the MS2 application with grouped essay-data preparation, Qwen3.5-0.8B LoRA training,
+W&B tracking, held-out label-agreement metrics, a compiled Vertex AI Pipeline, and structured API logs.
+The first four new tests pass and the pipeline compiles locally. **Cloud training and deployment of
+these changes have not yet run.** See [MS3 status and reproduction](ms3/README.md) and
+[automated data audit](docs/ms3/data-audit.json). Data provenance review remains in progress.
+
 AC215 Milestone 2. Type or paste an IELTS Academic Writing Task 2 essay, receive real rubric-grounded Google Gemini scores and specific revisions, then generate an essay from your target and ideas and explore qualitative writing feedback.
 
 ## Current model-essay flow: target writing and commentary

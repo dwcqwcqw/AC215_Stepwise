@@ -8,8 +8,10 @@ from shared.progress import events
 from shared.retrieval import active_index, database, retrieve
 from shared.assessment import assess, generate_essay
 from shared.gemini import ModelUnavailable, configuration
+from shared.monitoring import RequestMetricsMiddleware
 
 app=FastAPI(title='Stepwise',version='0.3.0',description='Live rubric-grounded IELTS essay feedback and targeted model essays with qualitative commentary.')
+app.add_middleware(RequestMetricsMiddleware)
 Criterion=Literal['TR','CC','LR','GRA']
 class RetrievalRequest(BaseModel):
     query: str=Field(min_length=5,max_length=4000)
