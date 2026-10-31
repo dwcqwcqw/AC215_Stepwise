@@ -19,10 +19,7 @@ docs/
 ms3/
 tests/
 deploy/
-data/*
-!data/ms3/
-data/ms3/*
-!data/ms3/demo-request.json
+data/
 shared/
 services/api/
 services/ingest/

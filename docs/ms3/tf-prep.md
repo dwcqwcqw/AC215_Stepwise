@@ -30,6 +30,10 @@ or the dataset's generated advice into the model input.”
 Code: `messages`, `encoded` and `CompletionTrainer` in `ms3/train.py`;
 `ms3/completion_loss.py`.
 
+Token loss measures JSON-token prediction, including formatting. A falling loss is not an
+accuracy percentage and does not by itself prove better band scores. The held-out MAE measures
+score agreement. Completion rate means the output contains valid numbers, not that they are correct.
+
 ## How did we separate the data?
 
 “We removed normalized duplicate essays and grouped related prompts and near-duplicate

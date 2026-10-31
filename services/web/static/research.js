@@ -51,6 +51,7 @@ form.addEventListener('submit', async event => {
     document.querySelector('#research-receipt').textContent = `${data.model} · Training run ${data.training_run_id}`;
     results.hidden = false;
     status.textContent = `Request completed in ${((performance.now()-started)/1000).toFixed(1)} seconds.`;
+    results.scrollIntoView({behavior:'smooth',block:'start'});
   } catch (error) { status.textContent = error.message; status.dataset.error = 'true'; }
   finally { controls.forEach(control => { control.disabled = false; }); }
 });
