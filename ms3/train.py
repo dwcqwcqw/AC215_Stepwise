@@ -64,6 +64,11 @@ def main():
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     audit = json.loads((Path(args.data) / 'audit.json').read_text())
+    for expected, actual in [('expected_training_sha256', 'train_sha256'),
+                             ('expected_test_sha256', 'test_sha256'),
+                             ('expected_exclusions_sha256', 'exclusions_sha256')]:
+        if expected in config and config[expected] != audit.get(actual):
+            raise ValueError(f'Data fingerprint mismatch: {actual}')
     run = wandb.init(project=config['wandb_project'], config={**config, 'data_audit': audit},
                      mode=args.wandb_mode, job_type='train-and-evaluate')
     tokenizer = AutoTokenizer.from_pretrained(config['model'], revision=config['revision'])
@@ -88,6 +93,9 @@ def main():
     baseline = benchmark('unadapted')
     model = get_peft_model(model, LoraConfig(r=config['lora_r'], lora_alpha=config['lora_alpha'],
                    target_modules=['q_proj', 'v_proj'], lora_dropout=.05, task_type='CAUSAL_LM'))
+    parameter_counts = {'trainable': sum(p.numel() for p in model.parameters() if p.requires_grad),
+                        'total': sum(p.numel() for p in model.parameters())}
+    samples_used = {'test': len(test)}
 
     def encoded(split, limit):
         result, excluded = [], 0
@@ -103,6 +111,7 @@ def main():
                            'labels': [-100] * len(prefix) + ids[len(prefix):]})
         run.summary[f'{split}_excluded_overlength'] = excluded
         run.summary[f'{split}_used'] = len(result)
+        samples_used[split] = len(result)
         if not result:
             raise ValueError(f'No usable {split} records')
         return Dataset.from_list(result)
@@ -129,6 +138,7 @@ def main():
         tokenizer.save_pretrained(output / 'adapter')
         adapted = benchmark('adapted')
         receipt = {'status': 'completed', 'config': config, 'data_audit': audit,
+                   'samples_used': samples_used, 'parameters': parameter_counts,
                    'wandb_run_id': run.id, 'wandb_url': run.url,
                    'training': train_result.metrics, 'validation': validation_result,
                    'unadapted': baseline, 'adapted': adapted,

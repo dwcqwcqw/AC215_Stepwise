@@ -33,6 +33,17 @@ class DataTests(unittest.TestCase):
         row['lexical_resource_band'] = float('nan')
         self.assertEqual(prepare([row])[1]['rejected']['invalid_label'], 1)
 
+    def test_quarantine_does_not_move_other_records_between_splits(self):
+        rows = [record(n,'A sufficiently long shared school question',
+                       ' '.join(f'word{n}_{i}' for i in range(50))) for n in range(8)]
+        before, _ = prepare(rows)
+        after, audit = prepare(rows, quarantined_ids=['0'])
+        owners = {r['id']: k for k,v in before.items() for r in v}
+        self.assertEqual(audit['quarantined_ids'], ['0'])
+        for name,records in after.items():
+            for row in records:
+                self.assertEqual(name,owners[row['id']])
+
     def test_failures_remain_in_agreement_denominator(self):
         labels = dict(TR=5, CC=6, LR=5, GRA=6)
         metrics = evaluate([labels, labels], [labels, None])

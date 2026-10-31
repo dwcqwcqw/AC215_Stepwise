@@ -1,0 +1,28 @@
+{
+  "seed": 215,
+  "near_duplicate_threshold": 0.85,
+  "kept": 8041,
+  "unique_before_quarantine": 8042,
+  "rejected": {
+    "duplicate_essay": 7
+  },
+  "groups": 238,
+  "counts": {
+    "train": 5604,
+    "validation": 1241,
+    "test": 1196
+  },
+  "quarantined_ids": [
+    "63deec2296e92a00181aca28"
+  ],
+  "label_provenance": "Writing9-derived third-party labels; not examiner-verified",
+  "input_fields": [
+    "prompt",
+    "essay"
+  ],
+  "exclusions_sha256": "6b08be831538e85ccea5018f4b29b5772cef52e2f928071b209984bf7f7ab821",
+  "source_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+  "train_sha256": "a49040f8ad2bff68d3743ddad51c2c6301f1b81d9ac42c11719754913aa9944f",
+  "validation_sha256": "30ce7be7983eb3a3810b6a1e36800e60ccbd4f1607f4c1017a355f3b59f1d7dd",
+  "test_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c"
+}

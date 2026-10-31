@@ -12,5 +12,8 @@
   "gradient_accumulation_steps": 8,
   "lora_r": 8,
   "lora_alpha": 16,
-  "wandb_project": "stepwise-ms3"
+  "wandb_project": "stepwise-ms3",
+  "expected_training_sha256": "a49040f8ad2bff68d3743ddad51c2c6301f1b81d9ac42c11719754913aa9944f",
+  "expected_test_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c",
+  "expected_exclusions_sha256": "6b08be831538e85ccea5018f4b29b5772cef52e2f928071b209984bf7f7ab821"
 }

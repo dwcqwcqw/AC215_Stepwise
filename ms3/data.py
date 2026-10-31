@@ -21,7 +21,7 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def prepare(rows, seed=215, threshold=.85):
+def prepare(rows, seed=215, threshold=.85, quarantined_ids=()):
     """Group near-identical prompts and essays before deterministic group splitting.
 
     Candidate labels are third-party scores, not verified examiner ground truth.
@@ -90,16 +90,25 @@ def prepare(rows, seed=215, threshold=.85):
     for i, row in enumerate(clean):
         groups.setdefault(root(i), []).append(row)
     splits = {k: [] for k in ('train', 'validation', 'test')}
+    quarantine = set(quarantined_ids)
+    quarantined = []
     for group in groups.values():
         family = digest('|'.join(sorted(r['essay_hash'] for r in group)))
         fraction = int(digest(f'{seed}:{family}')[:8], 16) / 2**32
         split = 'train' if fraction < .8 else 'validation' if fraction < .9 else 'test'
         for row in group:
             row.pop('prompt_key')
+            # Apply manual quarantine after group allocation so one reviewed record
+            # cannot reshuffle previously reserved test families into training.
+            if row['id'] in quarantine:
+                quarantined.append(row['id'])
+                continue
             splits[split].append({**row, 'family': family})
     return splits, {'seed': seed, 'near_duplicate_threshold': threshold,
-                    'kept': len(clean), 'rejected': dict(rejected),
+                    'kept': len(clean) - len(quarantined), 'unique_before_quarantine': len(clean),
+                    'rejected': dict(rejected),
                     'groups': len(groups), 'counts': {k: len(v) for k, v in splits.items()},
+                    'quarantined_ids': quarantined,
                     'label_provenance': 'Writing9-derived third-party labels; not examiner-verified',
                     'input_fields': ['prompt', 'essay']}
 
@@ -108,11 +117,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--source', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--exclusions', default='data/ms3/exclusions.json')
     args = parser.parse_args()
     import pyarrow.parquet as pq
     source = Path(args.source)
     rows = pq.read_table(source).to_pylist()
-    splits, audit = prepare(rows)
+    exclusions = Path(args.exclusions)
+    quarantine = [r['id'] for r in json.loads(exclusions.read_text())['records']] if exclusions.is_file() else []
+    splits, audit = prepare(rows, quarantined_ids=quarantine)
+    audit['exclusions_sha256'] = hashlib.sha256(exclusions.read_bytes()).hexdigest() if exclusions.is_file() else None
     if any(not split for split in splits.values()):
         raise ValueError('Empty split; review grouping or data before training')
     output = Path(args.output)
