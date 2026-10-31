@@ -18,8 +18,9 @@ def main():
     parser.add_argument('--hours', type=float, default=4)
     parser.add_argument('--batch-size', type=int, choices=[1, 2, 4], default=1)
     parser.add_argument('--strategy', choices=['SPOT', 'STANDARD'], default='SPOT')
-    parser.add_argument('--region', choices=['us-east1', 'us-west1'], default='us-east1')
-    parser.add_argument('--machine-type', choices=['n1-standard-4', 'n1-highmem-4'], default='n1-standard-4')
+    parser.add_argument('--region', choices=['us-east1', 'us-west1', 'us-central1'], default='us-east1')
+    parser.add_argument('--machine-type', choices=['n1-standard-4', 'n1-highmem-4', 'a2-highgpu-1g'], default='n1-standard-4')
+    parser.add_argument('--accelerator-type', choices=['NVIDIA_TESLA_T4', 'NVIDIA_TESLA_A100'], default='NVIDIA_TESLA_T4')
     parser.add_argument('--resume-uri', default='')
     parser.add_argument('--max-pending-seconds', type=int, default=1800)
     parser.add_argument('--config', choices=['ms3/config.json', 'ms3/pilot.json',
@@ -29,6 +30,8 @@ def main():
         raise ValueError('Use a stable lowercase run ID')
     if not 0 < args.hours <= 4 or '@sha256:' not in args.image or args.max_pending_seconds <= 0:
         raise ValueError('Require an immutable image and at most four hours of GPU time')
+    if (args.machine_type == 'a2-highgpu-1g') != (args.accelerator_type == 'NVIDIA_TESLA_A100'):
+        raise ValueError('A100 requires the single-GPU a2-highgpu-1g machine; T4 requires an n1 machine')
     region = args.region
     folder = Path('runtime/ms3') / args.run
     folder.mkdir(parents=True, exist_ok=True)
@@ -51,7 +54,7 @@ def main():
                     'wandb_secret': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1',
                     'timeout': f'{int(args.hours * 3600)}s', 'training_batch_size': args.batch_size,
                     'config': args.config, 'strategy': args.strategy,
-                    'machine_type': args.machine_type, 'resume_uri': args.resume_uri}}}
+                    'machine_type': args.machine_type, 'accelerator_type': args.accelerator_type, 'resume_uri': args.resume_uri}}}
         (folder / 'pipeline-request.json').write_text(json.dumps(payload, indent=2))
         try:
             job = api(parent + '?pipelineJobId=' + args.run, payload)

@@ -10,7 +10,7 @@ from .launch_pilot import PROJECT, api
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--pipeline', required=True)
-    parser.add_argument('--region', choices=['us-east1', 'us-west1'], default='us-east1')
+    parser.add_argument('--region', choices=['us-east1', 'us-west1', 'us-central1'], default='us-east1')
     parser.add_argument('--limit', type=int, choices=range(1, 101), default=12)
     args = parser.parse_args()
     if not re.fullmatch(r'[a-z][a-z0-9-]{1,100}', args.pipeline):

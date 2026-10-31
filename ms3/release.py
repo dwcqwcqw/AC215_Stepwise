@@ -71,7 +71,7 @@ def main():
     parser.add_argument('--artifact-uri', required=True)
     parser.add_argument('--training-image', required=True)
     parser.add_argument('--expected-live-revision', required=True)
-    parser.add_argument('--training-region', choices=['us-east1', 'us-west1'], default='us-east1')
+    parser.add_argument('--training-region', choices=['us-east1', 'us-west1', 'us-central1'], default='us-east1')
     parser.add_argument('--expected-ready-revision',
                         help='Use only to resume a reviewed, inactive preview; defaults to the live revision')
     args = parser.parse_args()

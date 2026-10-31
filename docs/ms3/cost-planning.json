@@ -1,17 +1,17 @@
 {
   "status": "planning_estimate_not_invoice",
   "budget_usd": 50,
-  "verified_prior_training_node_hours": 1.1367789516666666,
-  "current_formal_run": "stepwise-ms3-formal-20261031-c",
-  "current_running_timeout_hours": 3,
-  "training_rate_planning_allowance_usd_per_node_hour": 2,
-  "training_allowance_basis": "Conservative planning assumption for one T4 plus VM; not an observed SKU or invoice price.",
-  "training_allowance_including_full_current_timeout_usd": 8.273557903333334,
+  "verified_prior_training_node_hours": null,
+  "current_formal_run": "stepwise-ms3-formal-20261031-e-a100",
+  "current_running_timeout_hours": 2,
+  "training_rate_planning_allowance_usd_per_node_hour": 5,
+  "training_allowance_basis": "Conservative USD5 per node-hour for single A100/12vCPU/85GiB; official Compute Spot reference USD2.12081/hour is not a Vertex invoice. Previous T4 attempts valued separately at USD2/node-hour.",
+  "training_allowance_including_full_current_timeout_usd": 14.3,
   "verified_build_minutes": 28.287194433333333,
   "build_valuation_at_assumed_0006_usd_per_minute": 0.1697231666,
   "other_cost_reserve_usd": 10,
   "other_reserve_scope": "Includes build, pipeline, serving and initial storage charges; build valuation is included here, not added twice.",
-  "planned_envelope_usd": 23.940077153333334,
+  "planned_envelope_usd": 30.0,
   "billing_limitations": [
     "Actual billed cost has not been retrieved.",
     "Reported Gemini usage can omit failed-request usage; fallback and caching price differences are unresolved.",
@@ -22,9 +22,13 @@
     "https://cloud.google.com/products/compute/gpus-pricing?hl=en",
     "https://cloud.google.com/build/pricing",
     "https://cloud.google.com/artifact-registry/pricing",
-    "https://cloud.google.com/run/pricing"
+    "https://cloud.google.com/run/pricing",
+    "https://cloud.google.com/spot-vms/pricing?hl=en",
+    "https://cloud.google.com/vertex-ai/pricing",
+    "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute"
   ],
   "reported_gemini_baseline_nominal_usd": 5.58690825,
   "reported_legacy_verification_nominal_usd": 0.079611,
-  "reported_gemini_nominal_total_usd": 5.6665192499999995
+  "reported_gemini_nominal_total_usd": 5.6665192499999995,
+  "ledger_update_pending": "Append terminal cancelled formal-c and west preparation to compute ledger; USD30 envelope includes conservative prior-training allowance USD4.30."
 }

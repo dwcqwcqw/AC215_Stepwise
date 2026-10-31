@@ -24,14 +24,14 @@ def main():
                  image: str, output_uri: str, wandb_entity: str, wandb_secret: str,
                  strategy: str = 'SPOT', config: str = 'ms3/config.json', timeout: str = '7200s',
                  training_batch_size: int = 1, machine_type: str = 'n1-standard-4',
-                 resume_uri: str = ''):
+                 resume_uri: str = '', accelerator_type: str = 'NVIDIA_TESLA_T4'):
         CustomTrainingJobOp(
             project=project, location=location, display_name='stepwise-ms3-lora',
             service_account=service_account, timeout=timeout, strategy=strategy,
             restart_job_on_worker_restart=False,
             worker_pool_specs=[{
                 'machine_spec': {'machine_type': machine_type,
-                                 'accelerator_type': 'NVIDIA_TESLA_T4', 'accelerator_count': 1},
+                                 'accelerator_type': accelerator_type, 'accelerator_count': 1},
                 'replica_count': 1,
                 'container_spec': {'image_uri': image, 'args': [
                     '--source-url', lock['url'], '--source-sha256', lock['sha256'],

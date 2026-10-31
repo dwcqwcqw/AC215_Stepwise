@@ -191,3 +191,26 @@ more host memory and a different region. Statistical hyperparameters and test ID
 fixed. The new build must pass Linux tokenizer, gradient and resume equivalence checks
 before another paid training submission. Original image `28b953...` is the pinned parent
 for this patch, preserving the validated dependency stack.
+
+
+## Recovery-enabled west-region submission
+
+Build `242bd5bf-8b65-481a-a137-6800dcd33e69` succeeded. Image:
+`us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de`.
+Trainer source: `22d01dbe2daca0cd31c8f5d61507b74004eb1026`; uploaded source archive SHA-256:
+`ddf0998a1e56d8f15d10fafcf38ef5fc3e71dd42eba4496aff7c57a6e778a449`.
+The build repeated numerical loss/gradient checks and uninterrupted-vs-resumed LoRA
+parameter/optimizer/scheduler equivalence on Linux. Current unit suite: 202 passed.
+
+Pipeline `projects/238092527041/locations/us-west1/pipelineJobs/stepwise-ms3-formal-20261031-d-west`
+is RUNNING; child `projects/238092527041/locations/us-west1/customJobs/3375652498596429824`
+is initially pending. It requests one Spot T4 on n1-highmem-4, batch 4 / accumulation 2,
+with a three-hour running limit, disabled automatic retries and a 30-minute pending
+supervisor. Existing source/data/model/statistical hyperparameters are unchanged.
+The controller is `/tmp/stepwise-ms3-recovery-formal.log` in the authorized Cloud Shell.
+It only releases after complete epoch/steps, exact used counts, successful pipeline and
+child, matching immutable image, and private-preview verification. There is no new IAM.
+
+## Single A100 fallback (2026-10-31 UTC)
+
+West T4 was still in preparation, not training; its controller was stopped and both child and pipeline cancellation requested before a new GPU submission. The existing project has 8 Spot A100 quota in us-central1; no ordinary GPU quota was found. The next single-GPU plan uses a2-highgpu-1g (12 vCPU, 85 GiB, one A100 40GB), same frozen data, immutable recovery image and batch4/accumulation2, maximum 2 hours, retries disabled. Operator-only DAG changes parameterize the accelerator and region; the trainer image remains fa41eaa / source22d01db. USD5/node-hour is a conservative planning allowance, not a bill or SKU quote. The planned cumulative envelope is approximately USD30, including prior attempts and reserve.

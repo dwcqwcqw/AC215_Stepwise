@@ -119,3 +119,47 @@ established experience while we validate the research scorer.”
 Codex assisted with code, infrastructure operation, data inspection, documentation and
 verification. The team should review the implementation and actual receipts before presenting
 its design or attributing individual contributions.
+
+
+## How can training recover from an interruption?
+
+“Activation checkpointing saves GPU memory by recomputing intermediate results.
+Recovery checkpoints save our place in training. Every 64 recorded steps we save the
+adapter, optimizer, learning-rate scheduler, random states, trainer position and FP16
+loss scaler. We upload those files to a unique recovery prefix, then write a manifest
+with their SHA-256 hashes. A checkpoint is usable only after that manifest is complete.”
+
+“Resume uses the same immutable image, data fingerprints, model revision, precision and
+training plan. Trainer restores the saved state and skips already-trained batches. Our
+CPU numerical check compares uninterrupted training with a fresh Trainer restored after
+two steps, with nonzero dropout. Parameters, optimizer moments and scheduler state agree.
+Actual cloud publication and any GPU resume need separate execution evidence.”
+
+Code: `ms3/recovery.py`, `ms3/recovery_check.py`, `ms3/train.py`.
+The runtime reads explicit object paths and creates new objects; it does not need bucket
+listing, object overwrite or deletion permissions.
+
+## Why change region and host memory?
+
+“The first formal run returned Vertex internal error 13. A later run stopped updating
+its training logs and W&B activity, so we cancelled it after checking the stall. We don't
+have a proven underlying cause. The next attempt uses another region's existing Spot
+quota and more host RAM. The GPU, model, frozen data, effective batch and statistical
+hyperparameters stay the same. Durable checkpoints reduce the work lost if it stops again.”
+
+More host RAM is separate from GPU VRAM. Recovery checkpoints are separate from activation
+checkpointing. A resumed Trainer's runtime/loss/speed summary covers the continuation and
+can use global/planned denominators; use restored per-step curves and the full compute ledger.
+
+## What did we actually verify in the private CPU preview?
+
+“We sent an original example essay to the real model and got four scores and the correct
+training run ID. We matched its response request ID to a Cloud Logging event. The first
+backend request took about 67 seconds including model loading; generation itself took
+about 16 seconds. These are a few observations, not a latency benchmark. We also tested
+the existing Gemini feedback and one-pass target writing flow on that same runtime.”
+
+Evidence: `cpu-serving-pilot.json`, `cpu-request-log.json`, `legacy-preview-verification.json`.
+These preview results use the 64-example engineering adapter, not a completed formal adapter.
+The formal benchmark uses GPU FP16 while serving uses CPU FP32; contract verification alone
+does not establish complete numerical equivalence across hardware.

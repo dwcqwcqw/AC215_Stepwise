@@ -164,6 +164,9 @@
               "location": {
                 "componentInputParameter": "location"
               },
+              "pipelinechannel--accelerator_type": {
+                "componentInputParameter": "accelerator_type"
+              },
               "pipelinechannel--config": {
                 "componentInputParameter": "config"
               },
@@ -256,7 +259,7 @@
                       },
                       "machine_spec": {
                         "accelerator_count": 1.0,
-                        "accelerator_type": "NVIDIA_TESLA_T4",
+                        "accelerator_type": "{{$.inputs.parameters['pipelinechannel--accelerator_type']}}",
                         "machine_type": "{{$.inputs.parameters['pipelinechannel--machine_type']}}"
                       },
                       "replica_count": 1.0
@@ -274,6 +277,11 @@
     },
     "inputDefinitions": {
       "parameters": {
+        "accelerator_type": {
+          "defaultValue": "NVIDIA_TESLA_T4",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
         "config": {
           "defaultValue": "ms3/config.json",
           "isOptional": true,

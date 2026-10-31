@@ -5,7 +5,7 @@
 MS3 adds deterministic grouped data preparation, Qwen3.5-0.8B LoRA experiments, W&B tracking,
 and a separate trained research scoring API. The implementation and compiled Vertex workflow
 are on `milestone3`. **The GPU engineering run and checkpointed Vertex pipeline succeeded.
-Formal 5,604-essay training is not complete. A recovery-enabled retry is being prepared after training activity stalled; the public model deployment remains pending.**
+Formal 5,604-essay training is not complete. A recovery-enabled west-region retry is running after the stalled attempt was cancelled; the public model deployment remains pending.**
 The first training attempts exposed tokenizer, CPU-fallback and activation-memory problems;
 CUDA is now required explicitly before cloud training can proceed. See
 [MS3 status and reproduction](ms3/README.md), [execution evidence](docs/ms3/execution-state.md),

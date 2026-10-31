@@ -10,9 +10,9 @@ Formal attempt `-a` failed with Vertex internal error 13. Attempt `-b` was rejec
 before training by STANDARD-T4 quota. Attempt `stepwise-ms3-formal-20261031-c` was
 cancelled after training/log activity stopped at 57.7%; both its pipeline and child are
 confirmed CANCELLED. It produced no completed formal adapter. Its underlying stall cause
-is unverified. A recovery-enabled retry is being prepared on a higher-memory host in
-`us-west1`, using the same frozen data, model and statistical hyperparameters.
-The new image digest must be verified before submission; the former `28b953...` image
+is unverified. Recovery-enabled retry `stepwise-ms3-formal-20261031-d-west` is RUNNING with its
+T4 child pending allocation on a higher-memory host in `us-west1`, using the same frozen data, model and statistical hyperparameters.
+The recovery image build has succeeded; the former `28b953...` image
 is retained in history and does not support the new recovery argument.
 
 The existing Gemini/RAG 96-record baseline and private CPU engineering deployment have
@@ -101,10 +101,12 @@ and available single-T4 quota before starting another paid experiment. Reuse the
 run ID after an uncertain submission; choose a new ID only for an intentional new experiment.
 Do not launch a standalone job in parallel with the pipeline.
 
-After the recovery image build succeeds, use its verified immutable digest (pending):
+Recovery image build `242bd5bf-8b65-481a-a137-6800dcd33e69` succeeded from trainer
+source `22d01dbe2daca0cd31c8f5d61507b74004eb1026`. The Linux build passed tokenizer,
+loss/gradient and checkpoint/resume equivalence checks. Use its verified digest:
 
 ```bash
-MS3_TRAIN_IMAGE=VERIFIED_RECOVERY_IMAGE_DIGEST
+MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de
 python3 -m ms3.launch_pipeline \
   --run stepwise-ms3-reproduce-1 --image "$MS3_TRAIN_IMAGE" \
   --config ms3/config.json --batch-size 4 --strategy SPOT --region us-west1 \
@@ -142,7 +144,7 @@ and run `python -m ms3.pipeline --output ms3/pipeline.json`. The checked-in work
 `CustomTrainingJobOp`; preparation and both evaluations run inside that task's container.
 
 ```bash
-python3 -m ms3.monitor --pipeline ACTUAL_NEW_RUN_ID --region us-west1
+python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-d-west --region us-west1
 ```
 
 This records actual pipeline/child states and queries the regional log view. JSON quoting

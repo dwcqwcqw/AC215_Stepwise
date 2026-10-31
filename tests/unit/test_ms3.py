@@ -106,3 +106,17 @@ class DataTests(unittest.TestCase):
         self.assertEqual(entry['status'], 200)
         self.assertEqual(sent[0]['headers'][0][0], b'x-request-id')
         self.assertNotIn('private', logs.output[0])
+
+
+def test_training_launcher_rejects_incompatible_gpu_machine_before_api(monkeypatch):
+    import sys
+    import pytest
+    from ms3 import launch_pipeline
+    monkeypatch.setattr(launch_pipeline, 'api', lambda *args: pytest.fail('Must reject before cloud API'))
+    for machine, accelerator in [('a2-highgpu-1g', 'NVIDIA_TESLA_T4'),
+                                 ('n1-highmem-4', 'NVIDIA_TESLA_A100')]:
+        monkeypatch.setattr(sys, 'argv', ['launch', '--run', 'test-ms3', '--image',
+            'registry/trainer@sha256:' + 'a'*64, '--machine-type', machine,
+            '--accelerator-type', accelerator])
+        with pytest.raises(ValueError, match='A100 requires'):
+            launch_pipeline.main()
