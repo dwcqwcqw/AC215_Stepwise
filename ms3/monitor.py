@@ -31,14 +31,24 @@ def main():
         print(json.dumps({'custom_job': name, 'state': child['state'], 'error': child.get('error')}))
         # This project stores logs in us-east4. Vertex training uses the ml_job
         # monitored resource, as recorded by the platform's own error/log links.
-        entries = api('https://logging.googleapis.com/v2/entries:list', {
+        query = {
             'resourceNames': [f'projects/{PROJECT}/locations/us-east4/buckets/_Default/views/_AllLogs'],
-            'filter': f'resource.type="ml_job" AND resource.labels.job_id="{job_id}"',
-            'orderBy': 'timestamp desc', 'pageSize': args.limit}).get('entries', [])
+            'filter': f'resource.type="ml_job" AND resource.labels.job_id="{job_id}" AND timestamp>="{child["createTime"]}"',
+            'orderBy': 'timestamp desc', 'pageSize': args.limit}
+        entries = []
+        for _ in range(50):
+            page = api('https://logging.googleapis.com/v2/entries:list', query)
+            entries.extend(page.get('entries', []))
+            if len(entries) >= args.limit or not page.get('nextPageToken'):
+                break
+            query['pageToken'] = page['nextPageToken']
+            query['pageSize'] = args.limit - len(entries)
         (folder / f'latest-log-entries-{job_id}.json').write_text(json.dumps(entries, indent=2))
         for entry in reversed(entries):
-            message = entry.get('textPayload', json.dumps(entry.get('jsonPayload', {})))
-            print(message[:1200])
+            message = entry.get('textPayload') or json.dumps(entry.get('jsonPayload', {}))
+            # Progress bars contain cursor-control sequences. JSON quoting preserves
+            # their evidence without allowing them to rewrite the operator's terminal.
+            print(json.dumps({'timestamp': entry.get('timestamp'), 'message': message[:1200]}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

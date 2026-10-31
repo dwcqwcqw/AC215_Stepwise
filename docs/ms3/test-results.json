@@ -8,7 +8,16 @@
   },
   "javascript": {
     "command": "node --test tests/*.test.mjs",
-    "passed": 6
+    "passed": 6,
+    "node_versions": [
+      "22.23.4",
+      "24.15.0"
+    ],
+    "production_builder_node": "22.23.4",
+    "locked_dependency_audit": {
+      "advisories": 0,
+      "scope": "npm dependency tree"
+    }
   },
   "training_image": {
     "build": "743290fb-0a24-4c7e-80b4-dc335cfd5fa6",
@@ -20,5 +29,15 @@
       "Checkpointed gradient equivalence"
     ]
   },
-  "limitation": "Unit tests are separate from actual cloud training and deployed inference evidence."
+  "limitation": "Unit tests are separate from actual cloud training and deployed inference evidence.",
+  "current_local_training_smoke": {
+    "status": "passed",
+    "checks": [
+      "Source/quarantine data assets and SHA-256",
+      "Pinned tokenizer contract",
+      "Full-logit loss/all-gradient equivalence",
+      "Accumulated gradient equivalence",
+      "Checkpointed gradient equivalence"
+    ]
+  }
 }

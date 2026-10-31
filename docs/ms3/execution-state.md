@@ -112,3 +112,31 @@ is authorized. Final evidence and slides must use actual successful executions a
   Seven reported calls used the fallback model, so this valuation is not exact billing.
 - A training-median reference predicts 6 in every criterion and has macro MAE 1.464844 on
   the identical frozen 96 test IDs. This baseline uses training labels only.
+
+
+## Formal infrastructure failure and bounded retry
+
+Formal pipeline `stepwise-ms3-formal-20261031-a` and its child
+`2556297670528335872` returned FAILED. The child started at 14:19:28 UTC and
+ended at 15:00:04 UTC, with Vertex error code 13: "Internal error occurred.
+Please retry in a few minutes." The last application progress was the first
+128-record validation pass (62 records completed); there was no reported Python
+traceback or CUDA out-of-memory error. The underlying platform cause is unverified.
+Its automatic release watcher stopped without building or deploying a serving revision.
+
+One deliberate retry, `stepwise-ms3-formal-20261031-b`, was submitted using
+the same immutable `28b953...` image, fixed source `078cc145b402092a95272975f2ddd882f5d16378`,
+unchanged data/hyperparameters and batch 4 / accumulation 2. It selects a STANDARD T4,
+with a three-hour execution limit, 30-minute pending supervisor and retries disabled.
+There are no parallel GPU jobs. This is an infrastructure retry, not test-set tuning.
+
+The public frontend preview `dpl_7np6Tuh4ZD5c5AHaFDW5cFpuWXQq` is READY.
+Cloud Shell verified HTTP 200 for `/research.html`, `/research-example.json`,
+`/static/research.js` and `/api/ready` (359 rubric points). Browser example loading
+works. This is frontend evidence before completed-model deployment.
+
+Current local verification: 196 Python tests passed (one existing deprecation warning),
+six gateway tests passed on Node 22.23.4, locked JavaScript dependency audit zero
+advisories. The full-image rebuild recipe now copies the quarantine/source assets
+and executes the same smoke command as the patch recipe. Actual formal image
+`28b953...` already included those assets; the running trainer is unchanged.

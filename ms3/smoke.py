@@ -1,5 +1,6 @@
 """Check the pinned tokenizer contract in the built training environment, without GPU."""
 import json
+import hashlib
 from pathlib import Path
 
 from transformers import AutoTokenizer
@@ -9,6 +10,10 @@ from .train import messages
 
 def main():
     config = json.loads(Path('ms3/config.json').read_text())
+    exclusions = Path('data/ms3/exclusions.json').read_bytes()
+    assert hashlib.sha256(exclusions).hexdigest() == config['expected_exclusions_sha256']
+    assert json.loads(Path('data/ms3/sources.lock.json').read_text())['sources'][0]['sha256']
+    print(json.dumps({'data_asset_contract': 'passed', 'exclusions_sha256': config['expected_exclusions_sha256']}))
     tokenizer = AutoTokenizer.from_pretrained(config['model'], revision=config['revision'])
     inputs = tokenizer.apply_chat_template(
         messages({'prompt': 'Should students study science?', 'essay': 'Science develops useful skills.'}),

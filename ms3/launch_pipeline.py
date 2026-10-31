@@ -17,6 +17,7 @@ def main():
     parser.add_argument('--spec', default='ms3/pipeline.json')
     parser.add_argument('--hours', type=float, default=4)
     parser.add_argument('--batch-size', type=int, choices=[1, 2, 4], default=1)
+    parser.add_argument('--strategy', choices=['SPOT', 'STANDARD'], default='SPOT')
     parser.add_argument('--max-pending-seconds', type=int, default=1800)
     parser.add_argument('--config', choices=['ms3/config.json', 'ms3/pilot.json',
                         'ms3/pilot-throughput.json'], default='ms3/config.json')
@@ -46,7 +47,7 @@ def main():
                     'wandb_entity': 'bel472-kkr',
                     'wandb_secret': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1',
                     'timeout': f'{int(args.hours * 3600)}s', 'training_batch_size': args.batch_size,
-                    'config': args.config}}}
+                    'config': args.config, 'strategy': args.strategy}}}
         (folder / 'pipeline-request.json').write_text(json.dumps(payload, indent=2))
         try:
             job = api(parent + '?pipelineJobId=' + args.run, payload)
@@ -76,7 +77,7 @@ def main():
                     datetime.now(timezone.utc) - created).total_seconds() > args.max_pending_seconds:
                 api(child_url + ':cancel', {})
                 api(url + ':cancel', {})
-                raise RuntimeError('Spot queue deadline exceeded; cancellation requested. Verify terminal states before retrying.')
+                raise RuntimeError('Training queue deadline exceeded; cancellation requested. Verify terminal states before retrying.')
         time.sleep(30)
         job = api(url)
     if job['state'] != 'PIPELINE_STATE_SUCCEEDED':

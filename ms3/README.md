@@ -1,107 +1,224 @@
-# Milestone 3 — implementation in progress
+# MS3 training, integration and deployment
 
-Base: `77f44704bbe8ba5ef0df4626d4168fc8364f3465`, the remote `bei-li` head verified on 2026-10-31.
-Changes are published on `milestone3` in this checkout. The older dirty `stepwise` checkout was not altered.
+## Execution status
 
-## Current status
+The checkpointed 64-example Vertex workflow succeeded on a Tesla T4. Both its pipeline and
+training child returned SUCCEEDED; [W&B run p27jegkt](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/p27jegkt)
+is Finished. Its maximum-length pressure test used 2.5 GiB of allocated GPU memory.
 
-The 64-essay engineering run succeeded on a Tesla T4 with CUDA 12.4. Training took
-96.17 seconds. Both eight-record predictions and the saved adapter are recorded by
-[W&B run 5kgcqkpu](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/5kgcqkpu).
-This engineering run tests execution and does not establish improved scoring quality.
-The earlier tokenizer and CPU-fallback failures are documented in the execution record.
-
-The matching 96-record Gemini/RAG comparison completed with valid responses for all records
-after one transport-only retry of 31 failed requests. First-pass failures remain separately
-preserved. Macro criterion MAE is 1.4232 against third-party labels, with a 28.9-second median
-successful full-feedback request. See `docs/ms3/gemini-baseline-metrics.json`.
-
-A full-logit reference test confirms the optimized completion loss and accumulated gradients.
-The Linux training-image build repeats the checks before paid GPU execution, including
-non-reentrant gradient checkpointing. The 64-record maximum-length pipeline validation
-succeeded with batch 2 and a 2.5 GiB GPU-memory peak. Both the Vertex pipeline and its
-training child returned SUCCEEDED; W&B run `p27jegkt` is Finished.
-Formal 5,604-record training is running as `stepwise-ms3-formal-20261031-a`, with
-checkpointing, batch 4/accumulation 2, a single Spot T4 and a four-hour running limit.
-The deployed research scorer remains outstanding.
-
-Total authorized incremental budget: **USD 50**.
-The remote `milestone3` branch is updated using the existing Git credential configuration.
+Formal attempt `stepwise-ms3-formal-20261031-a` failed with Vertex internal error code 13
+after initial training; it produced no completed adapter. A bounded retry,
+`stepwise-ms3-formal-20261031-b`, uses the same immutable training image and configuration
+on a STANDARD T4: 5,604 training essays, 128 validation essays and 96 frozen test essays.
+The new model deployment and final comparison remain pending. The existing Gemini/RAG
+96-record baseline is complete. [Execution history](../docs/ms3/execution-state.md) records
+successful and failed attempts separately.
 
 ## Changes from MS2
 
-- `ms3/data.py`: validates the four labels, removes normalized essay duplicates and groups near-identical prompts and essays before deterministic 80/10/10 group allocation. Realized record proportions may differ because whole groups stay together.
-- `ms3/train.py`: completion-only LoRA training, W&B experiment tracking, validation loss and identical held-out evaluation before/after training. Advice/highlights and labels never enter the assessment input.
-- `ms3/metrics.py`: criterion MAE, bias, completion rate and within-0.5 agreement. Invalid outputs remain in the all-record agreement denominator.
-- `ms3/job.py`: checksum-verified download, preprocessing, training/evaluation and artifact upload in one cloud workflow. Runtime W&B credentials are obtained from Secret Manager, never embedded in the image or repository.
-- `ms3/submit.py`: dry-run custom-job specification with a bounded runtime and a preflight budget estimate. This is **not** a billing hard cap; the operator must account for all jobs, builds, storage and evaluation calls cumulatively before executing.
-- `ms3/pipeline.py`: Vertex AI Pipelines compiler entrypoint. The checkpointed engineering pipeline and its actual training child both succeeded in the cloud.
-- `ms3/monitor.py`: pipeline/child state and training logs from the project's actual regional log view.
-- `ms3/compare.py`: verifies identical frozen IDs and labels before comparing model predictions, including failures and equal-family summaries.
-- `ms3/release.py`: verifies a successful formal training receipt and private Cloud Run preview before switching traffic, with unchanged service IAM.
-- `shared/monitoring.py` and the API middleware hook: structured completion logs with request ID, route template, HTTP status and full response duration, without request text or credential/query logging. Streaming completion and sensitive-data omission are tested.
+MS2 supplies the official-rubric retrieval, Gemini draft feedback and target essay generation.
+MS3 adds a separate Qwen research scorer. Generated target essays retain the existing
+write-once, qualitative-commentary policy. The new model does not replace that workflow.
 
-Existing MS2 UI, official-only 359-point RAG, API and deployment are the application baseline.
-The pilot open model does not replace the existing Gemini scoring flow automatically.
+| Component | MS3 implementation |
+| --- | --- |
+| Data preparation | `data.py`: schema checks, normalized deduplication, related-prompt/essay grouping, frozen splits and one explicit quarantine |
+| Training | `train.py`: text-only Qwen3.5-0.8B with LoRA, W&B, validation and before/after evaluation |
+| Memory use | `completion_loss.py`, `loss_check.py`: selected-position completion loss and verified checkpointed/accumulated gradients |
+| Cloud workflow | `pipeline.py`, `launch_pipeline.py`, `job.py`: a Vertex Pipeline task runs verified preparation, training, evaluation and private artifact upload |
+| Serving | `../shared/research_scorer.py`, `serve_worker.py`: isolated CPU model process behind FastAPI |
+| Release | `release.py`: completed-artifact validation, a private preview, real inference, unchanged IAM and guarded traffic switching |
+| API/UI | `POST /api/research-score`, `/research.html`, original demonstration fixture and request-ID forwarding |
+| Monitoring/evaluation | `monitor.py`, `compare.py`, request completion logs and paired test-ID/reference checks |
 
-## Data and model decisions
+The 359-point official RAG collection remains separate from the essay-training data.
 
-The MS2 source lock pins `chillies/ielts-writing-task2-essays` revision
-`fa42fa7a2b02941e002cfbf5146c3176ba21f413` and SHA-256
-`634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128`.
-The 8,278,510-byte download matches that checksum. The publisher declares CC BY 4.0
-and identifies Writing9 as the upstream source. This declaration does not establish
-the publisher's rights to all upstream essays or examiner provenance of labels.
-The user authorized the course research experiment; the publisher-declared license
-is its stated basis, with upstream rights and score provenance still unverified. The larger unspecified-license Writing9 collection is excluded.
+## Data and model
 
-Sources:
-- https://huggingface.co/datasets/chillies/ielts-writing-task2-essays
-- https://huggingface.co/datasets/ndtran0101/writing9-ielts-essays
-- https://huggingface.co/Qwen/Qwen3.5-0.8B
+The source is `chillies/ielts-writing-task2-essays`, revision
+`fa42fa7a2b02941e002cfbf5146c3176ba21f413`, pinned in `../data/ms3/sources.lock.json`.
+Its parquet SHA-256 is `634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128`.
+Of 8,049 records, seven normalized duplicates and one confirmed training question/essay
+mismatch leave 8,041 records: 5,604/1,241/1,196 in training/validation/test. Whole-group
+allocation targets 80/10/10 of groups; unequal group sizes produce different record proportions.
+The formal configuration selects 128 validation records and 96 test IDs deterministically.
 
-The proposed first pilot uses Apache-2.0 Qwen3.5-0.8B, pinned at
-`2fc06364715b967f1860aea9cf38778875588b17`, instead of the SOW's larger 4B-class
-candidate. This is a budget-conscious engineering pilot, not evidence of equivalent
-model quality. Dataset labels are experimental third-party targets; results must be
-described as label agreement, not examiner accuracy. Prompt/essay mismatch and
-score provenance still need manual review. Prepared records remain in ignored
-`runtime/`; they are not added to the official rubric corpus or Git.
+The publisher declares CC BY 4.0 and identifies Writing9 as upstream. This does not independently
+verify upstream reuse rights or examiner provenance. Raw essays and prediction-level evidence
+stay in private runtime/project storage. The larger unspecified-license Writing9 collection is
+excluded. [Data review](../docs/ms3/data-review.md) includes source attribution and limitations.
 
-## Local preparation
+`Qwen/Qwen3.5-0.8B` is pinned at `2fc06364715b967f1860aea9cf38778875588b17`.
+The user selected the latest small Qwen candidate within a USD 50 incremental budget.
+LoRA targets `q_proj`/`v_proj`, rank 8, alpha 16, dropout 0.05, with 319,488 trainable
+parameters. One epoch, learning rate 0.0002 and seed 215 remain fixed. Hardware batch 4
+with accumulation 2 gives effective batch 8. Training uses FP16 and non-reentrant activation
+checkpointing, with KV caches disabled during training. Checkpointing recomputes activations;
+it does not provide recovery checkpoints after Spot preemption.
+
+The prototype context cap is 1,536 tokens. Overlength training/validation records are counted
+and excluded, and test context failures remain failures. Nothing is silently truncated. The
+pinned-tokenizer audit finds all selected formal records within the cap; the longest training
+sequence is 848 tokens. Actual used counts must still be checked against the completed receipt.
+
+## Existing cloud resources and access
+
+Project: `stepwise-ac215-20261010`, number `238092527041`.
+Training: `us-east1`; builds, artifacts and serving: `us-central1`; log bucket: `us-east4`.
+
+The existing `stepwise-runtime` account has the pre-existing training/Gemini role. The user
+approved only these additional resource bindings:
+
+- `roles/storage.objectCreator` and custom `stepwiseMs3PipelineRead` on the dedicated
+  `gs://stepwise-ms3-output-238092527041` bucket. The custom role contains only
+  `storage.buckets.get` and `storage.objects.get`.
+- `roles/secretmanager.secretAccessor` on `stepwise-ms3-wandb` only.
+- Custom `stepwiseMs3PipelineSelfActAs`, containing only `iam.serviceAccounts.actAs`, for
+  the runtime principal on its own service-account resource.
+
+Role definitions are committed as `pipeline-read-role.yaml` and `pipeline-actas-role.yaml`.
+There is no runtime object-delete permission. Attempt folders are unique and uploads are
+create-only. The W&B key is read from Secret Manager at runtime; no key value belongs in Git,
+Docker build arguments, reports, screenshots or chat.
+
+The existing build account/staging bucket and Vercel federation remain in use. The existing
+provider permits this Vercel project's preview and production subjects; no federation or
+Cloud Run invoker policy expansion is part of MS3.
+
+## Run the Vertex workflow
+
+Use an authorized Cloud Shell session in the repository root. Confirm the remaining budget
+and available single-T4 quota before starting another paid experiment. Reuse the same
+run ID after an uncertain submission; choose a new ID only for an intentional new experiment.
+Do not launch a standalone job in parallel with the pipeline.
+
+The actual formal training image uses trainer source `078cc145b402092a95272975f2ddd882f5d16378`:
 
 ```bash
-uv venv .venv
-uv pip install --python .venv/bin/python pyarrow==20.0.0 pytest==8.4.1
-.venv/bin/python -m ms3.data --source /path/to/verified-source.parquet --output runtime/ms3/data
-.venv/bin/python -m pytest tests/unit/test_ms3.py
+MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:28b953cab3c3047baae8fc85f9085b83c0eea7edd8d258940f69389a7ff0ff95
+python3 -m ms3.launch_pipeline \
+  --run stepwise-ms3-reproduce-1 --image "$MS3_TRAIN_IMAGE" \
+  --config ms3/config.json --batch-size 4 --strategy STANDARD --hours 3 --max-pending-seconds 1800
 ```
 
-Runtime inputs to training: `train.jsonl`, `validation.jsonl`, `test.jsonl`, `audit.json`.
-Configuration: `ms3/config.json` (seed, immutable model revision, sample limits, LoRA settings).
-`ms3/pilot.json` is a 64-record engineering check; the main configuration selects up to
-all 5,604 training records after one confirmed mismatch is quarantined, 128 validation records and 96 held-out test records before
-overlength exclusions. The reserved test set remains separate from training.
-Overlength records are excluded and counted, never silently truncated. The same held-out
-records are evaluated before and after adaptation; failed generations count against completion.
+The launcher uses the existing gcloud identity and committed `ms3/pipeline.json`. The training
+container downloads and verifies the source, prepares splits and checks their fingerprints,
+loads the pinned Qwen checkpoint, logs W&B metrics, evaluates the same test IDs before/after
+training and uploads artifacts. A completed attempt contains `result/receipt.json`,
+`result/learning-curves.json`, prediction/metric files and `result/adapter/`.
 
-## Cloud execution prerequisites
+The formal retry has a three-hour running timeout; automatic job retries remain disabled.
+The launcher supports STANDARD and SPOT, and a separate pending
+supervisor cancels a job that remains queued beyond 30 minutes. `max_wait_duration`
+is a FLEX_START setting and is not used as a Spot queue limit.
 
-Before any paid run:
-1. Complete existing Cloud account authentication; inspect project billing, training GPU quota and regional availability.
-2. Read `docs/ms3/data-review.md`; preserve attribution, private raw data, and the documented limitations.
-3. Configure W&B through the user's authorized account; keep API credentials out of source, terminal output and evidence. Inspect the account's regional-availability notice before relying on it.
-4. Reuse appropriately scoped service accounts where possible; check access to training, the output bucket and the specific W&B secret. Do not grant broad project roles.
-5. Build the image, resolve its immutable digest, verify the installed training dependencies, compile the pipeline, and record current regional cost estimates.
-6. Reserve costs for builds, storage, pipeline management and Gemini evaluation; set a job timeout and keep the cumulative total below USD 50. Do not launch both the standalone job and the pipeline accidentally.
+To rebuild after code changes, submit `ms3/cloudbuild.yaml` (or `cloudbuild-patch.yaml` for the
+pinned-parent patch image), with `_IMAGE` pointing to this project's Artifact Registry path.
+Reuse `stepwise-build` and `gs://stepwise-ac215-20261010_cloudbuild/source`; resolve the
+successful build's immutable image digest before submission. The build runs `ms3.smoke`
+with the pinned tokenizer and numerical loss/all-gradient checks on Linux.
 
-The job's successful completion must produce W&B curves, `receipt.json`, prediction-level
-outputs, dataset hashes, baseline/adapted metrics and the saved adapter. Cloud evidence
-must record job ID, image digest, source commit and actual service responses.
+To change/recompile the DAG, install `ms3/pipeline-requirements.txt` in an isolated environment
+and run `python -m ms3.pipeline --output ms3/pipeline.json`. The checked-in workflow has one
+`CustomTrainingJobOp`; preparation and both evaluations run inside that task's container.
 
-## Work still outstanding
+```bash
+python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-b
+```
 
-- Finish the formal training run and compare its actual 96-record predictions with the completed Gemini/RAG and median references.
-- Verify API deployment/access, monitoring and meaningful integration tests; decide how to expose the trained model without misrepresenting calibration.
-- Update root README, evidence and team presentation after actual results exist.
-- Provide the final full `milestone3` commit hash for the user's Canvas submission.
+This records actual pipeline/child states and queries the regional log view. JSON quoting
+prevents training progress bars' terminal controls from overwriting diagnostic output.
+
+## Compare the frozen sample
+
+The existing `gemini-baseline-metrics.json` includes 96 valid records after one retained
+transport-only retry for 31 initial failures. The first-pass receipt is preserved. Macro
+criterion MAE is 1.423177 against third-party labels. The training-median reference is 1.464844.
+These are label-agreement measurements, not examiner accuracy.
+
+Once actual formal prediction files are downloaded to ignored runtime storage:
+
+```bash
+python3 -m ms3.compare \
+  --test runtime/ms3/formal-data/test.jsonl \
+  --qwen runtime/ms3/formal-result \
+  --gemini runtime/ms3/gemini-baseline/gemini-rag-predictions.json \
+  --output docs/ms3/comparison.json
+```
+
+The comparison refuses dropped/duplicated IDs or changed labels. It retains failed outputs
+in completion/all-record agreement. It also reports equal-family summaries because 68 of
+96 test essays belong to one of the 12 represented families. Token loss is not a scoring
+accuracy percentage. Gemini full-feedback latency and Qwen generation latency measure different work.
+
+## Deploy the completed model
+
+The CPU serving base is already built and pinned at
+`us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-serving-base@sha256:15f9528d0896e11b65effbe483a2e1fbafec5a6e2854e9a6f610c66b81c1fb34`.
+`cloudbuild-serving-base.yaml` rebuilds its `model-base` stage without requiring an adapter.
+It preserves the established API environment and creates `/opt/ms3-env` for the incompatible
+Transformers 5 / Hugging Face Hub dependencies. The model worker uses private stdin/stdout
+pipes and opens no network listener.
+
+After the formal pipeline and its child are both SUCCEEDED, use the exact completed attempt URI
+and inspect the currently serving revision before running:
+
+```bash
+python3 -m ms3.release \
+  --pipeline stepwise-ms3-formal-20261031-b \
+  --artifact-uri '<completed gs://.../training/attempt-... URI>' \
+  --training-image "$MS3_TRAIN_IMAGE" \
+  --expected-live-revision stepwise-api-00060-bil
+```
+
+The script verifies the completed receipt and frozen 96-record test, copies only the adapter
+and receipt into a serving image, builds it, and deploys a private no-traffic preview. It checks
+rubric readiness, actual original-example prediction, model/run identity and request ID. It
+compares service IAM and traffic before promotion, and restores previous traffic if the final
+canonical readiness check fails. A reviewed inactive preview can be retried with
+`--expected-ready-revision`; this is separate from the expected live traffic revision.
+
+Serving uses 4 vCPU, 8 GiB, one concurrent request, zero minimum instances and one maximum
+instance per revision. The new service retains existing Gemini/RAG configuration and private IAM.
+
+The frontend uses the existing Vercel `stepwise` project. After backend verification:
+
+```bash
+npx vercel@65.9.0 deploy --prod --yes --scope baileys-projects-7e3a3dc4
+```
+
+The frontend build excludes all `data/`, `runtime/`, model environments and credentials. Only
+an original public demonstration fixture is packaged with frontend assets. See
+[frontend build notes](../docs/ms3/frontend-build.md).
+
+## API, logs and tests
+
+The intended fixed entry is `https://stepwise-one.vercel.app/research.html`; its model is not
+claimed live until the deployment receipt and real public request have been verified.
+The same-origin prediction endpoint is `POST /api/research-score`.
+[API contract and log commands](../docs/ms3/api.md) document fields, errors and request IDs.
+
+The new request event logs route, status, completion and elapsed time without essay content,
+query strings or authorization headers. The log view is
+`projects/stepwise-ac215-20261010/locations/us-east4/buckets/_Default/views/_AllLogs`.
+HTTP success alone does not identify every semantic error in legacy streaming responses.
+
+```bash
+uv sync --project services/api --frozen --group dev
+services/api/.venv/bin/python -m pytest -q
+npm ci --ignore-scripts
+npm test
+npm audit
+```
+
+API and scorer environments remain isolated. The Linux image smoke check separately verifies
+the numerical objective with Torch/Transformers. [Test results](../docs/ms3/test-results.json)
+are distinct from actual GPU execution and deployed-model evidence. The user-authorized
+incremental budget is USD 50; runtime bounds are not an account-wide billing cutoff. Reported
+Gemini token usage has a nominal value of USD 5.59, not a final bill. See the execution record
+for all retained failed attempts and resource scope.
+
+The team presentation must use actual results and screenshots. [TF preparation](../docs/ms3/tf-prep.md)
+explains the code and proposed work areas, including implementation assistance. Every member
+should understand the complete system. Submit the final full `milestone3` commit hash on
+Canvas; this workflow does not submit it or send messages to the TF.
