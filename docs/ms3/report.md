@@ -18,7 +18,7 @@ flowchart LR
   V -->|Existing OIDC identity| A[Private Cloud Run API]
   A --> Q[Isolated CPU Qwen worker]
   A --> R[Existing rubric retrieval and Gemini]
-  P[Vertex Pipeline] --> T[Single T4 training task]
+  P[Vertex Pipeline] --> T[Single A100 training task]
   T --> W[W&B experiments]
   T --> S[Private attempt artifacts]
   S --> D[Preview verification and deployment]
@@ -56,7 +56,7 @@ The text-only model is `Qwen/Qwen3.5-0.8B`, pinned at
 `2fc06364715b967f1860aea9cf38778875588b17`. LoRA adapts query/value projections with
 rank 8, alpha 16 and dropout 0.05, training 319,488 parameters. The fixed plan uses one
 epoch, seed 215, learning rate 0.0002 and effective batch eight. Hardware batch four with
-accumulation two runs on one T4 with FP16 and non-reentrant activation checkpointing.
+accumulation two runs on one A100 with FP16 and non-reentrant activation checkpointing.
 Multi-GPU execution is unnecessary for this model and budget.
 
 Question and essay tokens are masked from the completion loss. Only answer-token positions
@@ -67,8 +67,8 @@ skip initial overflowed optimizer attempts, so completed receipts distinguish at
 steps from scheduler advances.
 
 The immutable formal training image is
-`us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:28b953cab3c3047baae8fc85f9085b83c0eea7edd8d258940f69389a7ff0ff95`,
-built from trainer source `078cc145b402092a95272975f2ddd882f5d16378`. The pipeline task
+`us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de`,
+built from trainer source `22d01dbe2daca0cd31c8f5d61507b74004eb1026`. The pipeline task
 verifies the dataset digest, prepares and validates the splits, benchmarks unadapted Qwen,
 trains LoRA, evaluates the same test IDs, and uploads a unique attempt folder. Caching and
 automatic training retries are disabled. [The runbook](../../ms3/README.md) provides commands,
@@ -79,7 +79,7 @@ runtime credentials, resource scope and rebuilding instructions.
 The comparison measures agreement with third-party labels, not examiner accuracy.
 The training-median predictor uses training data only. Gemini/RAG is the existing full
 feedback service. Qwen uses greedy generation of four numeric criterion estimates. Formal benchmarks use
-T4 FP16; deployment uses CPU FP32. A deployment contract check does not establish
+A100 FP16; deployment uses CPU FP32. A deployment contract check does not establish
 full CPU/GPU prediction equivalence.
 
 | Method | Frozen test rows | Macro criterion MAE |
@@ -130,7 +130,7 @@ Private deployed regression checks also verified an actual Gemini draft response
 with 20 qualitative details and no numeric rescoring. See
 [the regression receipt](legacy-preview-verification.json).
 
-Local verification currently includes 202 Python tests, six JavaScript gateway tests on the
+Local verification currently includes 203 Python tests, six JavaScript gateway tests on the
 production builder's Node 22.23.4, zero advisories in the locked npm dependency tree and the
 actual tokenizer/loss/gradient smoke checks. The public frontend preview serves the page,
 original example, JavaScript and 359-point readiness response successfully. These checks
@@ -141,14 +141,11 @@ path. Earlier failures exposed tokenization assumptions, CPU fallback and GPU me
 the corresponding fixes are retained. The first formal job failed with Vertex internal
 error code 13. A STANDARD-T4 attempt then failed before training because that quota was
 unavailable. Attempt `-c` was later cancelled after activity stopped at 57.7%, without a completed
-formal adapter. Its underlying stall cause is unverified. A recovery-enabled image is
-being prepared for existing west-region Spot capacity on a higher-memory host, while
-keeping the frozen data and statistical configuration fixed. [Execution history](execution-state.md) retains
+formal adapter. Its underlying stall cause is unverified. The recovery-enabled image saves complete adapter, optimizer, scheduler, RNG and FP16 scaler state every 64 recorded steps, committing a hash manifest last. CPU and Linux-container checks verified exact continuation against an uninterrupted tiny-model run. West T4 preparation was cancelled before requesting one Spot A100 in us-central1. Frozen data and the statistical configuration remain fixed. [Execution history](execution-state.md) retains
 all attempts and their states.
 
-The user authorized an incremental USD 50 budget. Known completed/cancelled/failed training
-allocations before the current retry total about 1.14 node-hours; this is a resource ledger,
-not an invoice. Current training has a three-hour execution limit and a separate 30-minute
+The user authorized an incremental USD 50 budget. The repository retains completed/cancelled/failed training allocations as a resource ledger,
+not an invoice. The A100 run has a two-hour execution limit and a separate 30-minute
 pending supervisor. Reported Gemini usage has nominal value USD 5.58690825, excluding
 unreported failed-request usage and unresolved fallback/caching price differences. Build,
 storage, serving and pipeline charges also count toward the budget. The two real legacy

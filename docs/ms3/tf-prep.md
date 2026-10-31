@@ -103,7 +103,7 @@ The project's log bucket is in `us-east4`, even though serving and training use 
 
 ## How do we control cost?
 
-“We use one Spot T4, a bounded training duration and no automatic training retries.
+“We use one Spot A100, a bounded training duration and no automatic training retries.
 Serving uses CPU with zero minimum instances. We retain failed experiments so their
 cost and failure modes remain visible. The Gemini receipt contains reported token usage
 valued at published rates, which we distinguish from the final cloud bill.”
@@ -144,8 +144,8 @@ listing, object overwrite or deletion permissions.
 “The first formal run returned Vertex internal error 13. A later run stopped updating
 its training logs and W&B activity, so we cancelled it after checking the stall. We don't
 have a proven underlying cause. The next attempt uses another region's existing Spot
-quota and more host RAM. The GPU, model, frozen data, effective batch and statistical
-hyperparameters stay the same. Durable checkpoints reduce the work lost if it stops again.”
+quota: one A100 with more host RAM. The model, frozen data, FP16 precision, effective batch and statistical
+hyperparameters stay the same. We changed the compute device, not the evaluation sample or training plan. Durable checkpoints reduce the work lost if it stops again.”
 
 More host RAM is separate from GPU VRAM. Recovery checkpoints are separate from activation
 checkpointing. A resumed Trainer's runtime/loss/speed summary covers the continuation and

@@ -2,7 +2,7 @@
   "verification_date": "2026-10-31",
   "python": {
     "command": "services/api/.venv/bin/python -m pytest -q",
-    "passed": 202,
+    "passed": 203,
     "warnings": 1,
     "warning": "Starlette test client uses a deprecated AnyIO BlockingPortal alias; no test failed."
   },
@@ -20,14 +20,17 @@
     }
   },
   "training_image": {
-    "build": "743290fb-0a24-4c7e-80b4-dc335cfd5fa6",
+    "build": "242bd5bf-8b65-481a-a137-6800dcd33e69",
     "status": "SUCCESS",
     "checks": [
       "Pinned tokenizer smoke check",
       "Full-logit loss and all-gradient equivalence",
       "Accumulated gradient equivalence",
-      "Checkpointed gradient equivalence"
-    ]
+      "Checkpointed gradient equivalence",
+      "Checkpoint/resume adapter parameter equivalence with dropout",
+      "Restored optimizer moments and scheduler"
+    ],
+    "image": "sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de"
   },
   "limitation": "Unit tests are separate from actual cloud training and deployed inference evidence.",
   "current_local_training_smoke": {

@@ -138,5 +138,47 @@
       "strategy": "SPOT",
       "disableRetries": true
     }
+  },
+  {
+    "name": "projects/238092527041/locations/us-east1/customJobs/4365618820824432640",
+    "state": "JOB_STATE_CANCELLED",
+    "createTime": "2026-10-31T15:15:01.119589Z",
+    "startTime": "2026-10-31T15:24:19Z",
+    "endTime": "2026-10-31T16:22:20.927659Z",
+    "error": {
+      "code": 1,
+      "message": "CANCELED"
+    },
+    "machine_spec": {
+      "machineType": "n1-standard-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "10800s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
+  },
+  {
+    "name": "projects/238092527041/locations/us-west1/customJobs/3375652498596429824",
+    "state": "JOB_STATE_CANCELLED",
+    "createTime": "2026-10-31T16:34:36.373134Z",
+    "startTime": "2026-10-31T16:37:01.777409Z",
+    "endTime": "2026-10-31T16:43:06.266218Z",
+    "error": {
+      "code": 1,
+      "message": "CANCELED"
+    },
+    "machine_spec": {
+      "machineType": "n1-highmem-4",
+      "acceleratorType": "NVIDIA_TESLA_T4",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "10800s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
   }
 ]

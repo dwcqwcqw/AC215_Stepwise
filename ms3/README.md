@@ -10,8 +10,7 @@ Formal attempt `-a` failed with Vertex internal error 13. Attempt `-b` was rejec
 before training by STANDARD-T4 quota. Attempt `stepwise-ms3-formal-20261031-c` was
 cancelled after training/log activity stopped at 57.7%; both its pipeline and child are
 confirmed CANCELLED. It produced no completed formal adapter. Its underlying stall cause
-is unverified. Recovery-enabled retry `stepwise-ms3-formal-20261031-d-west` is RUNNING with its
-T4 child pending allocation on a higher-memory host in `us-west1`, using the same frozen data, model and statistical hyperparameters.
+is unverified. West retry `stepwise-ms3-formal-20261031-d-west` was cancelled during platform preparation. The current recovery-enabled run is `stepwise-ms3-formal-20261031-e-a100`, using one Spot A100 in `us-central1` with the same frozen data, model and statistical hyperparameters.
 The recovery image build has succeeded; the former `28b953...` image
 is retained in history and does not support the new recovery argument.
 
@@ -73,7 +72,7 @@ sequence is 848 tokens. Actual used counts must still be checked against the com
 ## Existing cloud resources and access
 
 Project: `stepwise-ac215-20261010`, number `238092527041`.
-Training: original attempts `us-east1`, recovery-enabled retry `us-west1`; builds, artifacts and serving: `us-central1`; log bucket: `us-east4`.
+Training: earlier attempts `us-east1`/`us-west1`, formal A100 run `us-central1`; builds, artifacts and serving: `us-central1`; log bucket: `us-east4`.
 
 The existing `stepwise-runtime` account has the pre-existing training/Gemini role. The user
 approved only these additional resource bindings:
@@ -97,7 +96,7 @@ Cloud Run invoker policy expansion is part of MS3.
 ## Run the Vertex workflow
 
 Use an authorized Cloud Shell session in the repository root. Confirm the remaining budget
-and available single-T4 quota before starting another paid experiment. Reuse the same
+and available single-GPU quota before starting another paid experiment. Reuse the same
 run ID after an uncertain submission; choose a new ID only for an intentional new experiment.
 Do not launch a standalone job in parallel with the pipeline.
 
@@ -109,8 +108,8 @@ loss/gradient and checkpoint/resume equivalence checks. Use its verified digest:
 MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:fa41eaaee42baf36f12ee74402d12c8f7efbf9c4b5a6145d1e742524a43e15de
 python3 -m ms3.launch_pipeline \
   --run stepwise-ms3-reproduce-1 --image "$MS3_TRAIN_IMAGE" \
-  --config ms3/config.json --batch-size 4 --strategy SPOT --region us-west1 \
-  --machine-type n1-highmem-4 --hours 3 --max-pending-seconds 1800
+  --config ms3/config.json --batch-size 4 --strategy SPOT --region us-central1 \
+  --machine-type a2-highgpu-1g --accelerator-type NVIDIA_TESLA_A100 --hours 2 --max-pending-seconds 1800
 ```
 
 The launcher uses the existing gcloud identity and committed `ms3/pipeline.json`. The training
@@ -119,7 +118,7 @@ loads the pinned Qwen checkpoint, logs W&B metrics, evaluates the same test IDs 
 training and uploads artifacts. A completed attempt contains `result/receipt.json`,
 `result/learning-curves.json`, prediction/metric files and `result/adapter/`.
 
-The current formal retry has a three-hour running timeout; automatic job retries remain disabled.
+The current formal retry has a two-hour running timeout; automatic job retries remain disabled.
 The launcher supports STANDARD and SPOT, and a separate pending
 supervisor cancels a job that remains queued beyond 30 minutes. `max_wait_duration`
 is a FLEX_START setting and is not used as a Spot queue limit.
@@ -144,7 +143,7 @@ and run `python -m ms3.pipeline --output ms3/pipeline.json`. The checked-in work
 `CustomTrainingJobOp`; preparation and both evaluations run inside that task's container.
 
 ```bash
-python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-d-west --region us-west1
+python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-e-a100 --region us-central1
 ```
 
 This records actual pipeline/child states and queries the regional log view. JSON quoting
@@ -186,7 +185,7 @@ and inspect the currently serving revision before running:
 
 ```bash
 python3 -m ms3.release \
-  --pipeline stepwise-ms3-formal-20261031-c \
+  --pipeline stepwise-ms3-formal-20261031-e-a100 --training-region us-central1 \
   --artifact-uri '<completed gs://.../training/attempt-... URI>' \
   --training-image "$MS3_TRAIN_IMAGE" \
   --expected-live-revision stepwise-api-00060-bil
