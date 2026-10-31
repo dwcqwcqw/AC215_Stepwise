@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--spec', default='ms3/pipeline.json')
     parser.add_argument('--hours', type=float, default=4)
     parser.add_argument('--batch-size', type=int, choices=[1, 2, 4], default=1)
+    parser.add_argument('--config', choices=['ms3/config.json', 'ms3/pilot.json',
+                        'ms3/pilot-throughput.json'], default='ms3/config.json')
     args = parser.parse_args()
     if not re.fullmatch(r'[a-z][a-z0-9-]{1,100}', args.run):
         raise ValueError('Use a stable lowercase run ID')
@@ -41,7 +43,8 @@ def main():
                     'image': args.image, 'output_uri': f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/{args.run}/training',
                     'wandb_entity': 'bel472-kkr',
                     'wandb_secret': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1',
-                    'timeout': f'{int(args.hours * 3600)}s', 'training_batch_size': args.batch_size}}}
+                    'timeout': f'{int(args.hours * 3600)}s', 'training_batch_size': args.batch_size,
+                    'config': args.config}}}
         (folder / 'pipeline-request.json').write_text(json.dumps(payload, indent=2))
         try:
             job = api(parent + '?pipelineJobId=' + args.run, payload)
