@@ -97,5 +97,16 @@
       "machineType": null,
       "diskSizeGb": null
     }
+  },
+  {
+    "id": "176ec6cd-57c5-4564-acce-709077df39b3",
+    "status": "SUCCESS",
+    "createTime": "2026-10-31T17:31:20.547162921Z",
+    "startTime": "2026-10-31T17:31:21.124858921Z",
+    "finishTime": "2026-10-31T17:32:56.187725Z",
+    "options": {
+      "machineType": null,
+      "diskSizeGb": null
+    }
   }
 ]

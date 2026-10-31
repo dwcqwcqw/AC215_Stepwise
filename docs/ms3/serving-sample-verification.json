@@ -1,0 +1,51 @@
+{
+  "status": "completed",
+  "base_url": "https://stepwise-one.vercel.app",
+  "training_run_id": "trskirwz",
+  "scope": "Eight frozen test IDs through the public CPU FP32 service; full formal benchmark uses GPU FP16.",
+  "records": 8,
+  "metrics": {
+    "total": 8,
+    "valid": 8,
+    "by_criterion": {
+      "TR": {
+        "mae": 3.125,
+        "bias": -1.875,
+        "within_half_band_valid": 0,
+        "within_half_band_all": 0
+      },
+      "CC": {
+        "mae": 1.75,
+        "bias": -1.75,
+        "within_half_band_valid": 0.25,
+        "within_half_band_all": 0.25
+      },
+      "LR": {
+        "mae": 2.625,
+        "bias": -2.625,
+        "within_half_band_valid": 0.125,
+        "within_half_band_all": 0.125
+      },
+      "GRA": {
+        "mae": 3.625,
+        "bias": -3.625,
+        "within_half_band_valid": 0.125,
+        "within_half_band_all": 0.125
+      }
+    },
+    "completion_rate": 1,
+    "macro_mae_valid": 2.78125
+  },
+  "paired_cpu_gpu_records": 8,
+  "exact_four_criterion_matches": 8,
+  "mean_absolute_cpu_gpu_band_difference": 0,
+  "successful_full_request_latency_ms": {
+    "median": 7751.5,
+    "max": 8315,
+    "min": 6574
+  },
+  "transport_failures": 0,
+  "selected_id_sha256": "dc2ce0427f731c3aeb4890a338746e992df95351965a4ad0b5b84136f68fb277",
+  "prediction_file_sha256": "aead65f673b68414a787ad39ff589f9b5f2e26ac7196956a70fe51c620c54137",
+  "limitation": "Small operational sample, not a full CPU benchmark, examiner calibration or proof of complete hardware equivalence."
+}

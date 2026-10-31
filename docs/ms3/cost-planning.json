@@ -1,17 +1,14 @@
 {
-  "status": "planning_estimate_not_invoice",
+  "status": "completed_resource_estimate_not_invoice",
   "budget_usd": 50,
-  "verified_prior_training_node_hours": 2.292822938888889,
   "current_formal_run": "stepwise-ms3-formal-20261031-f-subset",
-  "current_running_timeout_hours": 1.5,
   "training_rate_planning_allowance_usd_per_node_hour": 5,
-  "training_allowance_basis": "Conservative USD5/A100-node-hour and USD2/T4-node-hour, not billed SKU prices. Includes full current 90-minute runtime plus 30-minute preparation/queue allowance; all prior terminal jobs are counted from start to end.",
-  "training_allowance_including_full_current_timeout_usd": 14.848430782777779,
-  "verified_build_minutes": 33.70313828333333,
-  "build_valuation_at_assumed_0006_usd_per_minute": 0.2022188297,
+  "training_allowance_basis": "Completed jobs valued conservatively at USD5/A100-node-hour and USD2/T4-node-hour. Durations include preparation from platform startTime to endTime. Resource estimate is not an invoice; USD10 reserve includes build/pipeline/serving/storage.",
+  "verified_build_minutes": 35.2875194,
+  "build_valuation_at_assumed_0006_usd_per_minute": 0.2117251164,
   "other_cost_reserve_usd": 10,
   "other_reserve_scope": "Includes build, pipeline, serving and initial storage charges; build valuation is included here, not added twice.",
-  "planned_envelope_usd": 30.51495003277778,
+  "planned_envelope_usd": 22.834394477222222,
   "billing_limitations": [
     "Actual billed cost has not been retrieved.",
     "Reported Gemini usage can omit failed-request usage; fallback and caching price differences are unresolved.",
@@ -30,12 +27,16 @@
   "reported_gemini_baseline_nominal_usd": 5.58690825,
   "reported_legacy_verification_nominal_usd": 0.079611,
   "reported_gemini_nominal_total_usd": 5.6665192499999995,
-  "prior_t4_allowance_usd": 4.4104559411111115,
-  "current_pending_supervisor_hours": 0.5,
-  "bounded_current_node_hours": 2,
-  "verified_prior_hours_by_accelerator": {
+  "current_formal_state": "SUCCEEDED",
+  "verified_total_training_node_hours": 2.756711827777778,
+  "verified_total_hours_by_accelerator": {
     "NVIDIA_TESLA_T4": 2.2052279705555557,
-    "NVIDIA_TESLA_A100": 0.08759496833333333
+    "NVIDIA_TESLA_A100": 0.5514838572222223
   },
-  "verified_prior_training_planning_allowance_usd": 4.848430782777778
+  "verified_total_training_planning_allowance_usd": 7.167875227222223,
+  "completed_resources_plus_reserve_usd": 22.834394477222222,
+  "bounded_precompletion_envelope_usd": 30.51495003277778,
+  "formal_configured_running_timeout_hours": 1.5,
+  "formal_pending_supervisor_hours": 0.5,
+  "precompletion_bounded_node_hours": 2
 }

@@ -2,21 +2,27 @@
 
 ## Execution status
 
-The checkpointed 64-example Vertex workflow succeeded on a Tesla T4. Both its pipeline and
-training child returned SUCCEEDED; [W&B run p27jegkt](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/p27jegkt)
-is Finished. Its maximum-length pressure test used 2.5 GiB of allocated GPU memory.
+**Completed.** Formal pipeline `stepwise-ms3-formal-20261031-f-subset` and child
+`8848872406429728768` both returned SUCCEEDED in us-central1.
+[W&B run trskirwz](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/trskirwz)
+is Finished. The score-covered 2,048-example sample completed one epoch and all 256 recorded
+steps on one A100; the FP16 scaler skipped six initial optimizer updates (250 scheduler advances).
 
-Formal attempt `-a` failed with Vertex internal error 13. Attempt `-b` was rejected
-before training by STANDARD-T4 quota. Attempt `stepwise-ms3-formal-20261031-c` was
-cancelled after training/log activity stopped at 57.7%; both its pipeline and child are
-confirmed CANCELLED. It produced no completed formal adapter. Its underlying stall cause
-is unverified. West retry `stepwise-ms3-formal-20261031-d-west` was cancelled during platform preparation. The first A100 preparation was cancelled at the user's request to reduce training size. Current run `stepwise-ms3-formal-20261031-f-subset` uses 2,048 score-covered training examples on one Spot A100 in us-central1, with unchanged separate validation/test data.
-The recovery image build has succeeded; the former `28b953...` image
-is retained in history and does not support the new recovery argument.
+[The public research scorer](https://stepwise-one.vercel.app/research.html) serves the completed
+adapter through Cloud Run revision `stepwise-api-00063-hay`. Real public predictions,
+422 input checks, 359-point readiness, request-log correlation and an eight-example CPU/GPU
+serving check passed. The Cloud Run service retains private IAM and the established Vercel gateway.
 
-The existing Gemini/RAG 96-record baseline and private CPU engineering deployment have
-completed. The public formal model and final comparison remain pending.
-[Execution history](../docs/ms3/execution-state.md) retains all attempts.
+**The fine-tune did not improve held-out agreement.** MAE is 1.986 versus 1.577 unadapted,
+1.423 Gemini/RAG and 1.465 for a constant training median; all methods produced 96 valid outputs.
+LR/GRA were each constant at 4 in this test. It remains a research demo; Gemini remains the
+main feedback flow. [Full report](../docs/ms3/report.md), [comparison](../docs/ms3/comparison.json),
+[deployment evidence](../docs/ms3/release-receipt.json), [public checks](../docs/ms3/public-verification.json)
+and [11-slide English presentation](../docs/ms3/slides/Stepwise_MS3_Presentation.pptx).
+
+[Execution history](../docs/ms3/execution-state.md) retains prior failed/cancelled attempts and
+engineering pilots. [Cost estimate](../docs/ms3/cost-planning.json): USD22.83 including a USD10
+reserve, using conservative resource rates; not a final invoice. The authorized limit was USD50.
 
 ## Changes from MS2
 
@@ -26,7 +32,7 @@ write-once, qualitative-commentary policy. The new model does not replace that w
 
 | Component | MS3 implementation |
 | --- | --- |
-| Data preparation | `data.py`: schema checks, normalized deduplication, related-prompt/essay grouping, frozen splits and one explicit quarantine |
+| Data preparation | `data.py`, `subset.py`: schema checks, deduplication, family grouping, frozen splits, quarantine and score-band-covered training sampling |
 | Training | `train.py`: text-only Qwen3.5-0.8B with LoRA, W&B, validation and before/after evaluation |
 | Memory use | `completion_loss.py`, `loss_check.py`: selected-position completion loss and verified checkpointed/accumulated gradients |
 | Cloud workflow | `pipeline.py`, `launch_pipeline.py`, `job.py`: a Vertex Pipeline task runs verified preparation, training, evaluation and private artifact upload |
@@ -184,10 +190,10 @@ and inspect the currently serving revision before running:
 
 ```bash
 python3 -m ms3.release \
-  --pipeline stepwise-ms3-formal-20261031-f-subset --training-region us-central1 \
+  --pipeline stepwise-ms3-reproduce-1 --training-region us-central1 \
   --artifact-uri '<completed gs://.../training/attempt-... URI>' \
   --training-image "$MS3_TRAIN_IMAGE" \
-  --expected-live-revision stepwise-api-00060-bil
+  --expected-live-revision stepwise-api-00063-hay
 ```
 
 The script verifies the completed receipt and frozen 96-record test, copies only the adapter
@@ -212,8 +218,7 @@ an original public demonstration fixture is packaged with frontend assets. See
 
 ## API, logs and tests
 
-The intended fixed entry is `https://stepwise-one.vercel.app/research.html`; its model is not
-claimed live until the deployment receipt and real public request have been verified.
+The verified fixed entry is [the public research scorer](https://stepwise-one.vercel.app/research.html). [Real public responses](../docs/ms3/public-verification.json) and [the matching curl/log pair](../docs/ms3/curl-verification.json) record actual inference.
 The same-origin prediction endpoint is `POST /api/research-score`.
 [API contract and log commands](../docs/ms3/api.md) document fields, errors and request IDs.
 

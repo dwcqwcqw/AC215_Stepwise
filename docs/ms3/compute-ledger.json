@@ -201,5 +201,23 @@
       "strategy": "SPOT",
       "disableRetries": true
     }
+  },
+  {
+    "name": "projects/238092527041/locations/us-central1/customJobs/8848872406429728768",
+    "state": "JOB_STATE_SUCCEEDED",
+    "createTime": "2026-10-31T16:55:25.592170Z",
+    "startTime": "2026-10-31T16:59:29Z",
+    "endTime": "2026-10-31T17:27:19Z",
+    "error": null,
+    "machine_spec": {
+      "machineType": "a2-highgpu-1g",
+      "acceleratorType": "NVIDIA_TESLA_A100",
+      "acceleratorCount": 1
+    },
+    "scheduling": {
+      "timeout": "5400s",
+      "strategy": "SPOT",
+      "disableRetries": true
+    }
   }
 ]

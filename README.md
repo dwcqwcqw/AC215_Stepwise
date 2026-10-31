@@ -1,15 +1,28 @@
 # Stepwise — IELTS writing feedback and model essays
 
-## Milestone 3 work in progress
+## Milestone 3: integrated and deployed
 
-MS3 adds deterministic grouped data preparation, Qwen3.5-0.8B LoRA experiments, W&B tracking,
-and a separate trained research scoring API. The implementation and compiled Vertex workflow
-are on `milestone3`. **The GPU engineering run and checkpointed Vertex pipeline succeeded.
-The user-directed 2,048-essay score-covered formal run is in progress on a single A100 in us-central1; the public model deployment remains pending.**
-The first training attempts exposed tokenizer, CPU-fallback and activation-memory problems;
-CUDA is now required explicitly before cloud training can proceed. See
-[MS3 status and reproduction](ms3/README.md), [execution evidence](docs/ms3/execution-state.md),
-[data review](docs/ms3/data-review.md), [working report](docs/ms3/report.md) and [research API contract](docs/ms3/api.md).
+MS3 adds deterministic grouped essay preparation, Qwen3.5-0.8B LoRA training on Vertex AI,
+W&B tracking, an automated Vertex Pipeline, a separate prediction API and Cloud Logging.
+The implementation and evidence are on [`milestone3`](https://github.com/dwcqwcqw/AC215_Stepwise/tree/milestone3).
+The formal run trained on **2,048 score-covered essays for one complete epoch** and evaluated the same 96
+frozen test IDs before and after training. Adapted Qwen MAE is **1.986** band points,
+compared with **1.577** for unadapted Qwen and **1.423** for Gemini/RAG.
+The fine-tuned model performed worse on this test and remains a separate research demo. These measure third-party label agreement; the sample's topic imbalance limits generalization.
+
+- [Try the live research scorer](https://stepwise-one.vercel.app/research.html) · `POST /api/research-score`
+- [Training, pipeline and redeployment commands](ms3/README.md) · [API examples and logs](docs/ms3/api.md)
+- [Report and real evidence](docs/ms3/report.md) · [W&B run trskirwz](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/trskirwz)
+- [15-minute English presentation](docs/ms3/slides/Stepwise_MS3_Presentation.pptx) · [TF questions](docs/ms3/tf-prep.md)
+
+MS3 changes are isolated from the established draft-feedback and target-essay policy below.
+The generated essay is written once and receives qualitative commentary without numeric rescoring.
+Raw training essays, model weights and credentials are excluded from Git. [Execution history](docs/ms3/execution-state.md)
+retains failed/cancelled attempts. [Budget planning](docs/ms3/cost-planning.json) is an estimate, not a final invoice.
+
+![Completed W&B training](docs/ms3/evidence/formal-wandb-finished.jpg)
+
+![Actual deployed response](docs/ms3/evidence/public-api-response.jpg)
 
 AC215 Milestone 2. Type or paste an IELTS Academic Writing Task 2 essay, receive real rubric-grounded Google Gemini scores and specific revisions, then generate an essay from your target and ideas and explore qualitative writing feedback.
 

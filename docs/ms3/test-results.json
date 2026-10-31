@@ -45,5 +45,24 @@
       "Restored optimizer moments and learning-rate scheduler"
     ]
   },
-  "recovery_validation": "recovery-validation.json"
+  "recovery_validation": "recovery-validation.json",
+  "integration": {
+    "formal_pipeline_and_child": "SUCCEEDED",
+    "formal_samples": {
+      "train": 2048,
+      "validation": 128,
+      "test": 96
+    },
+    "recorded_steps": 256,
+    "scheduler_advances": 250,
+    "public_prediction": "verified",
+    "public_missing_blank_over_context": 422,
+    "rubric_points_before_and_after": 359,
+    "cpu_gpu_exact_four_score_matches": {
+      "matched": 8,
+      "tested": 8
+    },
+    "curl_request_log_pair": "7749f8d143f64456a1862a0289a8847d",
+    "browser_example_loaded_and_scored": true
+  }
 }

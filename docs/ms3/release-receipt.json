@@ -1,0 +1,67 @@
+{
+  "pipeline": "projects/238092527041/locations/us-central1/pipelineJobs/stepwise-ms3-formal-20261031-f-subset",
+  "training_job": "projects/238092527041/locations/us-central1/customJobs/8848872406429728768",
+  "training_image": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d",
+  "artifact_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-formal-20261031-f-subset/training/attempt-57b98011be764747b17fc15cfffc978f",
+  "adapter_sha256": "36bdbdd619aacf77be42f5a3b881d087cab83d277fe6fa2ebc0762bfe8b8584e",
+  "serving_base": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-serving-base@sha256:15f9528d0896e11b65effbe483a2e1fbafec5a6e2854e9a6f610c66b81c1fb34",
+  "serving_image": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-serving@sha256:55f859e91cddea9d84236201a092e1050648b719cb566cd3606e819481449c3d",
+  "build": "176ec6cd-57c5-4564-acce-709077df39b3",
+  "previous_revision": "stepwise-api-00060-bil",
+  "revision": "stepwise-api-00063-hay",
+  "preview_url": "https://ms3-3380b7e8---stepwise-api-t37cje4wva-uc.a.run.app",
+  "readiness": {
+    "status": "ready",
+    "model": "BAAI/bge-small-en-v1.5",
+    "weights_sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+    "fastembed": "0.7.3",
+    "dimension": 384,
+    "metric": "cosine",
+    "chunk_snapshot": "6f021ec96cdbaa7a",
+    "index_id": "34ed51cdcb06ed7c",
+    "collection": "stepwise_34ed51cdcb06ed7c",
+    "points": 359,
+    "qdrant_client": "1.15.1",
+    "generation": {
+      "provider": "Google Vertex AI",
+      "model": "gemini-3.8-flash",
+      "fallback_model": "gemini-3.5-flash",
+      "prompt_version": "official-rubric-v6.4-target-grounded-commentary",
+      "transport": "vertex_sse",
+      "project_configured": true
+    }
+  },
+  "readiness_request_id": "08e0d8c6f1a24386a28158702cb90fc6",
+  "real_prediction": {
+    "mode": "trained_research_scorer",
+    "scores": {
+      "TR": 6.0,
+      "CC": 6.0,
+      "LR": 4.0,
+      "GRA": 4.0
+    },
+    "model": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "training_run_id": "trskirwz",
+    "data_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+    "latency_ms": 7557,
+    "notice": "Research model trained on third-party labels; not calibrated to official examiner scores."
+  },
+  "prediction_request_id": "759aa1f3cdae4724ae22912829b9a195",
+  "serving_config": {
+    "resources": {
+      "limits": {
+        "cpu": "4",
+        "memory": "8Gi"
+      }
+    },
+    "container_concurrency": 1,
+    "timeout_seconds": 300,
+    "min_instances": "0",
+    "max_instances": "1",
+    "service_account": "stepwise-runtime@stepwise-ac215-20261010.iam.gserviceaccount.com",
+    "private_service_iam_unchanged": true
+  },
+  "status": "promoted",
+  "canonical_url": "https://stepwise-api-t37cje4wva-uc.a.run.app"
+}

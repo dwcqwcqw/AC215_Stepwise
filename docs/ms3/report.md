@@ -1,7 +1,6 @@
 # Stepwise MS3: integration and deployment
 
-**Execution in progress.** Completed formal training, final model comparison and public
-model inference are still required before this report can describe a completed submission.
+**Completed execution.** [W&B run trskirwz](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/trskirwz) completed all 256 planned steps and one epoch on 2,048 essays. The trained model is deployed through the [public research scorer](https://stepwise-one.vercel.app/research.html). See the [training receipt](qwen-formal-receipt.json), [release receipt](release-receipt.json) and [real public API checks](public-verification.json).
 
 ## What MS3 adds
 
@@ -61,9 +60,7 @@ Multi-GPU execution is unnecessary for this model and budget.
 Question and essay tokens are masked from the completion loss. Only answer-token positions
 produce vocabulary logits. Numerical checks compare the loss and every parameter gradient
 with full-logit causal training, including accumulated and checkpointed gradients. These
-checks validate the numerical objective; they do not establish scoring quality. FP16 can
-skip initial overflowed optimizer attempts, so completed receipts distinguish attempted
-steps from scheduler advances.
+checks validate the numerical objective; they do not establish scoring quality. FP16 can skip initial overflowed optimizer attempts. The completed run records 256 attempted steps, 250 scheduler advances and epoch 1.0. Trainer runtime was 1,240.8737 seconds; the billing-resource ledger also includes preparation and evaluation. Peak allocated GPU memory was 2,960,911,360 bytes (about 2.76 GiB).
 
 The immutable formal training image is
 `us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d`,
@@ -81,19 +78,20 @@ feedback service. Qwen uses greedy generation of four numeric criterion estimate
 A100 FP16; deployment uses CPU FP32. A deployment contract check does not establish
 full CPU/GPU prediction equivalence.
 
-| Method | Frozen test rows | Macro criterion MAE |
-| --- | ---: | ---: |
-| Per-criterion training median | 96 | 1.464844 |
-| Existing Gemini/RAG | 96 | 1.423177 |
-| Unadapted Qwen, formal image | Pending complete formal receipt | Pending |
-| Adapted Qwen, formal image | Pending complete formal receipt | Pending |
+| Method | Frozen test rows | Macro criterion MAE | Equal-family MAE |
+| --- | ---: | ---: | ---: |
+| Training median | 96/96 valid | 1.464844 | 1.289982 |
+| Existing Gemini/RAG | 96/96 valid | 1.423177 | 1.141595 |
+| Unadapted Qwen | 96/96 valid | 1.576823 | 1.715431 |
+| LoRA-adapted Qwen | 96/96 valid | 1.985677 | 1.640390 |
+
+The adapted model worsened essay-weighted MAE from 1.576823 to 1.985677, and also underperformed Gemini/RAG and the constant median. In this test it returned LR=4 and GRA=4 for all 96 essays; [aggregate prediction behavior](prediction-distribution.json) records this limitation. Equal-family MAE reverses the Qwen ordering (1.640390 adapted versus 1.715431 unadapted), while both remain worse than Gemini/RAG (1.141595). This sensitivity reinforces the sample-imbalance limitation. The experiment does not isolate the cause. Completion-token loss includes JSON syntax and differs from numeric band error; falling loss alone does not establish scoring improvement. No test results were used to retune or reselect a model. The deployed scorer remains a research demo, and the main feedback flow retains Gemini. A future experiment should select by validation band MAE and use better-balanced, examiner-reviewed labels.
 
 Gemini returned 65 valid first-pass responses; one retained transport-only retry recovered
 the remaining 31, resulting in 96 valid responses. Both first-pass and completed receipts
 remain available. Successful full-feedback requests had median latency 28,928 ms, including
 transport and qualitative feedback. This is different work from Qwen generation, so the
-latencies are not directly ranked. Final comparison must verify exact ID/reference pairing
-and retain invalid outputs in completion and all-record agreement metrics.
+latencies are not directly ranked. The final comparison verifies exact ID/reference pairing and retains invalid outputs in completion and all-record agreement metrics.
 
 ## Deployment and observability
 
@@ -114,7 +112,11 @@ A private CPU engineering preview using the completed 64-example adapter returne
 four-score response with matching model/run provenance. Its first request took 67.305 seconds
 in the backend completion log, including worker/model initialization; the model generation
 portion was 15.755 seconds. These are one-request observations, not latency percentiles or
-formal-model quality results. Public formal-model validation remains pending.
+formal-model quality results. Formal deployment is verified separately: public demonstration scores are {'TR': 6, 'CC': 6, 'LR': 4, 'GRA': 4}, with training ID `trskirwz` and request ID `0be58644c2b74b89a547364c1ee50011`. Missing, blank and over-context requests returned 422, and the official retrieval index remained ready at 359 points before and after. [Public verification](public-verification.json) contains the real response.
+
+An eight-example [public CPU serving check](serving-sample-verification.json) reproduced the four GPU predictions exactly for all eight frozen held-out IDs. Median successful full request time was 7,751.5 ms. This is a small operational sample, not a full CPU benchmark or proof of complete hardware equivalence.
+
+The actual [curl response](curl-verification.json) and [Cloud Logging entry](public-request-log.json) share request ID `7749f8d143f64456a1862a0289a8847d`, revision `stepwise-api-00063-hay` and HTTP200.
 
 Each response records route, method, status, elapsed time and request ID. The gateway forwards
 the request ID for correlation with Cloud Logging. These completion events exclude essay
@@ -140,7 +142,7 @@ path. Earlier failures exposed tokenization assumptions, CPU fallback and GPU me
 the corresponding fixes are retained. The first formal job failed with Vertex internal
 error code 13. A STANDARD-T4 attempt then failed before training because that quota was
 unavailable. Attempt `-c` was later cancelled after activity stopped at 57.7%, without a completed
-formal adapter. Its underlying stall cause is unverified. The recovery-enabled image saves complete adapter, optimizer, scheduler, RNG and FP16 scaler state every 64 recorded steps, committing a hash manifest last. CPU and Linux-container checks verified exact continuation against an uninterrupted tiny-model run. West T4 preparation was cancelled before requesting one Spot A100 in us-central1. Frozen data and the statistical configuration remain fixed. [Execution history](execution-state.md) retains
+formal adapter. Its underlying stall cause is unverified. The recovery-enabled image saves complete adapter, optimizer, scheduler, RNG and FP16 scaler state every 64 recorded steps, committing a hash manifest last. CPU and Linux-container checks verified exact continuation against an uninterrupted tiny-model run. West T4 preparation was cancelled before requesting one Spot A100 in us-central1. Following the user’s subsequent request to reduce data size, the final 2,048-example score-covered training subset was frozen before its run. Validation/test fingerprints remained unchanged. [Execution history](execution-state.md) retains
 all attempts and their states.
 
 The user authorized an incremental USD 50 budget. The repository retains completed/cancelled/failed training allocations as a resource ledger,
@@ -149,8 +151,7 @@ pending supervisor. Reported Gemini usage has nominal value USD 5.58690825, excl
 unreported failed-request usage and unresolved fallback/caching price differences. Build,
 storage, serving and pipeline charges also count toward the budget. The two real legacy
 verification requests added six reported Gemini calls, nominally USD 0.079611.
-[The conservative planning envelope](cost-planning.json) includes the full current timeout
-and a USD 10 reserve; it is not the final billed amount. Final billed cost has
+[The completed resource estimate](cost-planning.json) values all terminal training allocations conservatively at USD2/T4-node-hour and USD5/A100-node-hour. Together with nominal Gemini usage and a USD10 reserve for build, pipeline, serving and initial storage, the estimate is USD22.83, below the USD50 authorization; it is not the final billed amount. Final billed cost has
 not been retrieved. See [compute ledger](compute-ledger.json) and
 [Gemini usage receipt](gemini-baseline-metrics.json).
 
@@ -161,3 +162,23 @@ presentation areas are data/product, model experiments, cloud workflow, and API/
 These are proposed work areas, not verified individual contribution claims. Every member
 must understand the full implementation for TF questions. Implementation and documentation
 received Codex assistance. [TF preparation](tf-prep.md) supports the 15-minute presentation.
+
+## Actual results and evidence
+
+![Actual training and validation loss](learning-curves.png)
+
+![Paired four-model comparison](comparison.png)
+
+The loss chart uses actual Trainer history. It measures completion-token loss, not IELTS accuracy. The agreement chart uses the same 96 IDs and reference labels for all models. A smaller error is closer to this dataset's labels; it is not an official examiner validation.
+
+![Finished formal W&B run](evidence/formal-wandb-finished.jpg)
+
+![Successful Vertex workflow](evidence/formal-pipeline-succeeded.jpg)
+
+![Public research scorer](evidence/research-scorer-live.jpg)
+
+![Actual public curl response](evidence/public-api-response.jpg)
+
+[English presentation with speaker notes](slides/Stepwise_MS3_Presentation.pptx) provides an 11-slide, 15-minute walkthrough.
+
+![Correlated request completion log](evidence/request-log.jpg)

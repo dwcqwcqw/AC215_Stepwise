@@ -1,6 +1,8 @@
 # MS3 trained research scorer API
 
-Implementation is on `milestone3`. **Live deployment verification is still pending.**
+Implementation is on `milestone3`. **Live deployment and public API checks passed.**
+
+Entry: [research scorer](https://stepwise-one.vercel.app/research.html). [Actual response and validation](public-verification.json).
 
 ## Request
 
@@ -11,7 +13,7 @@ text (1–15,000 characters). Both require nonblank content. The prototype model
 additional 1,536-token combined prompt/output context limit; oversized requests do not
 silently truncate the learner's writing.
 
-After deployment, reproduce the demonstration using the original MS3 example:
+Reproduce the demonstration using the original MS3 example:
 
 ```bash
 curl --fail-with-body --show-error \
@@ -31,7 +33,7 @@ curl --fail-with-body --show-error \
 - `notice`: research/third-party-label limitation.
 - Response header `X-Request-ID`: correlates the request with backend logs.
 
-No example scores are presented here before a real deployed inference succeeds.
+The original demonstration returned `{"TR": 6, "CC": 6, "LR": 4, "GRA": 4}` from training run `trskirwz`. These are observed example values, not target scores or a quality benchmark.
 Missing training artifacts, missing completed receipts or invalid model outputs return 503.
 Malformed, blank or over-context inputs return 422 with an explanation. Existing `/api/feedback` continues
 to provide the established official-rubric Gemini feedback flow.
@@ -70,3 +72,9 @@ it opens no additional network port. Worker failure or a 280-second response dea
 Formal quality measurements use A100 FP16 generation; the server uses CPU FP32.
 Deployment checks verify response structure, model provenance and real inference.
 They do not by themselves establish full numerical equivalence across hardware.
+
+## Observed limitations and serving checks
+
+The fine-tuned model underperformed the existing Gemini/RAG feedback service on the frozen test, with LR and GRA constant at 4 for all 96 essays. It remains a research demo. See [comparison](comparison.json) and [prediction distribution](prediction-distribution.json).
+
+The [eight-example CPU serving check](serving-sample-verification.json) reproduced the corresponding GPU predictions exactly, without establishing full hardware equivalence. The [actual curl receipt](curl-verification.json) and [Cloud Logging event](public-request-log.json) share request ID `7749f8d143f64456a1862a0289a8847d` and revision `stepwise-api-00063-hay`.
