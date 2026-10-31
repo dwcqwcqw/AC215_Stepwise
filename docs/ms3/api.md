@@ -33,8 +33,7 @@ curl --fail-with-body --show-error \
 
 No example scores are presented here before a real deployed inference succeeds.
 Missing training artifacts, missing completed receipts or invalid model outputs return 503.
-Malformed or blank inputs return 422. Requests beyond the prototype context limit currently
-return 503 with an explicit context-limit explanation. Existing `/api/feedback` continues
+Malformed, blank or over-context inputs return 422 with an explanation. Existing `/api/feedback` continues
 to provide the established official-rubric Gemini feedback flow.
 
 ## Monitoring

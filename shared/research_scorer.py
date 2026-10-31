@@ -15,6 +15,10 @@ class ResearchModelUnavailable(RuntimeError):
     pass
 
 
+class ResearchInputTooLong(ValueError):
+    pass
+
+
 def validate_scores(scores):
     if not isinstance(scores, dict) or set(scores) != set(CRITERIA):
         raise ResearchModelUnavailable('The research model did not return four valid criterion scores.')
@@ -50,7 +54,7 @@ def score(prompt, essay):
         result = predict(model, tokenizer, {'prompt': prompt, 'essay': essay},
                          receipt['config']['max_length'])
     if result.get('error'):
-        raise ResearchModelUnavailable('This essay exceeds the research scorer context limit.')
+        raise ResearchInputTooLong('This essay exceeds the research scorer context limit.')
     return {'mode': 'trained_research_scorer', 'scores': validate_scores(result['prediction']),
             'model': receipt['config']['model'], 'model_revision': receipt['config']['revision'],
             'training_run_id': receipt.get('wandb_run_id'),

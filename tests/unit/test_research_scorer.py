@@ -1,8 +1,7 @@
-from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from services.api.main import app
-from shared.research_scorer import validate_scores, ResearchModelUnavailable, load_model
+from shared.research_scorer import validate_scores, ResearchModelUnavailable, ResearchInputTooLong, load_model
 
 
 @pytest.mark.parametrize('scores',[
@@ -37,3 +36,13 @@ def test_research_endpoint_preserves_model_receipt(monkeypatch):
     assert response.status_code == 200
     assert response.json()['training_run_id'] == 'test-run'
     assert response.headers['x-request-id']
+
+
+def test_context_limit_is_input_error(monkeypatch):
+    import services.api.main as api
+    def too_long(prompt,essay):
+        raise ResearchInputTooLong('Research context limit exceeded')
+    monkeypatch.setattr(api,'research_score',too_long)
+    response = TestClient(app).post('/api/research-score',json={
+        'prompt':'Should public transport receive more public funding?', 'essay':'Example essay.'})
+    assert response.status_code == 422
