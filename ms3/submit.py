@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--hourly-estimate-usd', type=float, required=True)
     parser.add_argument('--other-cost-reserve-usd', type=float, default=10)
     parser.add_argument('--hours', type=float, default=2)
+    parser.add_argument('--strategy', choices=['ON_DEMAND', 'SPOT'], default='SPOT')
+    parser.add_argument('--config', default='ms3/config.json')
     parser.add_argument('--execute', action='store_true')
     args = parser.parse_args()
     if not 0 < args.hours <= 4 or args.hourly_estimate_usd <= 0 or args.other_cost_reserve_usd < 0:
@@ -30,10 +32,11 @@ def main():
         'machine_spec': {'machine_type': 'n1-standard-4', 'accelerator_type': 'NVIDIA_TESLA_T4', 'accelerator_count': 1},
         'replica_count': 1,
         'container_spec': {'image_uri': args.image, 'args': [
-            '--source-url', lock['url'], '--source-sha256', lock['sha256'], '--output-uri', args.output_uri],
+            '--source-url', lock['url'], '--source-sha256', lock['sha256'], '--output-uri', args.output_uri,
+            '--config', args.config],
             'env': [{'name': 'WANDB_ENTITY', 'value': args.wandb_entity},
                     {'name': 'WANDB_SECRET_RESOURCE', 'value': args.wandb_secret}]}}],
-        'scheduling': {'timeout': f'{int(args.hours * 3600)}s'},
+        'scheduling': {'timeout': f'{int(args.hours * 3600)}s', 'strategy': args.strategy},
         'service_account': args.service_account}
     # Dry-run output contains resource names only, never credential values.
     print(json.dumps({'planned_cost_usd': projected, 'job_spec': spec}, indent=2))
@@ -42,7 +45,8 @@ def main():
         aiplatform.init(project=args.project, location=args.region)
         job = aiplatform.CustomJob(display_name='stepwise-ms3-lora',
               worker_pool_specs=spec['worker_pool_specs'])
-        job.run(service_account=args.service_account, timeout=int(args.hours * 3600), sync=False)
+        job.run(service_account=args.service_account, timeout=int(args.hours * 3600),
+                scheduling_strategy=args.strategy, sync=False)
         print(job.resource_name)
 
 

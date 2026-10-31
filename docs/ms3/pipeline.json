@@ -164,6 +164,9 @@
               "location": {
                 "componentInputParameter": "location"
               },
+              "pipelinechannel--config": {
+                "componentInputParameter": "config"
+              },
               "pipelinechannel--image": {
                 "componentInputParameter": "image"
               },
@@ -182,6 +185,9 @@
               "service_account": {
                 "componentInputParameter": "service_account"
               },
+              "strategy": {
+                "componentInputParameter": "strategy"
+              },
               "timeout": {
                 "runtimeValue": {
                   "constant": "7200s"
@@ -198,7 +204,9 @@
                           "--source-sha256",
                           "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
                           "--output-uri",
-                          "{{$.inputs.parameters['pipelinechannel--output_uri']}}"
+                          "{{$.inputs.parameters['pipelinechannel--output_uri']}}",
+                          "--config",
+                          "{{$.inputs.parameters['pipelinechannel--config']}}"
                         ],
                         "env": [
                           {
@@ -232,6 +240,11 @@
     },
     "inputDefinitions": {
       "parameters": {
+        "config": {
+          "defaultValue": "ms3/config.json",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
         "image": {
           "parameterType": "STRING"
         },
@@ -245,6 +258,11 @@
           "parameterType": "STRING"
         },
         "service_account": {
+          "parameterType": "STRING"
+        },
+        "strategy": {
+          "defaultValue": "SPOT",
+          "isOptional": true,
           "parameterType": "STRING"
         },
         "wandb_entity": {
