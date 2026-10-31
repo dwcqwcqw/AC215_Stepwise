@@ -189,9 +189,7 @@
                 "componentInputParameter": "strategy"
               },
               "timeout": {
-                "runtimeValue": {
-                  "constant": "7200s"
-                }
+                "componentInputParameter": "timeout"
               },
               "worker_pool_specs": {
                 "runtimeValue": {
@@ -262,6 +260,11 @@
         },
         "strategy": {
           "defaultValue": "SPOT",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "timeout": {
+          "defaultValue": "7200s",
           "isOptional": true,
           "parameterType": "STRING"
         },

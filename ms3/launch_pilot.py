@@ -5,8 +5,10 @@ Run from the original authorized Cloud Shell terminal. Does not grant IAM privil
 """
 import argparse
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -33,10 +35,13 @@ def main():
     parser.add_argument('--config', default='ms3/pilot.json')
     parser.add_argument('--timeout-seconds', type=int, default=1200)
     parser.add_argument('--region', choices=['us-east1', 'us-west1'], default='us-east1')
+    parser.add_argument('--max-pending-seconds', type=int, default=1800)
     args = parser.parse_args()
     if not 1 <= args.timeout_seconds <= 14400:
         raise ValueError('Each run requires a positive timeout of at most four hours')
-    folder = Path('runtime/ms3')
+    if not re.fullmatch(r'[a-z][a-z0-9-]{1,100}', args.run):
+        raise ValueError('Use a stable lowercase run identifier')
+    folder = Path('runtime/ms3') / args.run
     folder.mkdir(parents=True, exist_ok=True)
     deadline = time.monotonic() + args.wait_build_seconds
     while True:
@@ -57,7 +62,8 @@ def main():
     if existing:
         job = existing[0]
     else:
-        payload = {'displayName': args.run, 'labels': {'milestone': 'ms3', 'experiment': 'pilot'},
+        payload = {'displayName': args.run, 'labels': {'milestone': 'ms3',
+                   'experiment': 'pilot' if args.config.endswith('pilot.json') else 'formal'},
             'jobSpec': {
                 'serviceAccount': f'stepwise-runtime@{PROJECT}.iam.gserviceaccount.com',
                 'scheduling': {'strategy': 'SPOT', 'timeout': f'{args.timeout_seconds}s', 'restartJobOnWorkerRestart': False},
@@ -70,15 +76,20 @@ def main():
                         '--config', args.config], 'env': [
                             {'name': 'WANDB_ENTITY', 'value': 'bel472-kkr'},
                             {'name': 'WANDB_SECRET_RESOURCE', 'value': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1'}]}}]}}
-        (folder / 'pilot-request.json').write_text(json.dumps(payload, indent=2))
+        (folder / 'job-request.json').write_text(json.dumps(payload, indent=2))
         job = api(parent, payload)
-    (folder / 'pilot-job.json').write_text(json.dumps(job, indent=2))
+    (folder / 'job.json').write_text(json.dumps(job, indent=2))
     print(json.dumps({'job': job['name'], 'state': job['state']}), flush=True)
     while job['state'] not in ('JOB_STATE_SUCCEEDED', 'JOB_STATE_FAILED', 'JOB_STATE_CANCELLED', 'JOB_STATE_EXPIRED'):
         time.sleep(30)
         job = api(f'https://{args.region}-aiplatform.googleapis.com/v1/' + job['name'])
-        (folder / 'pilot-job.json').write_text(json.dumps(job, indent=2))
+        (folder / 'job.json').write_text(json.dumps(job, indent=2))
         print(json.dumps({'job': job['name'], 'state': job['state'], 'error': job.get('error')}), flush=True)
+        created = datetime.fromisoformat(job['createTime'].replace('Z', '+00:00'))
+        if job['state'] in ('JOB_STATE_PENDING', 'JOB_STATE_QUEUED') and (
+            datetime.now(timezone.utc) - created).total_seconds() > args.max_pending_seconds:
+            api(f'https://{args.region}-aiplatform.googleapis.com/v1/' + job['name'] + ':cancel', {})
+            raise RuntimeError('Pending deadline exceeded; cancellation requested, confirm final state before retrying')
     if job['state'] != 'JOB_STATE_SUCCEEDED':
         raise RuntimeError('Pilot did not succeed; inspect job logs before any next paid run')
 

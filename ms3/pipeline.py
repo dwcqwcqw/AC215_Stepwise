@@ -21,10 +21,10 @@ def main():
     @dsl.pipeline(name='stepwise-ms3-training-evaluation')
     def pipeline(project: str, location: str, service_account: str,
                  image: str, output_uri: str, wandb_entity: str, wandb_secret: str,
-                 strategy: str = 'SPOT', config: str = 'ms3/config.json'):
+                 strategy: str = 'SPOT', config: str = 'ms3/config.json', timeout: str = '7200s'):
         CustomTrainingJobOp(
             project=project, location=location, display_name='stepwise-ms3-lora',
-            service_account=service_account, timeout='7200s', strategy=strategy,
+            service_account=service_account, timeout=timeout, strategy=strategy,
             worker_pool_specs=[{
                 'machine_spec': {'machine_type': 'n1-standard-4',
                                  'accelerator_type': 'NVIDIA_TESLA_T4', 'accelerator_count': 1},
