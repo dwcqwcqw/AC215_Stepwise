@@ -17,9 +17,13 @@ preserved. Macro criterion MAE is 1.4232 against third-party labels, with a 28.9
 successful full-feedback request. See `docs/ms3/gemini-baseline-metrics.json`.
 
 A full-logit reference test confirms the optimized completion loss and accumulated gradients.
-The Linux training-image build repeats the checks before paid GPU execution. A bounded
-64-record pipeline run will validate larger batches at the maximum 1,536-token input length.
-Formal training and the deployed research scorer remain outstanding.
+The Linux training-image build repeats the checks before paid GPU execution, including
+non-reentrant gradient checkpointing. The 64-record maximum-length pipeline validation
+succeeded with batch 2 and a 2.5 GiB GPU-memory peak. Both the Vertex pipeline and its
+training child returned SUCCEEDED; W&B run `p27jegkt` is Finished.
+Formal 5,604-record training is running as `stepwise-ms3-formal-20261031-a`, with
+checkpointing, batch 4/accumulation 2, a single Spot T4 and a four-hour running limit.
+The deployed research scorer remains outstanding.
 
 Total authorized incremental budget: **USD 50**.
 The remote `milestone3` branch is updated using the existing Git credential configuration.
@@ -31,7 +35,10 @@ The remote `milestone3` branch is updated using the existing Git credential conf
 - `ms3/metrics.py`: criterion MAE, bias, completion rate and within-0.5 agreement. Invalid outputs remain in the all-record agreement denominator.
 - `ms3/job.py`: checksum-verified download, preprocessing, training/evaluation and artifact upload in one cloud workflow. Runtime W&B credentials are obtained from Secret Manager, never embedded in the image or repository.
 - `ms3/submit.py`: dry-run custom-job specification with a bounded runtime and a preflight budget estimate. This is **not** a billing hard cap; the operator must account for all jobs, builds, storage and evaluation calls cumulatively before executing.
-- `ms3/pipeline.py`: Vertex AI Pipelines compiler entrypoint. Successfully compiled locally; the custom job worker-pool schema also passes SDK construction. Cloud execution is still unverified.
+- `ms3/pipeline.py`: Vertex AI Pipelines compiler entrypoint. The checkpointed engineering pipeline and its actual training child both succeeded in the cloud.
+- `ms3/monitor.py`: pipeline/child state and training logs from the project's actual regional log view.
+- `ms3/compare.py`: verifies identical frozen IDs and labels before comparing model predictions, including failures and equal-family summaries.
+- `ms3/release.py`: verifies a successful formal training receipt and private Cloud Run preview before switching traffic, with unchanged service IAM.
 - `shared/monitoring.py` and the API middleware hook: structured completion logs with request ID, route template, HTTP status and full response duration, without request text or credential/query logging. Streaming completion and sensitive-data omission are tested.
 
 Existing MS2 UI, official-only 359-point RAG, API and deployment are the application baseline.
@@ -92,12 +99,9 @@ The job's successful completion must produce W&B curves, `receipt.json`, predict
 outputs, dataset hashes, baseline/adapted metrics and the saved adapter. Cloud evidence
 must record job ID, image digest, source commit and actual service responses.
 
-## Required work still outstanding
+## Work still outstanding
 
-- Extend manual data review; the confirmed mismatch is quarantined without changing validation or test assignment.
-- Verify training dependencies with an actual small model run; execute the locally compiled Vertex pipeline.
-- Execute cloud training and collect W&B evidence.
-- Evaluate the existing Gemini/RAG scoring on the same held-out sample, with failures, latency and cost retained.
+- Finish the formal training run and compare its actual 96-record predictions with the completed Gemini/RAG and median references.
 - Verify API deployment/access, monitoring and meaningful integration tests; decide how to expose the trained model without misrepresenting calibration.
 - Update root README, evidence and team presentation after actual results exist.
 - Provide the final full `milestone3` commit hash for the user's Canvas submission.

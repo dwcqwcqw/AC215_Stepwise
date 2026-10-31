@@ -24,6 +24,9 @@ examiner ground truth. Generated advice/highlights are excluded from this experi
   as training targets in the four-criterion pilot; they are not silently replaced.
 - All four criterion targets pass finite/range/half-band schema checks. Those checks do not
   establish correctness of the scores or alignment of each essay with its paired question.
+- The final splits contain 189/26/23 prompt/essay families. The frozen 96-record test sample
+  covers 12 families, with unequal family sizes. Reported example-level averages therefore
+  do not represent uniform performance across IELTS topics. See [split summary](split-summary.json).
 
 ## Small manual alignment check
 
@@ -34,6 +37,13 @@ Task Response target is 6. The other three reviewed pairs are topically aligned 
 level, although this does not validate their scores or complete task coverage. One mismatch
 in this small convenience sample is evidence of a concrete issue, not a population error-rate
 estimate. The initial engineering pilot does not establish scoring quality or data correctness.
+
+An additional seeded sample of 12 distinct training records (`random.Random(310215)`) checks
+the paired question against the first 650 essay characters. All 12 openings broadly address
+their paired topic. This check does not inspect every paragraph or validate task completeness
+or criterion bands. Inspection of one unusually dispersed label tuple also confirms that the
+prepared targets reproduce the source parquet's four band fields; no subjective score correction
+was applied. IDs, selection and limitations are in [the review record](manual-alignment-review.json).
 
 ## Experiment boundary
 
@@ -46,4 +56,5 @@ with these third-party labels, including failures and dataset caveats, rather th
 
 The pilot and full run must remain separate W&B runs. Reserve a held-out test set, avoid choosing
 hyperparameters from test results, and do not automatically replace deployed Gemini grading with
-this model. A separate current-baseline comparison is still required.
+this model. The current Gemini/RAG comparison is recorded separately in
+[the 96-record baseline receipt](gemini-baseline-metrics.json).

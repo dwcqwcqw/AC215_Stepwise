@@ -85,6 +85,28 @@ is authorized. Final evidence and slides must use actual successful executions a
 - The CLI identity already has log-read/view access. The project stores its log buckets in
   `us-east4`; querying that explicit view succeeds without a new permission grant.
   Actual Vertex training logs use resource type `ml_job`. `ms3/monitor.py` records both.
+
+## Successful checkpointed workflow and formal run
+
+- Source `078cc14`, build `743290fb-0a24-4c7e-80b4-dc335cfd5fa6`, SUCCESS.
+- Training image: `us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:28b953cab3c3047baae8fc85f9085b83c0eea7edd8d258940f69389a7ff0ff95`.
+- Checkpoint pipeline `stepwise-ms3-checkpoint-pipeline-20261031-d` and its actual T4 child
+  `1892298200467898368` both returned SUCCEEDED. W&B run `p27jegkt` is Finished.
+  Training: 64 examples, maximum-length padding, batch 2/accumulation 4, 197.3185 seconds.
+  Peak allocated GPU memory: 2,721,626,112 bytes. Eight attempted optimizer steps and two
+  scheduler advances reflect initial FP16 gradient-scaler skips. This is an engineering
+  validation, not a quality improvement claim; eight-record MAE is 1.3125.
+- CPU tokenization audit with the pinned tokenizer finds every selected formal record within
+  the project context cap: 5,604 train, 128 validation, 96 test. Maximum training length is
+  848 tokens; average 497.3. No truncation or context exclusion is expected for this snapshot.
+- Formal workflow submitted as `stepwise-ms3-formal-20261031-a`, child
+  `2556297670528335872`, with a four-hour running timeout, one Spot T4, batch 4/accumulation 2.
+  Checkpointed batch-2 pressure testing at 1,536 tokens left substantial memory headroom;
+  the actual formal lengths are smaller. Formal batch-4 peak memory remains to be observed.
+  Log: `/tmp/stepwise-ms3-formal-pipeline-a.log` in Cloud Shell.
+- Serving is still pending. `ms3/release.py` requires a successful formal pipeline, matching
+  immutable training image and completed 96-record receipt. It verifies a private preview,
+  real prediction, unchanged service IAM and existing rubric readiness before moving traffic.
 - Gemini/RAG final comparison: 96/96 valid after 31 retained transport retries, macro MAE 1.423177.
   Reported tokens correspond to USD 5.59 when all are valued at Gemini 3.8 introductory rates.
   Seven reported calls used the fallback model, so this valuation is not exact billing.

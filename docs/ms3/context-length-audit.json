@@ -1,0 +1,37 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "max_length": 1536,
+  "splits": {
+    "train": {
+      "selected": 5604,
+      "within_context": 5604,
+      "over_context": 0,
+      "mean_length": 497.3,
+      "median_length": 493.0,
+      "p95_length": 600,
+      "max_length": 848,
+      "mean_usable_length": 497.3
+    },
+    "validation": {
+      "selected": 128,
+      "within_context": 128,
+      "over_context": 0,
+      "mean_length": 506.8,
+      "median_length": 503.5,
+      "p95_length": 591,
+      "max_length": 820,
+      "mean_usable_length": 506.8
+    },
+    "test": {
+      "selected": 96,
+      "within_context": 96,
+      "over_context": 0,
+      "mean_length": 532.3,
+      "median_length": 533.0,
+      "p95_length": 618,
+      "max_length": 735,
+      "mean_usable_length": 532.3
+    }
+  }
+}
