@@ -28,15 +28,16 @@ def read_rows(path, limit):
 def predict(model, tokenizer, row, max_length=1536):
     import torch
     inputs = tokenizer.apply_chat_template(messages(row), add_generation_prompt=True, enable_thinking=False,
-                                          return_tensors='pt').to(model.device)
-    if inputs.shape[1] + 64 > max_length:
+                                          return_tensors='pt', return_dict=True).to(model.device)
+    prompt_length = inputs['input_ids'].shape[1]
+    if prompt_length + 64 > max_length:
         return {'prediction': None, 'error': 'input_exceeds_context_limit', 'latency_ms': 0}
     started = time.monotonic()
     with torch.inference_mode():
-        output = model.generate(inputs, attention_mask=torch.ones_like(inputs),
+        output = model.generate(**inputs,
                                 do_sample=False, max_new_tokens=64,
                                 pad_token_id=tokenizer.pad_token_id)
-    text = tokenizer.decode(output[0, inputs.shape[1]:], skip_special_tokens=True)
+    text = tokenizer.decode(output[0, prompt_length:], skip_special_tokens=True)
     try:
         found = re.search(r'\{[^{}]*\}', text)
         prediction = json.loads(found.group()) if found else None
@@ -138,6 +139,7 @@ def main():
         tokenizer.save_pretrained(output / 'adapter')
         adapted = benchmark('adapted')
         receipt = {'status': 'completed', 'config': config, 'data_audit': audit,
+                   'artifact_uri': os.environ.get('MS3_ARTIFACT_URI'),
                    'samples_used': samples_used, 'parameters': parameter_counts,
                    'wandb_run_id': run.id, 'wandb_url': run.url,
                    'training': train_result.metrics, 'validation': validation_result,

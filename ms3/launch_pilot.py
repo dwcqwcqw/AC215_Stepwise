@@ -66,7 +66,8 @@ def main():
                    'experiment': 'pilot' if args.config.endswith('pilot.json') else 'formal'},
             'jobSpec': {
                 'serviceAccount': f'stepwise-runtime@{PROJECT}.iam.gserviceaccount.com',
-                'scheduling': {'strategy': 'SPOT', 'timeout': f'{args.timeout_seconds}s', 'restartJobOnWorkerRestart': False},
+                'scheduling': {'strategy': 'SPOT', 'timeout': f'{args.timeout_seconds}s',
+                               'restartJobOnWorkerRestart': False, 'disableRetries': True},
                 'workerPoolSpecs': [{
                     'machineSpec': {'machineType': 'n1-standard-4', 'acceleratorType': 'NVIDIA_TESLA_T4', 'acceleratorCount': 1},
                     'replicaCount': '1',
