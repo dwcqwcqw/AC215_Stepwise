@@ -1,0 +1,43 @@
+{
+  "vertex_pipeline": "projects/238092527041/locations/us-central1/pipelineJobs/stepwise-ms3-formal-20261031-f-subset",
+  "pipeline_state": "PIPELINE_STATE_SUCCEEDED",
+  "vertex_job": "projects/238092527041/locations/us-central1/customJobs/8848872406429728768",
+  "job_state": "JOB_STATE_SUCCEEDED",
+  "image": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d",
+  "source_commit": "5180d43603570fc12251adfc322d8d684509dea7",
+  "source_archive_sha256": "ddd811b639399089bc342cbbb0cc152a94350afa9bc6df1f510d91fc3eb45090",
+  "start_time": "2026-10-31T16:59:29Z",
+  "end_time": "2026-10-31T17:27:19Z",
+  "scheduling": {
+    "timeout": "5400s",
+    "strategy": "SPOT",
+    "disableRetries": true
+  },
+  "machine_spec": {
+    "machineType": "a2-highgpu-1g",
+    "acceleratorType": "NVIDIA_TESLA_A100",
+    "acceleratorCount": 1
+  },
+  "result_file_sha256": {
+    "receipt.json": "2c06492a789be5e44fd2280cafaee91fef7d5a73d735e07f8bdda262c1ced3cf",
+    "learning-curves.json": "ae5a2fc964ea98a4a0a43bfeee6e763fca1e0c299f521de4b7745a65142a5ff6",
+    "unadapted-predictions.json": "b44c85e184916832466bc11561dd1dba6da5a40f5a640899b9f2d55ab7fb00ce",
+    "adapted-predictions.json": "e0f1480d7e00e132e1fcc78fbc1563a64e3fce35a556e28276299a8474cabed2",
+    "unadapted-metrics.json": "97f3f35fdc8f08d348d197234b649b6c8a73811b2f54252da1c234be366df6ab",
+    "adapted-metrics.json": "a3c9a640e09380f350b80a4ab420ce699eafa9a6d3b56e6925428389d6f0e7d5"
+  },
+  "checkpoint_publication": {
+    "status": "verified",
+    "checkpoint_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-formal-20261031-f-subset/training/attempt-57b98011be764747b17fc15cfffc978f/recovery/checkpoint-64",
+    "step": 64,
+    "epoch": 0.25,
+    "files": 9,
+    "bytes": 3888704,
+    "manifest_sha256": "2d08037da11f69d3b79b544611eb9bf2ed33f1fd1cf1512ce783e7bb286a724b",
+    "training_fingerprint": "7d7181cc522ff05bc111bc69ce50ce0bc121d4901a8beb07806e94fbb1419fef",
+    "all_file_sha256_and_sizes_verified": true,
+    "fp16_scaler_present": true,
+    "remote_gpu_resume_performed": false,
+    "scope": "Actual cloud publication, completeness and object hashes; CPU continuation equivalence is validated separately."
+  }
+}

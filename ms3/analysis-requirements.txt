@@ -1,0 +1,2 @@
+# Optional report figures only; separate from training and serving environments.
+matplotlib==3.8.4

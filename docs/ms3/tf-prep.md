@@ -169,3 +169,9 @@ does not establish complete numerical equivalence across hardware.
 “We kept the first formal experiment small: 2,048 essays from the separate training pool. It is a fixed, reproducible sample. Every score band present in each of the four criteria is covered by at least eight examples, or all available examples when that band has fewer than eight. We do not invent missing bands. The validation and test sets stay separate, and we keep the same 96 test IDs for every model. This makes the experiment cheaper without letting test results influence the sample.”
 
 Code: `ms3/subset.py`, `ms3/config-subset.json`; evidence: `docs/ms3/training-score-coverage.md`.
+
+## Did fine-tuning improve the scores?
+
+“No. On the same 96 essays, the adapted model's average criterion error was 1.986 bands, compared with 1.577 for the original Qwen and 1.423 for Gemini/RAG. All methods returned valid outputs. The token loss fell, but token loss and numeric score error measure different things. Giving each family equal weight changes the Qwen ordering, and Gemini is still better. We keep the trained scorer as an experimental demo and keep Gemini as the main feedback flow. We did not retune on the test results.”
+
+The next experiment should select by validation band MAE, with a better-balanced, examiner-reviewed evaluation set. The current experiment does not isolate the cause of the degradation. Coverage of rare labels is a training-sample property; it is not proof that every score band is predicted well.

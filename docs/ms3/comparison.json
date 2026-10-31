@@ -1,0 +1,171 @@
+{
+  "test_pool_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c",
+  "selected_id_sha256": "eb983b9908205f60d2daf50245677f9cb375c7e2cb79b007cdcae4d0eea266ac",
+  "records": 96,
+  "families": 12,
+  "largest_family_records": 68,
+  "models": {
+    "unadapted_qwen": {
+      "total": 96,
+      "valid": 96,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.6927083333333333,
+          "bias": 1.2135416666666667,
+          "within_half_band_valid": 0.16666666666666666,
+          "within_half_band_all": 0.16666666666666666
+        },
+        "CC": {
+          "mae": 1.2708333333333333,
+          "bias": 0.3958333333333333,
+          "within_half_band_valid": 0.2604166666666667,
+          "within_half_band_all": 0.2604166666666667
+        },
+        "LR": {
+          "mae": 1.5104166666666667,
+          "bias": 0.71875,
+          "within_half_band_valid": 0.19791666666666666,
+          "within_half_band_all": 0.19791666666666666
+        },
+        "GRA": {
+          "mae": 1.8333333333333333,
+          "bias": 0.5416666666666666,
+          "within_half_band_valid": 0.07291666666666667,
+          "within_half_band_all": 0.07291666666666667
+        }
+      },
+      "completion_rate": 1.0,
+      "macro_mae_valid": 1.5768229166666665,
+      "family_balanced": {
+        "families": 12,
+        "families_with_valid_predictions": 12,
+        "macro_mae_valid": 1.7154309640522876,
+        "macro_within_half_band_all": 0.12834967320261437,
+        "definition": "Equal weight per represented prompt/essay family; MAE conditions on valid predictions."
+      }
+    },
+    "adapted_qwen": {
+      "total": 96,
+      "valid": 96,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.7447916666666667,
+          "bias": -0.984375,
+          "within_half_band_valid": 0.16666666666666666,
+          "within_half_band_all": 0.16666666666666666
+        },
+        "CC": {
+          "mae": 1.3125,
+          "bias": -0.7916666666666666,
+          "within_half_band_valid": 0.3229166666666667,
+          "within_half_band_all": 0.3229166666666667
+        },
+        "LR": {
+          "mae": 2.1666666666666665,
+          "bias": -2.1666666666666665,
+          "within_half_band_valid": 0.2916666666666667,
+          "within_half_band_all": 0.2916666666666667
+        },
+        "GRA": {
+          "mae": 2.71875,
+          "bias": -2.71875,
+          "within_half_band_valid": 0.2916666666666667,
+          "within_half_band_all": 0.2916666666666667
+        }
+      },
+      "completion_rate": 1.0,
+      "macro_mae_valid": 1.9856770833333333,
+      "family_balanced": {
+        "families": 12,
+        "families_with_valid_predictions": 12,
+        "macro_mae_valid": 1.6403901143790849,
+        "macro_within_half_band_all": 0.32967728758169934,
+        "definition": "Equal weight per represented prompt/essay family; MAE conditions on valid predictions."
+      }
+    },
+    "gemini_rag": {
+      "total": 96,
+      "valid": 96,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.3072916666666667,
+          "bias": -0.4010416666666667,
+          "within_half_band_valid": 0.3229166666666667,
+          "within_half_band_all": 0.3229166666666667
+        },
+        "CC": {
+          "mae": 1.21875,
+          "bias": -0.28125,
+          "within_half_band_valid": 0.3125,
+          "within_half_band_all": 0.3125
+        },
+        "LR": {
+          "mae": 1.3645833333333333,
+          "bias": -0.23958333333333334,
+          "within_half_band_valid": 0.20833333333333334,
+          "within_half_band_all": 0.20833333333333334
+        },
+        "GRA": {
+          "mae": 1.8020833333333333,
+          "bias": -0.78125,
+          "within_half_band_valid": 0.16666666666666666,
+          "within_half_band_all": 0.16666666666666666
+        }
+      },
+      "completion_rate": 1.0,
+      "macro_mae_valid": 1.4231770833333333,
+      "family_balanced": {
+        "families": 12,
+        "families_with_valid_predictions": 12,
+        "macro_mae_valid": 1.1415951797385622,
+        "macro_within_half_band_all": 0.38500816993464054,
+        "definition": "Equal weight per represented prompt/essay family; MAE conditions on valid predictions."
+      }
+    },
+    "training_median": {
+      "total": 96,
+      "valid": 96,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.2864583333333333,
+          "bias": -0.2760416666666667,
+          "within_half_band_valid": 0.3020833333333333,
+          "within_half_band_all": 0.3020833333333333
+        },
+        "CC": {
+          "mae": 1.1041666666666667,
+          "bias": -0.16666666666666666,
+          "within_half_band_valid": 0.3645833333333333,
+          "within_half_band_all": 0.3645833333333333
+        },
+        "LR": {
+          "mae": 1.4583333333333333,
+          "bias": -0.16666666666666666,
+          "within_half_band_valid": 0.1875,
+          "within_half_band_all": 0.1875
+        },
+        "GRA": {
+          "mae": 2.0104166666666665,
+          "bias": -0.71875,
+          "within_half_band_valid": 0.08333333333333333,
+          "within_half_band_all": 0.08333333333333333
+        }
+      },
+      "completion_rate": 1.0,
+      "macro_mae_valid": 1.46484375,
+      "family_balanced": {
+        "families": 12,
+        "families_with_valid_predictions": 12,
+        "macro_mae_valid": 1.2899816176470589,
+        "macro_within_half_band_all": 0.267422385620915,
+        "definition": "Equal weight per represented prompt/essay family; MAE conditions on valid predictions."
+      }
+    }
+  },
+  "prediction_file_sha256": {
+    "unadapted_qwen": "b44c85e184916832466bc11561dd1dba6da5a40f5a640899b9f2d55ab7fb00ce",
+    "adapted_qwen": "e0f1480d7e00e132e1fcc78fbc1563a64e3fce35a556e28276299a8474cabed2",
+    "gemini_rag": "9b8f7b9511ef3949ded5f03edeac4e9d1ac191eea93749c439fa7c5d2eaa6c30"
+  },
+  "limitation": "Third-party label agreement, not examiner accuracy. Unequal topic coverage limits generalization."
+}

@@ -275,3 +275,16 @@ and aggregate loss/speed metrics can use planned/global denominators. The receip
 this scope explicitly. Use the restored per-step history for the loss curve and the complete
 resource ledger for costs; do not treat a continuation's summary as the whole epoch.
 A completed receipt also requires the planned global step and epoch to be reached.
+
+## Reproduce the report figures
+
+After collecting the completed formal receipt, actual Trainer history and paired comparison into
+`docs/ms3/qwen-formal-receipt.json`, `learning-curves.json` and `comparison.json`, install
+`ms3/analysis-requirements.txt` in a separate analysis environment and run:
+
+```bash
+python -m ms3.plot_results
+```
+
+This exports PNG and SVG figures from actual values, without synthetic loss points or omitted
+comparison methods. The charts show third-party label agreement, not examiner accuracy.

@@ -27,7 +27,7 @@ curl --fail-with-body --show-error \
 - `model` and `model_revision`: immutable base model identity.
 - `training_run_id`: the actual completed W&B training run.
 - `data_sha256`: exact source dataset fingerprint.
-- `latency_ms`: model request duration.
+- `latency_ms`: model generation/output-parsing duration; excludes worker/model initialization and gateway transport. Backend completion logs record the full backend request duration.
 - `notice`: research/third-party-label limitation.
 - Response header `X-Request-ID`: correlates the request with backend logs.
 
