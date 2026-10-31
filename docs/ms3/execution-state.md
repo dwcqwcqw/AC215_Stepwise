@@ -18,9 +18,25 @@ This progress record does not claim completed training, pipeline execution or de
   artifact attempt prefixes, create-only writes, and disabled automatic retries in the launcher.
 - Patch image build: `2e5e9106-5ace-4bb6-b24b-7990e169ebad`, us-central1. Includes actual pinned
   tokenizer smoke check. The supervisor starts at most one 1,200-second Spot T4 pilot after SUCCESS.
-- The matching 96-record Gemini/RAG comparison is running. Eight-record pilot metrics are in
-  `gemini-pilot-metrics.json`; raw examples remain private in ignored runtime storage.
-- The Vertex pipeline compiles locally; execution is still outstanding.
+- Second configured T4 job: `8665149090079703040`, W&B `eci0vrj1`. Actual run metadata
+  showed CPU-only hardware and float32, with zero GPU-utilization samples. It was cancelled
+  and the platform returned `JOB_STATE_CANCELLED`. No completed adapter is claimed.
+- Current training image build: `b07960a5-5b05-455f-aaa0-769cc90cb7c3`, source `22cc9fe`.
+  Training now refuses CPU fallback by default and records the actual Torch/CUDA/device identity.
+  It also exports per-step learning curves and emits benchmark progress. Formal validation
+  runs every 64 optimizer steps to avoid unnecessary repeated full validation passes.
+- CUDA visibility fix: `e0a2e1c`, setting NVIDIA device/capability variables and driver-library
+  paths in the image and submitted job definitions. This remains a hypothesis until a real
+  CUDA-positive run passes. Cloud launcher and compiled pipeline SHA-256 match local files.
+- Third limited pilot: `projects/238092527041/locations/us-east1/customJobs/5962989313657405440`.
+  It uses the CUDA guard and GPU runtime environment. Supervisor log `/tmp/stepwise-ms3-pilot-c.log`
+  and private receipts are under `/home/bel472/stepwise-ms3-deploy-20261031/runtime/ms3/` in Cloud Shell.
+- The 96-record Gemini/RAG first pass completed with 65 valid responses and 31 transport failures
+  (29 URL errors, one timeout and one remote disconnect). First-pass metrics remain separately
+  preserved. One transport-only retry is running on the same deployment snapshot and IDs,
+  retaining all earlier attempts. Reported successful-call token usage estimates USD 3.77 at
+  the current nominal token rates, before uncaptured retries and other resources.
+- The Vertex pipeline compiles locally; execution is still outstanding. Minimum pipeline storage-read and nested-job identity permissions may need separate approval; no broader IAM grant has been made.
 - Trained research API route and structured request logging are implemented and locally tested;
   deployment remains outstanding. The established Gemini/RAG flow remains the baseline.
 

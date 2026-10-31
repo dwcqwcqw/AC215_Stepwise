@@ -2,10 +2,12 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
 import time
+import sys
 
 from .metrics import evaluate
 
@@ -60,6 +62,18 @@ def main():
     from datasets import Dataset
     from peft import LoraConfig, get_peft_model
     from transformers import Qwen3_5ForCausalLM, AutoTokenizer, Trainer, TrainingArguments, set_seed
+    from .completion_loss import completion_loss
+
+    class CompletionTrainer(Trainer):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            # This loss consumes the accumulated target-token denominator itself.
+            self.model_accepts_loss_kwargs = True
+            if self.accelerator.num_processes != 1:
+                raise ValueError('This experiment is configured for exactly one training process')
+
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            return completion_loss(model, inputs, return_outputs, num_items_in_batch)
 
     if not torch.cuda.is_available() and not args.allow_cpu:
         raise RuntimeError('CUDA is required for cloud training; refusing a silent CPU fallback')
@@ -68,6 +82,12 @@ def main():
     print(json.dumps({'event': 'training_compute', **compute}), flush=True)
 
     config = json.loads(Path(args.config).read_text())
+    if requested_batch := os.environ.get('MS3_TRAIN_BATCH_SIZE'):
+        batch = int(requested_batch)
+        effective_batch = config['batch_size'] * config['gradient_accumulation_steps']
+        if batch not in (1, 2, 4) or effective_batch % batch:
+            raise ValueError('Hardware batch override must preserve the effective batch size')
+        config.update(batch_size=batch, gradient_accumulation_steps=effective_batch // batch)
     set_seed(config['seed'])
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -86,7 +106,7 @@ def main():
     model.to('cuda' if torch.cuda.is_available() else 'cpu')
     test = read_rows(Path(args.data) / 'test.jsonl', config['test_limit'])
 
-    def benchmark(name):
+    def benchmark(name, step=0):
         model.eval()
         predictions = []
         for index, row in enumerate(test, 1):
@@ -98,7 +118,7 @@ def main():
         metrics = evaluate([r['reference'] for r in predictions], [r['prediction'] for r in predictions])
         (output / f'{name}-predictions.json').write_text(json.dumps(predictions, indent=2))
         (output / f'{name}-metrics.json').write_text(json.dumps(metrics, indent=2))
-        run.log({f'{name}/completion_rate': metrics['completion_rate'],
+        run.log({'train/global_step': step, f'{name}/completion_rate': metrics['completion_rate'],
                  **{f'{name}/{criterion}/mae': values['mae']
                     for criterion, values in metrics['by_criterion'].items() if values['mae'] is not None}})
         return metrics
@@ -130,12 +150,12 @@ def main():
         return Dataset.from_list(result)
 
     def collate(features):
-        length = max(len(f['input_ids']) for f in features)
+        length = config['max_length'] if config.get('pad_to_max_length') else max(len(f['input_ids']) for f in features)
         return {key: torch.tensor([f[key] + [(-100 if key == 'labels' else tokenizer.pad_token_id if key == 'input_ids' else 0)]
                                    * (length - len(f[key])) for f in features])
                 for key in ('input_ids', 'attention_mask', 'labels')}
 
-    trainer = Trainer(model=model, args=TrainingArguments(
+    trainer = CompletionTrainer(model=model, args=TrainingArguments(
         output_dir=str(output / 'checkpoints'), num_train_epochs=config['epochs'],
         learning_rate=config['learning_rate'], per_device_train_batch_size=config['batch_size'],
         per_device_eval_batch_size=1, gradient_accumulation_steps=config['gradient_accumulation_steps'],
@@ -149,11 +169,14 @@ def main():
         validation_result = trainer.evaluate()
         model.save_pretrained(output / 'adapter')
         tokenizer.save_pretrained(output / 'adapter')
-        adapted = benchmark('adapted')
+        adapted = benchmark('adapted', trainer.state.global_step)
         receipt = {'status': 'completed', 'config': config, 'data_audit': audit,
                    'artifact_uri': os.environ.get('MS3_ARTIFACT_URI'),
                    'samples_used': samples_used, 'parameters': parameter_counts,
                    'compute': compute,
+                   'peak_gpu_memory_bytes': torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None,
+                   'optimizer_schedule_steps': trainer.lr_scheduler.state_dict().get('last_epoch'),
+                   'attempted_optimizer_steps': trainer.state.global_step,
                    'wandb_run_id': run.id, 'wandb_url': run.url,
                    'training': train_result.metrics, 'validation': validation_result,
                    'unadapted': baseline, 'adapted': adapted,
@@ -162,8 +185,12 @@ def main():
         (output / 'receipt.json').write_text(json.dumps(receipt, indent=2))
         print(json.dumps(receipt))
     finally:
-        (output / 'learning-curves.json').write_text(json.dumps(trainer.state.log_history, indent=2))
-        run.finish()
+        try:
+            history = [{k: None if isinstance(v, float) and not math.isfinite(v) else v
+                        for k, v in row.items()} for row in trainer.state.log_history]
+            (output / 'learning-curves.json').write_text(json.dumps(history, indent=2, allow_nan=False))
+        finally:
+            run.finish(exit_code=int(sys.exc_info()[0] is not None))
 
 
 if __name__ == '__main__':

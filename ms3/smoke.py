@@ -17,6 +17,8 @@ def main():
     assert inputs['input_ids'].shape == inputs['attention_mask'].shape
     assert inputs['input_ids'].shape[1] + 64 < config['max_length']
     print(json.dumps({'tokenizer_contract': 'passed', 'input_tokens': inputs['input_ids'].shape[1]}))
+    from .loss_check import check
+    print(json.dumps(check()))
 
 
 if __name__ == '__main__':

@@ -39,6 +39,7 @@ def main():
     parser.add_argument('--timeout-seconds', type=int, default=1200)
     parser.add_argument('--region', choices=['us-east1', 'us-west1'], default='us-east1')
     parser.add_argument('--max-pending-seconds', type=int, default=1800)
+    parser.add_argument('--batch-size', type=int, choices=[1, 2, 4])
     args = parser.parse_args()
     if not 1 <= args.timeout_seconds <= 14400:
         raise ValueError('Each run requires a positive timeout of at most four hours')
@@ -66,7 +67,7 @@ def main():
         job = existing[0]
     else:
         payload = {'displayName': args.run, 'labels': {'milestone': 'ms3',
-                   'experiment': 'pilot' if args.config.endswith('pilot.json') else 'formal'},
+                   'experiment': 'pilot' if Path(args.config).name.startswith('pilot') else 'formal'},
             'jobSpec': {
                 'serviceAccount': f'stepwise-runtime@{PROJECT}.iam.gserviceaccount.com',
                 'scheduling': {'strategy': 'SPOT', 'timeout': f'{args.timeout_seconds}s',
@@ -79,7 +80,8 @@ def main():
                         '--output-uri', f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/{args.run}',
                         '--config', args.config], 'env': [
                             {'name': 'WANDB_ENTITY', 'value': 'bel472-kkr'},
-                            {'name': 'WANDB_SECRET_RESOURCE', 'value': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1'}, *GPU_ENV]}}]}}
+                            {'name': 'WANDB_SECRET_RESOURCE', 'value': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1'}, *GPU_ENV,
+                            *([{'name': 'MS3_TRAIN_BATCH_SIZE', 'value': str(args.batch_size)}] if args.batch_size else [])]}}]}}
         (folder / 'job-request.json').write_text(json.dumps(payload, indent=2))
         job = api(parent, payload)
     (folder / 'job.json').write_text(json.dumps(job, indent=2))

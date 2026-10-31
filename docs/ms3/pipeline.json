@@ -178,6 +178,9 @@
               "pipelinechannel--output_uri": {
                 "componentInputParameter": "output_uri"
               },
+              "pipelinechannel--training_batch_size": {
+                "componentInputParameter": "training_batch_size"
+              },
               "pipelinechannel--wandb_entity": {
                 "componentInputParameter": "wandb_entity"
               },
@@ -236,6 +239,10 @@
                           {
                             "name": "LD_LIBRARY_PATH",
                             "value": "/usr/local/nvidia/lib64:/usr/local/nvidia/lib"
+                          },
+                          {
+                            "name": "MS3_TRAIN_BATCH_SIZE",
+                            "value": "{{$.inputs.parameters['pipelinechannel--training_batch_size']}}"
                           }
                         ],
                         "image_uri": "{{$.inputs.parameters['pipelinechannel--image']}}"
@@ -289,6 +296,11 @@
           "defaultValue": "7200s",
           "isOptional": true,
           "parameterType": "STRING"
+        },
+        "training_batch_size": {
+          "defaultValue": 1.0,
+          "isOptional": true,
+          "parameterType": "NUMBER_INTEGER"
         },
         "wandb_entity": {
           "parameterType": "STRING"

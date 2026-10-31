@@ -10,3 +10,4 @@ secrets
 docs/evidence
 .dev
 .ms3-slide-build
+.ms3-local-test

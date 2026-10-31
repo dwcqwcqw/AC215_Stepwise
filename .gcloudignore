@@ -10,3 +10,4 @@ node_modules
 public
 docs
 .ms3-slide-build
+.ms3-local-test
