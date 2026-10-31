@@ -71,14 +71,15 @@ def main():
     parser.add_argument('--artifact-uri', required=True)
     parser.add_argument('--training-image', required=True)
     parser.add_argument('--expected-live-revision', required=True)
+    parser.add_argument('--training-region', choices=['us-east1', 'us-west1'], default='us-east1')
     parser.add_argument('--expected-ready-revision',
                         help='Use only to resume a reviewed, inactive preview; defaults to the live revision')
     args = parser.parse_args()
     prefix = f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/{args.pipeline}/training/attempt-'
     if not args.artifact_uri.startswith(prefix) or '@sha256:' not in args.training_image:
         raise ValueError('Require this pipeline artifact prefix and an immutable training image')
-    pipeline = api(f'https://us-east1-aiplatform.googleapis.com/v1/projects/{PROJECT}/'
-                   f'locations/us-east1/pipelineJobs/{args.pipeline}')
+    pipeline = api(f'https://{args.training_region}-aiplatform.googleapis.com/v1/projects/{PROJECT}/'
+                   f'locations/{args.training_region}/pipelineJobs/{args.pipeline}')
     if pipeline['state'] != 'PIPELINE_STATE_SUCCEEDED':
         raise ValueError('A successful formal pipeline is required before release')
     children = [t.get('executorDetail', {}).get('customJobDetail', {}).get('job')
@@ -86,7 +87,7 @@ def main():
     children = [name for name in children if name]
     if len(children) != 1:
         raise ValueError('Inspect unexpected pipeline child tasks before release')
-    child = api('https://us-east1-aiplatform.googleapis.com/v1/' + children[0])
+    child = api(f'https://{args.training_region}-aiplatform.googleapis.com/v1/' + children[0])
     actual_image = child['jobSpec']['workerPoolSpecs'][0]['containerSpec']['imageUri']
     if child['state'] != 'JOB_STATE_SUCCEEDED' or actual_image != args.training_image:
         raise ValueError('Training state/image does not match the successful release input')
@@ -105,9 +106,14 @@ def main():
     cli('storage', 'cp', args.artifact_uri + '/result/receipt.json', str(model_folder / 'receipt.json'))
     receipt = json.loads((model_folder / 'receipt.json').read_text())
     config = receipt['config']
+    progress = receipt.get('training_progress', {})
     expected_test_hash = json.loads(Path('ms3/config.json').read_text())['expected_test_sha256']
     if (receipt.get('status') != 'completed' or receipt.get('artifact_uri') != args.artifact_uri
             or config['train_limit'] != 5604 or config['test_limit'] != 96
+            or receipt.get('samples_used') != {'train': 5604, 'validation': 128, 'test': 96}
+            or not progress.get('planned_steps')
+            or progress.get('completed_steps') != progress['planned_steps']
+            or progress.get('epoch', 0) < config['epochs'] - 1e-6
             or receipt['adapted']['total'] != 96
             or receipt['data_audit']['test_sha256'] != expected_test_hash):
         raise ValueError('Require a completed formal receipt on the frozen 96-record test')

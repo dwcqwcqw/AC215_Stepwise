@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--source-sha256', required=True)
     parser.add_argument('--output-uri', required=True)
     parser.add_argument('--config', default='ms3/config.json')
+    parser.add_argument('--resume-uri', default='')
     args = parser.parse_args()
     if not args.output_uri.startswith('gs://'):
         raise ValueError('A gs:// output URI is required')
@@ -44,7 +45,8 @@ def main():
         subprocess.run([sys.executable, '-m', 'ms3.data', '--source', str(source),
                         '--output', str(work / 'data')], check=True)
         subprocess.run([sys.executable, '-m', 'ms3.train', '--data', str(work / 'data'),
-                        '--output', str(work / 'result'), '--config', args.config], check=True)
+                        '--output', str(work / 'result'), '--config', args.config,
+                        *(['--resume-uri', args.resume_uri] if args.resume_uri else [])], check=True)
     except BaseException as error:
         original_error = error
         raise

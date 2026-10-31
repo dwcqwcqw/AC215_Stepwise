@@ -170,8 +170,14 @@
               "pipelinechannel--image": {
                 "componentInputParameter": "image"
               },
+              "pipelinechannel--machine_type": {
+                "componentInputParameter": "machine_type"
+              },
               "pipelinechannel--output_uri": {
                 "componentInputParameter": "output_uri"
+              },
+              "pipelinechannel--resume_uri": {
+                "componentInputParameter": "resume_uri"
               },
               "pipelinechannel--training_batch_size": {
                 "componentInputParameter": "training_batch_size"
@@ -212,7 +218,9 @@
                           "--output-uri",
                           "{{$.inputs.parameters['pipelinechannel--output_uri']}}",
                           "--config",
-                          "{{$.inputs.parameters['pipelinechannel--config']}}"
+                          "{{$.inputs.parameters['pipelinechannel--config']}}",
+                          "--resume-uri",
+                          "{{$.inputs.parameters['pipelinechannel--resume_uri']}}"
                         ],
                         "env": [
                           {
@@ -236,6 +244,10 @@
                             "value": "/usr/local/nvidia/lib64:/usr/local/nvidia/lib"
                           },
                           {
+                            "name": "MS3_TRAIN_IMAGE",
+                            "value": "{{$.inputs.parameters['pipelinechannel--image']}}"
+                          },
+                          {
                             "name": "MS3_TRAIN_BATCH_SIZE",
                             "value": "{{$.inputs.parameters['pipelinechannel--training_batch_size']}}"
                           }
@@ -245,7 +257,7 @@
                       "machine_spec": {
                         "accelerator_count": 1.0,
                         "accelerator_type": "NVIDIA_TESLA_T4",
-                        "machine_type": "n1-standard-4"
+                        "machine_type": "{{$.inputs.parameters['pipelinechannel--machine_type']}}"
                       },
                       "replica_count": 1.0
                     }
@@ -273,10 +285,20 @@
         "location": {
           "parameterType": "STRING"
         },
+        "machine_type": {
+          "defaultValue": "n1-standard-4",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
         "output_uri": {
           "parameterType": "STRING"
         },
         "project": {
+          "parameterType": "STRING"
+        },
+        "resume_uri": {
+          "defaultValue": "",
+          "isOptional": true,
           "parameterType": "STRING"
         },
         "service_account": {

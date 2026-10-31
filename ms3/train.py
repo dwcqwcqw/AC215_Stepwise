@@ -56,6 +56,7 @@ def main():
     parser.add_argument('--config', default='ms3/config.json')
     parser.add_argument('--wandb-mode', choices=['online', 'offline', 'disabled'], default='online')
     parser.add_argument('--allow-cpu', action='store_true', help='Explicit local debugging only')
+    parser.add_argument('--resume-uri', help='Explicit completed recovery checkpoint in the MS3 bucket')
     args = parser.parse_args()
     import torch
     import wandb
@@ -97,6 +98,11 @@ def main():
                              ('expected_exclusions_sha256', 'exclusions_sha256')]:
         if expected in config and config[expected] != audit.get(actual):
             raise ValueError(f'Data fingerprint mismatch: {actual}')
+    from . import recovery
+    precision = 'fp16' if torch.cuda.is_available() else 'fp32'
+    signature = recovery.fingerprint(config, audit, precision, os.environ.get('MS3_TRAIN_IMAGE'))
+    resume_folder = output / 'resume-checkpoint'
+    recovered = recovery.restore(args.resume_uri, resume_folder, signature, precision) if args.resume_uri else None
     run = wandb.init(project=config['wandb_project'], name=os.environ.get('MS3_RUN_NAME'),
                      config={**config, 'data_audit': audit, 'compute': compute},
                      mode=args.wandb_mode, job_type='train-and-evaluate')
@@ -161,15 +167,21 @@ def main():
         output_dir=str(output / 'checkpoints'), num_train_epochs=config['epochs'],
         learning_rate=config['learning_rate'], per_device_train_batch_size=config['batch_size'],
         per_device_eval_batch_size=1, gradient_accumulation_steps=config['gradient_accumulation_steps'],
-        eval_strategy='steps', eval_steps=config['eval_steps'], logging_steps=4, save_strategy='no',
+        eval_strategy='steps', eval_steps=config['eval_steps'], logging_steps=4,
+        save_strategy='steps', save_steps=64, save_total_limit=1, save_only_model=False,
         gradient_checkpointing=config.get('gradient_checkpointing', False),
         gradient_checkpointing_kwargs={'use_reentrant': False},
         fp16=torch.cuda.is_available(), report_to=['wandb'] if args.wandb_mode != 'disabled' else [],
         seed=config['seed'], data_seed=config['seed'], dataloader_num_workers=0),
         train_dataset=encoded('train', config['train_limit']),
-        eval_dataset=encoded('validation', config['validation_limit']), data_collator=collate)
+        eval_dataset=encoded('validation', config['validation_limit']), data_collator=collate,
+        callbacks=[recovery.callback(os.environ['MS3_ARTIFACT_URI'], signature, precision)]
+                  if os.environ.get('MS3_ARTIFACT_URI') else [])
     try:
-        train_result = trainer.train()
+        train_result = trainer.train(resume_from_checkpoint=str(resume_folder) if recovered else None)
+        if (trainer.state.global_step != trainer.state.max_steps or
+                trainer.state.epoch < config['epochs'] - 1e-6):
+            raise RuntimeError('The planned training epoch did not complete')
         validation_result = trainer.evaluate()
         model.save_pretrained(output / 'adapter')
         tokenizer.save_pretrained(output / 'adapter')
@@ -182,6 +194,15 @@ def main():
                    'optimizer_schedule_steps': trainer.lr_scheduler.state_dict().get('last_epoch'),
                    'attempted_optimizer_steps': trainer.state.global_step,
                    'wandb_run_id': run.id, 'wandb_url': run.url,
+                   'recovery': {'save_steps': 64, 'resume_uri': args.resume_uri,
+                                'recovered_step': recovered['step'] if recovered else 0,
+                                'training_fingerprint': signature},
+                   'training_progress': {'planned_steps': trainer.state.max_steps,
+                                         'completed_steps': trainer.state.global_step,
+                                         'epoch': trainer.state.epoch},
+                   'training_metric_scope': ('Current continuation only; Hugging Face aggregate loss/speed '
+                       'use planned/global denominators. Use restored per-step history and the full compute ledger.'
+                       if recovered else 'One uninterrupted training attempt'),
                    'training': train_result.metrics, 'validation': validation_result,
                    'unadapted': baseline, 'adapted': adapted,
                    'limitation': 'Agreement with third-party labels, not examiner accuracy. '

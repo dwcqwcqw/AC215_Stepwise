@@ -24,6 +24,8 @@ def main():
     print(json.dumps({'tokenizer_contract': 'passed', 'input_tokens': inputs['input_ids'].shape[1]}))
     from .loss_check import check
     print(json.dumps(check()))
+    from .recovery_check import check as check_recovery
+    print(json.dumps(check_recovery()))
 
 
 if __name__ == '__main__':

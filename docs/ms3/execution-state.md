@@ -168,3 +168,26 @@ still requiring the original revision to hold all live traffic.
 Formal retry `-c` is RUNNING on child `4365618820824432640`, W&B `u43ejiqy`.
 Its 96-example unadapted benchmark completed at 15:29:22 UTC and training then began.
 Artifact attempt: `gs://stepwise-ms3-output-238092527041/stepwise-ms3-formal-20261031-c/training/attempt-ac88c6db194b459ebd5a6bbac1ef772d`.
+
+
+## Stalled formal attempt and recovery implementation
+
+Attempt `stepwise-ms3-formal-20261031-c` stopped emitting training activity after
+16:14:50 UTC, at epoch 0.5767 (recorded step 404). W&B runtime also stopped updating.
+After more than five minutes without activity, cancellation was requested; the exact
+underlying cause remains unverified. Vertex confirmed `JOB_STATE_CANCELLED` at
+16:22:20.927659 UTC and `PIPELINE_STATE_CANCELLED` at 16:22:27.761823 UTC.
+The release watcher stopped; no formal serving release occurred.
+
+Recovery support now saves complete Trainer checkpoints every 64 recorded steps and
+uploads them to a separate create-only prefix before final artifact upload. A final
+manifest binds every file by SHA-256 and includes the training fingerprint. The fingerprint
+binds model revision, frozen source/splits, training plan, precision and immutable image.
+Recovery restores optimizer, scheduler, random states and FP16 scaler as well as the
+adapter. There is no new IAM, object listing, overwrite or deletion permission.
+
+The next intended attempt uses existing us-west1 Spot quota with n1-highmem-4 to provide
+more host memory and a different region. Statistical hyperparameters and test IDs remain
+fixed. The new build must pass Linux tokenizer, gradient and resume equivalence checks
+before another paid training submission. Original image `28b953...` is the pinned parent
+for this patch, preserving the validated dependency stack.

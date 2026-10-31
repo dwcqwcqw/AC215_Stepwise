@@ -18,6 +18,9 @@ def main():
     parser.add_argument('--hours', type=float, default=4)
     parser.add_argument('--batch-size', type=int, choices=[1, 2, 4], default=1)
     parser.add_argument('--strategy', choices=['SPOT', 'STANDARD'], default='SPOT')
+    parser.add_argument('--region', choices=['us-east1', 'us-west1'], default='us-east1')
+    parser.add_argument('--machine-type', choices=['n1-standard-4', 'n1-highmem-4'], default='n1-standard-4')
+    parser.add_argument('--resume-uri', default='')
     parser.add_argument('--max-pending-seconds', type=int, default=1800)
     parser.add_argument('--config', choices=['ms3/config.json', 'ms3/pilot.json',
                         'ms3/pilot-throughput.json'], default='ms3/config.json')
@@ -26,7 +29,7 @@ def main():
         raise ValueError('Use a stable lowercase run ID')
     if not 0 < args.hours <= 4 or '@sha256:' not in args.image or args.max_pending_seconds <= 0:
         raise ValueError('Require an immutable image and at most four hours of GPU time')
-    region = 'us-east1'
+    region = args.region
     folder = Path('runtime/ms3') / args.run
     folder.mkdir(parents=True, exist_ok=True)
     parent = f'https://{region}-aiplatform.googleapis.com/v1/projects/{PROJECT}/locations/{region}/pipelineJobs'
@@ -47,7 +50,8 @@ def main():
                     'wandb_entity': 'bel472-kkr',
                     'wandb_secret': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1',
                     'timeout': f'{int(args.hours * 3600)}s', 'training_batch_size': args.batch_size,
-                    'config': args.config, 'strategy': args.strategy}}}
+                    'config': args.config, 'strategy': args.strategy,
+                    'machine_type': args.machine_type, 'resume_uri': args.resume_uri}}}
         (folder / 'pipeline-request.json').write_text(json.dumps(payload, indent=2))
         try:
             job = api(parent + '?pipelineJobId=' + args.run, payload)
@@ -66,7 +70,7 @@ def main():
             child_name = task.get('executorDetail', {}).get('customJobDetail', {}).get('job')
             if not child_name:
                 continue
-            if not re.fullmatch(r'projects/\d+/locations/us-east1/customJobs/\d+', child_name):
+            if not re.fullmatch(r'projects/\d+/locations/' + region + r'/customJobs/\d+', child_name):
                 raise ValueError('Unexpected child job resource; inspect before continuing')
             child_url = f'https://{region}-aiplatform.googleapis.com/v1/' + child_name
             child = api(child_url)

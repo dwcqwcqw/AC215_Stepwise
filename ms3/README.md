@@ -6,13 +6,18 @@ The checkpointed 64-example Vertex workflow succeeded on a Tesla T4. Both its pi
 training child returned SUCCEEDED; [W&B run p27jegkt](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/p27jegkt)
 is Finished. Its maximum-length pressure test used 2.5 GiB of allocated GPU memory.
 
-Formal attempt `stepwise-ms3-formal-20261031-a` failed with Vertex internal error code 13
-after initial training; it produced no completed adapter. A bounded retry,
-`stepwise-ms3-formal-20261031-c`, uses the same immutable training image and configuration
-on a Spot T4 after the STANDARD request was rejected by quota: 5,604 training essays, 128 validation essays and 96 frozen test essays.
-The new model deployment and final comparison remain pending. The existing Gemini/RAG
-96-record baseline is complete. [Execution history](../docs/ms3/execution-state.md) records
-successful and failed attempts separately.
+Formal attempt `-a` failed with Vertex internal error 13. Attempt `-b` was rejected
+before training by STANDARD-T4 quota. Attempt `stepwise-ms3-formal-20261031-c` was
+cancelled after training/log activity stopped at 57.7%; both its pipeline and child are
+confirmed CANCELLED. It produced no completed formal adapter. Its underlying stall cause
+is unverified. A recovery-enabled retry is being prepared on a higher-memory host in
+`us-west1`, using the same frozen data, model and statistical hyperparameters.
+The new image digest must be verified before submission; the former `28b953...` image
+is retained in history and does not support the new recovery argument.
+
+The existing Gemini/RAG 96-record baseline and private CPU engineering deployment have
+completed. The public formal model and final comparison remain pending.
+[Execution history](../docs/ms3/execution-state.md) retains all attempts.
 
 ## Changes from MS2
 
@@ -53,8 +58,12 @@ The user selected the latest small Qwen candidate within a USD 50 incremental bu
 LoRA targets `q_proj`/`v_proj`, rank 8, alpha 16, dropout 0.05, with 319,488 trainable
 parameters. One epoch, learning rate 0.0002 and seed 215 remain fixed. Hardware batch 4
 with accumulation 2 gives effective batch 8. Training uses FP16 and non-reentrant activation
-checkpointing, with KV caches disabled during training. Checkpointing recomputes activations;
-it does not provide recovery checkpoints after Spot preemption.
+checkpointing, with KV caches disabled during training. Activation checkpointing recomputes
+intermediates to save GPU memory. Separately, recovery checkpoints save the adapter,
+optimizer, scheduler, RNG, trainer state and FP16 scaler every 64 recorded steps. Each is
+uploaded create-only under a unique `recovery/checkpoint-N` prefix, with a final SHA-256
+manifest marking completeness. Recovery requires the same immutable image, model/data
+fingerprints, precision and training plan. It needs no additional IAM permissions.
 
 The prototype context cap is 1,536 tokens. Overlength training/validation records are counted
 and excluded, and test context failures remain failures. Nothing is silently truncated. The
@@ -64,7 +73,7 @@ sequence is 848 tokens. Actual used counts must still be checked against the com
 ## Existing cloud resources and access
 
 Project: `stepwise-ac215-20261010`, number `238092527041`.
-Training: `us-east1`; builds, artifacts and serving: `us-central1`; log bucket: `us-east4`.
+Training: original attempts `us-east1`, recovery-enabled retry `us-west1`; builds, artifacts and serving: `us-central1`; log bucket: `us-east4`.
 
 The existing `stepwise-runtime` account has the pre-existing training/Gemini role. The user
 approved only these additional resource bindings:
@@ -92,13 +101,14 @@ and available single-T4 quota before starting another paid experiment. Reuse the
 run ID after an uncertain submission; choose a new ID only for an intentional new experiment.
 Do not launch a standalone job in parallel with the pipeline.
 
-The actual formal training image uses trainer source `078cc145b402092a95272975f2ddd882f5d16378`:
+After the recovery image build succeeds, use its verified immutable digest (pending):
 
 ```bash
-MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:28b953cab3c3047baae8fc85f9085b83c0eea7edd8d258940f69389a7ff0ff95
+MS3_TRAIN_IMAGE=VERIFIED_RECOVERY_IMAGE_DIGEST
 python3 -m ms3.launch_pipeline \
   --run stepwise-ms3-reproduce-1 --image "$MS3_TRAIN_IMAGE" \
-  --config ms3/config.json --batch-size 4 --strategy SPOT --hours 3 --max-pending-seconds 1800
+  --config ms3/config.json --batch-size 4 --strategy SPOT --region us-west1 \
+  --machine-type n1-highmem-4 --hours 3 --max-pending-seconds 1800
 ```
 
 The launcher uses the existing gcloud identity and committed `ms3/pipeline.json`. The training
@@ -132,7 +142,7 @@ and run `python -m ms3.pipeline --output ms3/pipeline.json`. The checked-in work
 `CustomTrainingJobOp`; preparation and both evaluations run inside that task's container.
 
 ```bash
-python3 -m ms3.monitor --pipeline stepwise-ms3-formal-20261031-c
+python3 -m ms3.monitor --pipeline ACTUAL_NEW_RUN_ID --region us-west1
 ```
 
 This records actual pipeline/child states and queries the regional log view. JSON quoting
@@ -243,3 +253,25 @@ python3 -m ms3.verify_deployment --training-run-id ACTUAL_COMPLETED_RUN_ID \
 This performs one original demonstration prediction, checks missing/blank/over-context
 input rejections, checks rubric readiness before and after, and records response request IDs.
 It uses normal HTTPS verification and does not read or persist an authentication key.
+
+
+To resume an interrupted attempt, first verify that its pipeline and child are terminal,
+then select an uploaded `recovery/checkpoint-N/manifest.json` using the authorized operator
+identity. Submit a new run ID with the same image and training arguments plus
+`--resume-uri gs://stepwise-ms3-output-238092527041/PREVIOUS_RUN/training/attempt-UUID/recovery/checkpoint-N`.
+The runtime reads only the explicit manifest and its declared, hash-verified files. It never
+lists bucket objects. `Trainer.train(resume_from_checkpoint=...)` restores the adapter,
+optimizer, scheduler, RNG and scaler and skips already-trained batches. No frozen test-set
+results are used to choose hyperparameters. For a west-region release, pass
+`--training-region us-west1` to `ms3.release`; serving remains in `us-central1`.
+
+A tiny hybrid-attention Qwen LoRA check compares uninterrupted training with interruption
+and resume, including nonzero dropout, optimizer moments and scheduler state. It runs
+inside `ms3.smoke`, alongside the existing numerical loss/gradient checks. CPU equivalence
+is separate from actual cloud checkpoint publication and any subsequent GPU resume.
+
+When resuming, Hugging Face's aggregate `train_runtime` describes only the continuation,
+and aggregate loss/speed metrics can use planned/global denominators. The receipt marks
+this scope explicitly. Use the restored per-step history for the loss curve and the complete
+resource ledger for costs; do not treat a continuation's summary as the whole epoch.
+A completed receipt also requires the planned global step and epoch to be reached.

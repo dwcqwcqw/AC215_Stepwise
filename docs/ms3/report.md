@@ -130,7 +130,7 @@ Private deployed regression checks also verified an actual Gemini draft response
 with 20 qualitative details and no numeric rescoring. See
 [the regression receipt](legacy-preview-verification.json).
 
-Local verification currently includes 196 Python tests, six JavaScript gateway tests on the
+Local verification currently includes 202 Python tests, six JavaScript gateway tests on the
 production builder's Node 22.23.4, zero advisories in the locked npm dependency tree and the
 actual tokenizer/loss/gradient smoke checks. The public frontend preview serves the page,
 original example, JavaScript and 359-point readiness response successfully. These checks
@@ -140,8 +140,10 @@ The 64-example engineering workflow completed on T4 and verified the data/traini
 path. Earlier failures exposed tokenization assumptions, CPU fallback and GPU memory use;
 the corresponding fixes are retained. The first formal job failed with Vertex internal
 error code 13. A STANDARD-T4 attempt then failed before training because that quota was
-unavailable. The current deliberate retry uses existing Spot capacity, the same immutable
-image and fixed statistical configuration. [Execution history](execution-state.md) retains
+unavailable. Attempt `-c` was later cancelled after activity stopped at 57.7%, without a completed
+formal adapter. Its underlying stall cause is unverified. A recovery-enabled image is
+being prepared for existing west-region Spot capacity on a higher-memory host, while
+keeping the frozen data and statistical configuration fixed. [Execution history](execution-state.md) retains
 all attempts and their states.
 
 The user authorized an incremental USD 50 budget. Known completed/cancelled/failed training

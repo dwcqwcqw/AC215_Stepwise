@@ -2,7 +2,7 @@
   "verification_date": "2026-10-31",
   "python": {
     "command": "services/api/.venv/bin/python -m pytest -q",
-    "passed": 196,
+    "passed": 202,
     "warnings": 1,
     "warning": "Starlette test client uses a deprecated AnyIO BlockingPortal alias; no test failed."
   },
@@ -37,7 +37,10 @@
       "Pinned tokenizer contract",
       "Full-logit loss/all-gradient equivalence",
       "Accumulated gradient equivalence",
-      "Checkpointed gradient equivalence"
+      "Checkpointed gradient equivalence",
+      "Checkpoint/resume adapter parameter equivalence with dropout",
+      "Restored optimizer moments and learning-rate scheduler"
     ]
-  }
+  },
+  "recovery_validation": "recovery-validation.json"
 }
