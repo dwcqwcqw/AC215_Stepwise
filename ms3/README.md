@@ -6,8 +6,9 @@ Changes are on local `milestone3` in this checkout. The older dirty `stepwise` c
 ## Current status
 
 This is preparation code, not evidence of completed cloud training or deployment.
-Google Cloud console sign-in succeeded; Cloud Shell CLI authorization is still pending.
-No paid job has been started. Total authorized incremental budget: **USD 50**.
+Google Cloud console and original Cloud Shell terminal CLI sign-in succeeded.
+Training image build and paid Gemini baseline inference have started; GPU training has not.
+Total authorized incremental budget: **USD 50**.
 GitHub CLI has no local authorization; remote publication has not happened.
 
 ## Changes from MS2
