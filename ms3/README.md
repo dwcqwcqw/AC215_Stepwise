@@ -1,15 +1,18 @@
 # Milestone 3 — implementation in progress
 
 Base: `77f44704bbe8ba5ef0df4626d4168fc8364f3465`, the remote `bei-li` head verified on 2026-10-31.
-Changes are on local `milestone3` in this checkout. The older dirty `stepwise` checkout was not altered.
+Changes are published on `milestone3` in this checkout. The older dirty `stepwise` checkout was not altered.
 
 ## Current status
 
-This is preparation code, not evidence of completed cloud training or deployment.
-Google Cloud console and original Cloud Shell terminal CLI sign-in succeeded.
-Training image build and paid Gemini baseline inference have started; GPU training has not.
+Cloud training and deployment remain in progress. The first Spot T4 engineering run
+loaded Qwen weights and connected W&B, then failed because the Transformers 5 tokenizer
+returns a dictionary by default. The corrected image adds a real tokenizer smoke check
+before any GPU job is launched. Artifact uploads use unique attempt directories and
+create-only preconditions, within the approved object-creation permission.
+The 96-record Gemini/RAG comparison is running with resumable prediction receipts.
 Total authorized incremental budget: **USD 50**.
-GitHub CLI has no local authorization; remote publication has not happened.
+The remote `milestone3` branch is updated using the existing Git credential configuration.
 
 ## Changes from MS2
 
@@ -32,8 +35,8 @@ The MS2 source lock pins `chillies/ielts-writing-task2-essays` revision
 The 8,278,510-byte download matches that checksum. The publisher declares CC BY 4.0
 and identifies Writing9 as the upstream source. This declaration does not establish
 the publisher's rights to all upstream essays or examiner provenance of labels.
-**The existing training-approval status remains unresolved**; preparation does not
-approve training. The larger unspecified-license Writing9 collection is excluded.
+The user authorized the course research experiment; the publisher-declared license
+is its stated basis, with upstream rights and score provenance still unverified. The larger unspecified-license Writing9 collection is excluded.
 
 Sources:
 - https://huggingface.co/datasets/chillies/ielts-writing-task2-essays
@@ -60,7 +63,7 @@ uv pip install --python .venv/bin/python pyarrow==20.0.0 pytest==8.4.1
 Runtime inputs to training: `train.jsonl`, `validation.jsonl`, `test.jsonl`, `audit.json`.
 Configuration: `ms3/config.json` (seed, immutable model revision, sample limits, LoRA settings).
 `ms3/pilot.json` is a 64-record engineering check; the main configuration selects up to
-all 5,605 training records, 128 validation records and 96 held-out test records before
+all 5,604 training records after one confirmed mismatch is quarantined, 128 validation records and 96 held-out test records before
 overlength exclusions. The reserved test set remains separate from training.
 Overlength records are excluded and counted, never silently truncated. The same held-out
 records are evaluated before and after adaptation; failed generations count against completion.
@@ -69,7 +72,7 @@ records are evaluated before and after adaptation; failed generations count agai
 
 Before any paid run:
 1. Complete existing Cloud account authentication; inspect project billing, training GPU quota and regional availability.
-2. Finish the data-use/provenance review and record the decision. Do not treat this draft as data approval.
+2. Read `docs/ms3/data-review.md`; preserve attribution, private raw data, and the documented limitations.
 3. Configure W&B through the user's authorized account; keep API credentials out of source, terminal output and evidence. Inspect the account's regional-availability notice before relying on it.
 4. Reuse appropriately scoped service accounts where possible; check access to training, the output bucket and the specific W&B secret. Do not grant broad project roles.
 5. Build the image, resolve its immutable digest, verify the installed training dependencies, compile the pipeline, and record current regional cost estimates.
@@ -81,10 +84,10 @@ must record job ID, image digest, source commit and actual service responses.
 
 ## Required work still outstanding
 
-- Finish real-data audit and training-use decision.
+- Extend manual data review; the confirmed mismatch is quarantined without changing validation or test assignment.
 - Verify training dependencies with an actual small model run; execute the locally compiled Vertex pipeline.
 - Execute cloud training and collect W&B evidence.
 - Evaluate the existing Gemini/RAG scoring on the same held-out sample, with failures, latency and cost retained.
 - Verify API deployment/access, monitoring and meaningful integration tests; decide how to expose the trained model without misrepresenting calibration.
 - Update root README, evidence and team presentation after actual results exist.
-- Publish `milestone3`; provide full commit hash for the user's Canvas submission.
+- Provide the final full `milestone3` commit hash for the user's Canvas submission.

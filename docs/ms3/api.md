@@ -53,3 +53,9 @@ gcloud logging read \
 
 The local HTTP-contract tests use an injected predictor to verify response handling.
 They are separate from the required real cloud training and deployed inference evidence.
+
+The Cloud Run serving image keeps the established API/RAG environment separate from the
+Transformers 5 model environment because their Hugging Face Hub version requirements conflict.
+A persistent model process receives one request at a time through private stdin/stdout pipes;
+it opens no additional network port. Worker failure or a 280-second response deadline returns
+503, and the next request starts a fresh worker. Raw learner text is not logged.

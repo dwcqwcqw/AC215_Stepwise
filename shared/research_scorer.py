@@ -5,6 +5,8 @@ import math
 import os
 from pathlib import Path
 import threading
+import selectors
+import subprocess
 
 LOCK = threading.Lock()
 CRITERIA = ('TR', 'CC', 'LR', 'GRA')
@@ -17,6 +19,49 @@ class ResearchModelUnavailable(RuntimeError):
 
 class ResearchInputTooLong(ValueError):
     pass
+
+
+class ResearchWorker:
+    """Persistent private pipe to an isolated model environment; no network listener."""
+    def __init__(self, command=None):
+        self.process = subprocess.Popen(command or [os.environ['MS3_WORKER_PYTHON'], '-u',
+                                        '-m', 'ms3.serve_worker'],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+
+    def close(self):
+        if self.process.poll() is None:
+            self.process.kill()
+        self.process.wait(timeout=5)
+        self.process.stdin.close()
+        self.process.stdout.close()
+
+    def request(self, prompt, essay, timeout=280):
+        try:
+            self.process.stdin.write(json.dumps({'prompt': prompt, 'essay': essay}) + '\n')
+            self.process.stdin.flush()
+            with selectors.DefaultSelector() as selector:
+                selector.register(self.process.stdout, selectors.EVENT_READ)
+                if not selector.select(timeout):
+                    raise TimeoutError('Research model response deadline exceeded')
+            response = json.loads(self.process.stdout.readline(1_000_000))
+            if response.get('error') == 'input_too_long':
+                raise ResearchInputTooLong('This essay exceeds the research scorer context limit.')
+            if response.get('ok') is not True:
+                raise ResearchModelUnavailable('The research model could not complete this request.')
+            result = response['result']
+            validate_scores(result['scores'])
+            return result
+        except ResearchInputTooLong:
+            raise
+        except Exception as error:
+            self.close()
+            worker.cache_clear()
+            raise ResearchModelUnavailable('The research model is temporarily unavailable.') from error
+
+
+@lru_cache(maxsize=1)
+def worker():
+    return ResearchWorker()
 
 
 def validate_scores(scores):
@@ -50,6 +95,8 @@ def load_model():
 def score(prompt, essay):
     from ms3.train import predict
     with LOCK:
+        if os.environ.get('MS3_WORKER_PYTHON'):
+            return worker().request(prompt, essay)
         model, tokenizer, receipt = load_model()
         result = predict(model, tokenizer, {'prompt': prompt, 'essay': essay},
                          receipt['config']['max_length'])

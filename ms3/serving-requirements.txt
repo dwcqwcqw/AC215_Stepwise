@@ -1,0 +1,4 @@
+torch==2.6.0+cpu
+transformers==5.6.1
+peft==0.18.1
+accelerate==1.12.0

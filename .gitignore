@@ -20,3 +20,5 @@ node_modules/
 public/
 .vercel/
 .cloudrun-bundle/
+.ms3-serving-model/
+.ms3-slide-build/

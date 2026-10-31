@@ -1,7 +1,31 @@
 import pytest
+import sys
 from fastapi.testclient import TestClient
 from services.api.main import app
 from shared.research_scorer import validate_scores, ResearchModelUnavailable, ResearchInputTooLong, load_model
+from shared.research_scorer import ResearchWorker
+
+
+def test_isolated_worker_reuses_private_pipe_without_changing_api_environment():
+    program = '''import sys,json
+for line in sys.stdin:
+    request=json.loads(line)
+    print(json.dumps({"ok":True,"result":{"scores":{"TR":5,"CC":6,"LR":5,"GRA":6},"notice":request["prompt"]}}),flush=True)
+'''
+    process = ResearchWorker([sys.executable, '-u', '-c', program])
+    try:
+        assert process.request('first', 'private essay')['notice'] == 'first'
+        assert process.request('second', 'private essay')['notice'] == 'second'
+        assert process.process.poll() is None
+    finally:
+        process.close()
+
+
+def test_worker_failure_is_bounded_and_does_not_return_scores():
+    process = ResearchWorker([sys.executable, '-u', '-c', 'print("invalid response",flush=True)'])
+    with pytest.raises(ResearchModelUnavailable):
+        process.request('example prompt', 'private essay', timeout=2)
+    assert process.process.poll() is not None
 
 
 @pytest.mark.parametrize('scores',[

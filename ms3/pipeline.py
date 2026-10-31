@@ -25,6 +25,7 @@ def main():
         CustomTrainingJobOp(
             project=project, location=location, display_name='stepwise-ms3-lora',
             service_account=service_account, timeout=timeout, strategy=strategy,
+            restart_job_on_worker_restart=False, max_wait_duration='1800s',
             worker_pool_specs=[{
                 'machine_spec': {'machine_type': 'n1-standard-4',
                                  'accelerator_type': 'NVIDIA_TESLA_T4', 'accelerator_count': 1},
@@ -38,6 +39,16 @@ def main():
 
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     compiler.Compiler().compile(pipeline_func=pipeline, package_path=args.output)
+    # GCPC 2.19 exposes scheduling strategy but not the existing disable_retries field.
+    # Add that field to the generated CustomJob payload to bound repeated GPU work.
+    spec = json.loads(Path(args.output).read_text())
+    container = spec['deploymentSpec']['executors']['exec-custom-training-job']['container']
+    payload_index = container['args'].index('--payload') + 1
+    payload = container['args'][payload_index]
+    if payload.count('"scheduling": {') != 1:
+        raise ValueError('Unexpected GCPC payload; review before submitting')
+    container['args'][payload_index] = payload.replace('"scheduling": {', '"scheduling": {"disable_retries": true, ', 1)
+    Path(args.output).write_text(json.dumps(spec, indent=2))
 
 
 if __name__ == '__main__':
