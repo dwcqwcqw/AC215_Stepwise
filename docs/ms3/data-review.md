@@ -25,6 +25,16 @@ examiner ground truth. Generated advice/highlights are excluded from this experi
 - All four criterion targets pass finite/range/half-band schema checks. Those checks do not
   establish correctness of the scores or alignment of each essay with its paired question.
 
+## Small manual alignment check
+
+Reviewed four training records selected by the same deterministic ID ordering used by the
+pilot (not a random population sample). Record `63deec2296e92a00181aca28` pairs a question
+about history versus science education with an essay about traffic congestion. Its third-party
+Task Response target is 6. The other three reviewed pairs are topically aligned at a broad
+level, although this does not validate their scores or complete task coverage. One mismatch
+in this small convenience sample is evidence of a concrete issue, not a population error-rate
+estimate. The initial engineering pilot does not establish scoring quality or data correctness.
+
 ## Experiment boundary
 
 The user's request authorizes a course research experiment using the report's sources.
