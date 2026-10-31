@@ -78,7 +78,9 @@ runtime credentials, resource scope and rebuilding instructions.
 
 The comparison measures agreement with third-party labels, not examiner accuracy.
 The training-median predictor uses training data only. Gemini/RAG is the existing full
-feedback service. Qwen uses greedy generation of four numeric criterion estimates.
+feedback service. Qwen uses greedy generation of four numeric criterion estimates. Formal benchmarks use
+T4 FP16; deployment uses CPU FP32. A deployment contract check does not establish
+full CPU/GPU prediction equivalence.
 
 | Method | Frozen test rows | Macro criterion MAE |
 | --- | ---: | ---: |
@@ -108,6 +110,12 @@ It verifies readiness and a real original demonstration essay on a private previ
 promotion. Cloud Run uses four CPUs, 8 GiB, concurrency one, a 300-second request timeout,
 zero minimum instances and one maximum instance. A failed post-promotion readiness check
 restores the previous live traffic.
+
+A private CPU engineering preview using the completed 64-example adapter returned a real
+four-score response with matching model/run provenance. Its first request took 67.305 seconds
+in the backend completion log, including worker/model initialization; the model generation
+portion was 15.755 seconds. These are one-request observations, not latency percentiles or
+formal-model quality results. Public formal-model validation remains pending.
 
 Each response records route, method, status, elapsed time and request ID. The gateway forwards
 the request ID for correlation with Cloud Logging. These completion events exclude essay

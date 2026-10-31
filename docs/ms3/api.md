@@ -65,3 +65,8 @@ Transformers 5 model environment because their Hugging Face Hub version requirem
 A persistent model process receives one request at a time through private stdin/stdout pipes;
 it opens no additional network port. Worker failure or a 280-second response deadline returns
 503, and the next request starts a fresh worker. Raw learner text is not logged.
+
+
+Formal quality measurements use T4 FP16 generation; the server uses CPU FP32.
+Deployment checks verify response structure, model provenance and real inference.
+They do not by themselves establish full numerical equivalence across hardware.

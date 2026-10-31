@@ -147,3 +147,24 @@ The STANDARD attempt `stepwise-ms3-formal-20261031-b` failed before creating a C
 training worker. The same-image Spot retry is `stepwise-ms3-formal-20261031-c`, child
 `4365618820824432640`, with a three-hour execution limit. The deployment watcher is
 started only after the pipeline exists, with the repository explicitly on `PYTHONPATH`.
+
+
+## Private CPU engineering preview
+
+Build `5d3235cf-8e34-42e8-89d4-c0f2461f461b` succeeded and produced serving image
+`us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-serving@sha256:bd2ffb73e87bc25c304c9ac51983da7a910abfc938bbddcce378c805a99304f1`.
+Revision `stepwise-api-00062-qis` uses the completed 64-example adapter (`p27jegkt`)
+on a private, no-traffic preview. Its original-example response was TR 8, CC 7, LR 7,
+GRA 8, with a valid request ID and matching run identity. This is an engineering
+response, not a quality claim or the formal release. Readiness returned 359 points;
+service IAM and 100% live traffic to `stepwise-api-00060-bil` remained unchanged.
+
+The first request's completion event took 67.305 seconds including initialization,
+while generation itself took 15.755 seconds. `cpu-serving-pilot.json` and
+`cpu-request-log.json` retain the actual correlated evidence. The formal release
+watcher now explicitly expects this reviewed inactive preview as latest-ready while
+still requiring the original revision to hold all live traffic.
+
+Formal retry `-c` is RUNNING on child `4365618820824432640`, W&B `u43ejiqy`.
+Its 96-example unadapted benchmark completed at 15:29:22 UTC and training then began.
+Artifact attempt: `gs://stepwise-ms3-output-238092527041/stepwise-ms3-formal-20261031-c/training/attempt-ac88c6db194b459ebd5a6bbac1ef772d`.

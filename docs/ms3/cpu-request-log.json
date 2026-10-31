@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-10-31T15:26:24.947133Z",
+  "revision": "stepwise-api-00062-qis",
+  "payload": {
+    "method": "POST",
+    "latency_ms": 67305,
+    "route": "/api/research-score",
+    "response_completed": true,
+    "event": "http_request_completed",
+    "status": 200,
+    "http_error": false,
+    "request_id": "e92f586504444b9a8808582ef37ffaee"
+  }
+}
