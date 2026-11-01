@@ -1,0 +1,26 @@
+{
+  "frozen_at_utc": "2026-11-01T16:56:32.372649+00:00",
+  "method": "Per-trait mixture of fixed TF-IDF and frozen general encoder heads",
+  "encoder_weights": {
+    "TR": 0.75,
+    "CC": 0.0,
+    "LR": 1.0,
+    "GRA": 1.0
+  },
+  "candidate_files_sha256": {
+    "runtime/ms3/iteration-20261101/stacked-baseline-512/receipt.json": "226cefd0910888c3dda443ebefa889af585d1d24c10d0a8270b451b4652bae25",
+    "runtime/ms3/iteration-20261101/cpu-baseline-512/model.joblib": "057757f977cf52b34d01f29fd6b531a8258796db6fb3f59b3c559c946eea4531",
+    "runtime/ms3/iteration-20261101/encoder-frozen-512/head.joblib": "5d867244fdbfd8e12972ca750a55c87d0662fab2b2d609056acfb9bb5dba7cce",
+    "/Users/baileyli/Documents/ChatGPT/APCOMP 215/stepwise-sample-update/ms3/score_stack.py": "37d2e31daa71dbfbef288068861c397eefccf5e36d63a06bb0d1396b9fe43fa6"
+  },
+  "encoder_model": "answerdotai/ModernBERT-base",
+  "encoder_revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+  "candidate_selected_on": "Historical development set; mixture weights from training-family CV",
+  "no_further_selection_from_this_comparison": true,
+  "test_pool_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c",
+  "limit": 96,
+  "historical_test_reuse": true,
+  "metric": "Four equally weighted absolute band errors; same records and labels",
+  "new_cloud_spend_usd": 0,
+  "new_paid_api_calls": 0
+}

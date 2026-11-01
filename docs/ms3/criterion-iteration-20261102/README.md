@@ -20,7 +20,7 @@ One Spot A100 worker reuses successful immutable build `5efdf9af-a6ff-4c0d-ba16-
 
 Fresh reconciliation found 16 historical jobs terminal, including the actual 4B job. Their conservative compute allowance is USD19.33284482. With known API allowance USD5.66651925 and USD10 other-service reserve, prior allowance is USD34.99936407. Reserve USD4 for this bounded job and USD2 for initial API comparisons, planned cumulative allowance at most approximately USD41. This is not an invoice; credits do not reset the cumulative cap. The launcher rechecks all jobs and the reviewed envelope before submission.
 
-Worker deadline 1,050 seconds; child at most 900 seconds with upload reserve; training deadline 780 seconds; platform timeout 1,200 seconds; no retries. Pending jobs are canceled after 600 seconds. Artifacts include actual predictions, fit results, adapter parameter changes, configuration, worker receipt and final SHA-256 manifest. A child exception/timeout causes a failed worker after artifact upload. No further job is automatic without another resource/budget reconciliation.
+Worker deadline 1,050 seconds; child at most 900 seconds with upload reserve; training deadline 780 seconds; platform timeout 1,200 seconds; no explicit application retry loop. Platform logs from the first failed job nevertheless showed more than one container attempt, so verify all attempts in the cost ledger. Pending jobs are canceled after 600 seconds. Artifacts include actual predictions, fit results, adapter parameter changes, configuration, worker receipt and final SHA-256 manifest. A child exception/timeout causes a failed worker after artifact upload. No further job is automatic without another resource/budget reconciliation.
 
 Results will be appended after actual execution and artifact verification. W&B group: `ms3-criterion-pilot-20261102`.
 
@@ -44,4 +44,27 @@ The CPU TF-IDF candidate, fixed by training-only CV, was also evaluated once aga
 
 For a prospective check, 29 essays from 10 question families outside *all* historical development families and training families were locked before observing model predictions. Their targets remain site labels. See [prospective-test-plan.json](prospective-test-plan.json); evaluate only after a candidate and common-example Gemini protocol are frozen.
 
-A further CPU-only mixture reproduced the two base models' fixed-alpha training-family OOF predictions and selected four mixture weights exclusively from those training predictions, before evaluating development. The encoder weights are TR 0.75, CC 0, LR 1, GRA 1; the complement uses the text-feature model. Development MAE is **1.3876953125**, an improvement of 0.0966796875 over the training median. That falls slightly short of the proposed 0.10 continuation margin and is not a Gemini win. This is a mixture of trained heads with a frozen encoder, not end-to-end encoder fine-tuning. No historical or prospective test has yet been evaluated for this mixture. See [stacked-baseline.json](stacked-baseline.json).
+A further CPU-only mixture reproduced the two base models' fixed-alpha training-family OOF predictions and selected four mixture weights exclusively from those training predictions, before evaluating development. The encoder weights are TR 0.75, CC 0, LR 1, GRA 1; the complement uses the text-feature model. Development MAE is **1.3876953125**, an improvement of 0.0966796875 over the training median. That falls slightly short of the proposed 0.10 continuation margin. This is a mixture of trained heads with a frozen encoder, not end-to-end encoder fine-tuning. See [stacked-baseline.json](stacked-baseline.json).
+
+## Completed local follow-up and fixed-candidate comparison
+
+The corrected eager-attention run `61wit2ju` completed 32 optimizer steps and stopped after two non-improving development checks. MAE was 1.4365234375 initially, 1.498046875 at step 16 and 1.6875 at step 32. The selected best checkpoint was **step 0**. Full initial predictions matched the fitted frozen head within 4.15e-5, and checkpoint reload was exact. This is a completed negative fine-tuning result, not a fine-tuned improvement. See [encoder-finetune-r3.json](encoder-finetune-r3.json). The two failed local attempts remain recorded separately.
+
+The numeric mixture was selected on development, then its component files, weights and source were fingerprinted **before** test inference or loading the cached Gemini outputs. No further candidate selection is allowed from the following comparisons. See [stack-candidate-freeze.json](stack-candidate-freeze.json).
+
+| Historical 96 essays / 12 families | Fixed numeric mixture | Cached Gemini + RAG |
+| --- | ---: | ---: |
+| Record-weighted four-trait MAE | 1.37760417 | 1.42317708 |
+| Equal-family MAE | 1.39332108 | 1.14159518 |
+| TR MAE | 1.27083333 | 1.30729167 |
+| CC MAE | 1.10416667 | 1.21875000 |
+| LR MAE | 1.33854167 | 1.36458333 |
+| GRA MAE | 1.79687500 | 1.80208333 |
+
+All 96 IDs and four reference scores match, all predictions are valid, and training/test families are disjoint. The record-weighted advantage is **0.04557292 band points**. A paired whole-family bootstrap (20,000 draws, seed 215) gives an improvement interval of **[-0.32236842, 0.13851971]**. Equal-family weighting favors Gemini. The historical benchmark was already inspected in earlier project work. These results do **not** establish stable superiority, independent examiner accuracy, or a successful end-to-end fine-tuning improvement. The trained numeric heads have a small historical record-weighted advantage only. See [stack-historical-test.json](stack-historical-test.json).
+
+The same frozen candidate was evaluated once on the previously locked **29 essays / 10 new families**, obtaining MAE **1.49137931**. Those IDs have zero overlap with the cached 96 Gemini outputs. No new Gemini outputs have been requested for these 29, so this is not yet a prospective Gemini comparison. The new set must not be used to select another candidate. See [stack-prospective-test.json](stack-prospective-test.json).
+
+These local experiments and comparisons added **zero cloud compute charges and zero paid API calls**. W&B offline logs are retained under the original project/entity, including failed attempts and numeric-stack run `asnk6hxr`; online sync is pending. The Mac is currently locked, preventing recovery of the authorized Cloud Shell/W&B session. The corrected cloud pilot `6166776518191087616` has bounded worker/platform/supervisor deadlines, but its final state and artifacts have not yet been re-verified. No additional paid job will be started until that state, all attempts and the cumulative budget are reconciled. The latest reviewed envelope, including the earlier failed startup and reservations, is approximately USD41.09; this is an allowance calculation, **not an invoice**. The cumulative USD50 cap applies across accounts and is not reset by migration. No account migration or deployment occurred.
+
+Validation: 27 focused unit tests passed, including finite-value guards, source-overlay child execution, budget gates and paired-comparison direction. Actual encoder extraction, training, warm-start and checkpoint reload were executed locally. Cloud completion and online W&B sync remain unverified while locked.
