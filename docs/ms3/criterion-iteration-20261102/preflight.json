@@ -8,5 +8,7 @@
   "invalid_score_parser_checked": true,
   "unit_checks": 21,
   "unit_command": "/opt/anaconda3/bin/python -m pytest -q tests/unit/test_ms3_criterion.py tests/unit/test_ms3_optimization_budget.py tests/unit/test_ms3_validation.py",
-  "real_training_child_from_old_working_directory": "passed"
+  "real_training_child_from_old_working_directory": "passed",
+  "latest_focused_unit_checks": 25,
+  "nonfinite_score_regression_checks": 4
 }
