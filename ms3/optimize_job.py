@@ -21,7 +21,11 @@ def main():
     if not args.output_uri.startswith(prefix_root) or not args.output_uri.removeprefix(prefix_root).startswith('stepwise-ms3-opt-'):
         raise ValueError('Use a new MS3 optimization artifact prefix')
     config = json.loads(Path(args.config).read_text())
-    if config['total_worker_timeout_seconds'] > 2700 or config['variant_timeout_seconds'] > 900:
+    variants = config.get('variants', ['a', 'b', 'c'])
+    if not variants or len(set(variants)) != len(variants) or not set(variants) <= {'a', 'b', 'c'}:
+        raise ValueError('Require unique registered variants')
+    variant_ceiling = 2400 if len(variants) == 1 else 900
+    if config['total_worker_timeout_seconds'] > 2700 or config['variant_timeout_seconds'] > variant_ceiling:
         raise ValueError('Worker runtime exceeds the approved experiment envelope')
     deadline = time.monotonic() + config['total_worker_timeout_seconds']
     work = Path('/tmp/stepwise-ms3-opt') / uuid.uuid4().hex
@@ -60,7 +64,7 @@ def main():
         subprocess.run([sys.executable, '-m', 'ms3.subset', '--data', str(work / 'data'),
                         '--config', config['base_config']], check=True, timeout=60)
         (work / 'experiment-config.json').write_text(json.dumps(config, indent=2))
-        for variant in ['a', 'b', 'c']:
+        for variant in variants:
             remaining = deadline - time.monotonic()
             if remaining < 180:
                 ledger['stop_reason'] = 'worker_deadline_reserve'

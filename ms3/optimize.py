@@ -11,7 +11,7 @@ import time
 from .data import CRITERIA
 from .train import read_rows, predict
 from .subset import select
-from .validation import CollapseMonitor, gate, records_digest, summarize, wandb_metrics
+from .validation import CollapseMonitor, baseline_screen, gate, records_digest, summarize, wandb_metrics
 from .generation import predict_batch
 from .experiment_tracking import record_probe, record_validation, record_final
 
@@ -115,6 +115,25 @@ def main():
         (output / 'constant-validation.json').write_text(json.dumps({'scores': median, 'metrics': constant}, indent=2))
         run.log({'train/global_step': 0, **wandb_metrics(unadapted, 'unadapted_validation'),
                  **wandb_metrics(constant, 'median_validation')})
+        # Optional cost screen for a newly evaluated model. This is not a quality claim.
+        margin = config.get('baseline_screen_margin')
+        if margin is not None:
+            reasons = baseline_screen(unadapted, constant, margin)
+            run.summary.update({'baseline_screen_passed': not reasons,
+                                'baseline_screen_reasons': reasons})
+            if reasons:
+                receipt = {'status': 'baseline_only_budget_screen', 'variant': args.variant,
+                    'config': config, 'variant_config': variant,
+                    'model': base['model'], 'revision': base['revision'],
+                    'training_records_sha256': records_digest(rows),
+                    'validation_records_sha256': records_digest(validation),
+                    'unadapted_validation': unadapted, 'median_validation': constant,
+                    'screen_reasons': reasons, 'training_started': False,
+                    'wandb_url': run.url, 'test_split_used_for_generation': False}
+                (output / 'receipt.json').write_text(json.dumps(receipt, indent=2, allow_nan=False))
+                print(json.dumps({'event': 'baseline_screen_stopped', 'variant': args.variant,
+                                  'reasons': reasons, 'wandb_url': run.url}), flush=True)
+                return
         # Keep initialization independent of the preceding validation computation.
         set_seed(config['seed'])
         model = get_peft_model(model, LoraConfig(r=config['lora_r'], lora_alpha=config['lora_alpha'],
@@ -125,7 +144,7 @@ def main():
         parameters = sum(p.numel() for p in model.parameters() if p.requires_grad)
         (output / 'adapter-coverage.json').write_text(json.dumps(
             {'blocks': blocks, 'modules': adapter_names, 'trainable_parameters': parameters}, indent=2))
-        if len(blocks) != (6 if args.variant == 'a' else 24):
+        if len(blocks) != config.get('expected_adapted_layers', 6 if args.variant == 'a' else 24):
             raise RuntimeError('Unexpected adapter coverage')
         encoded = [encode(tokenizer, r, base['max_length'], variant['score_weight']) for r in rows]
         encoded_validation = [encode(tokenizer, r, base['max_length'], variant['score_weight']) for r in validation]
@@ -163,8 +182,9 @@ def main():
         trainer = trainer_class()(model=model, args=TrainingArguments(
             output_dir=str(output / 'checkpoints'), num_train_epochs=1,
             learning_rate=config['learning_rate'], warmup_ratio=config['warmup_ratio'],
-            per_device_train_batch_size=4, per_device_eval_batch_size=1,
-            gradient_accumulation_steps=2, eval_strategy='steps', eval_steps=config['eval_steps'],
+            per_device_train_batch_size=config.get('microbatch_size', 4), per_device_eval_batch_size=1,
+            gradient_accumulation_steps=config.get('gradient_accumulation_steps', 2),
+            eval_strategy='steps', eval_steps=config['eval_steps'],
             save_strategy='no', logging_steps=4, bf16=True, fp16=False,
             gradient_checkpointing=True, gradient_checkpointing_kwargs={'use_reentrant': False},
             remove_unused_columns=False, report_to=['wandb'], seed=config['seed'], data_seed=config['seed'],
@@ -175,6 +195,7 @@ def main():
         if not history or history[-1]['step'] != trainer.state.global_step:
             trainer.evaluate()
         receipt = {'status': 'completed', 'variant': args.variant, 'config': config, 'variant_config': variant,
+            'model': base['model'], 'revision': base['revision'],
             'training_coverage': coverage, 'training_records_sha256': records_digest(rows),
             'validation_records_sha256': records_digest(validation),
             'unadapted_validation': unadapted, 'median_validation': constant,

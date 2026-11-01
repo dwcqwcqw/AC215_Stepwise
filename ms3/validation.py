@@ -55,6 +55,18 @@ def gate(metrics, unadapted, median, maximum_regression=.1):
     return {'passed': not reasons, 'reasons': reasons, 'maximum_criterion_regression': maximum_regression}
 
 
+def baseline_screen(metrics, median, margin):
+    """Conservative cost screen before adapting a newly introduced model."""
+    reasons = []
+    if metrics['completion_rate'] < 1:
+        reasons.append('invalid_baseline_outputs')
+    if any(v['dominant_fraction_valid'] >= .95 for v in metrics['prediction_distribution'].values()):
+        reasons.append('nearly_constant_baseline')
+    if metrics['selection_mae'] > median['selection_mae'] + margin:
+        reasons.append('baseline_exceeds_median_screen')
+    return reasons
+
+
 def wandb_metrics(metrics, prefix='generated_validation'):
     result = {f'{prefix}/{k}': metrics[k] for k in (
         'selection_mae', 'macro_mae_valid', 'equal_family_mae', 'completion_rate')}

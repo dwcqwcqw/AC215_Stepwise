@@ -82,8 +82,12 @@ def main():
     parser.add_argument('--run', required=True)
     parser.add_argument('--build', required=True)
     parser.add_argument('--budget-review', required=True)
+    parser.add_argument('--config', default='ms3/optimization.json')
     parser.add_argument('--preflight-only', action='store_true')
     args = parser.parse_args()
+    config_path = Path(args.config)
+    if config_path.parent != Path('ms3') or not config_path.is_file():
+        raise ValueError('Require a versioned MS3 experiment config')
     if not re.fullmatch(r'stepwise-ms3-opt-[a-z0-9-]{1,60}', args.run):
         raise ValueError('Require a unique MS3 optimization run identifier')
     root = Path('runtime/ms3') / args.run
@@ -115,7 +119,7 @@ def main():
             'workerPoolSpecs': [{'machineSpec': {'machineType': 'a2-highgpu-1g',
                 'acceleratorType': 'NVIDIA_TESLA_A100', 'acceleratorCount': 1}, 'replicaCount': '1',
                 'containerSpec': {'imageUri': image_uri, 'args': ['--output-uri',
-                    f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/{args.run}'],
+                    f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/{args.run}', '--config', args.config],
                     'env': [{'name': 'WANDB_ENTITY', 'value': 'bel472-kkr'},
                         {'name': 'WANDB_SECRET_RESOURCE', 'value': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1'},
                         {'name': 'MS3_RUN_NAME', 'value': args.run},
