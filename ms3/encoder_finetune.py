@@ -17,10 +17,15 @@ from .criterion_scoring import diagnostics
 
 def batch_inputs(tokenizer,rows,device):
     import torch
-    batch=tokenizer([r['prompt'] for r in rows],[r['essay'] for r in rows],
-        padding=True,truncation=False,return_tensors='pt')
-    if batch['input_ids'].shape[1]>1536:
+    questions=[r['prompt'] for r in rows]
+    essays=[r['essay'] for r in rows]
+    lengths=tokenizer(questions,essays,padding=False,truncation=False)['input_ids']
+    width=max(map(len,lengths))
+    if width>1536:
         raise ValueError('Encoder record exceeds context; do not silently truncate')
+    bucket=next(n for n in (256,512,768,1024,1536) if n>=width)
+    batch=tokenizer(questions,essays,padding='max_length',max_length=bucket,
+        truncation=False,return_tensors='pt')
     essay_mask=torch.tensor([[int(s==1) for s in batch.sequence_ids(i)] for i in range(len(rows))],device=device)
     if not essay_mask.sum(1).gt(0).all():
         raise ValueError('Empty essay-token mask')
@@ -56,6 +61,8 @@ def main():
     parser.add_argument('--device',choices=['mps','cpu'],default='mps')
     parser.add_argument('--max-steps',type=int,default=128)
     parser.add_argument('--timeout-seconds',type=int,default=1800)
+    parser.add_argument('--microbatch-size',type=int,choices=[1,2],default=1)
+    parser.add_argument('--run-name',default='stepwise-ms3-encoder-local-20261102-r2')
     args=parser.parse_args()
     if not 1<=args.max_steps<=128 or not 60<=args.timeout_seconds<=1800:
         raise ValueError('Use the registered bounded local experiment envelope')
@@ -82,23 +89,25 @@ def main():
         'training_records_sha256':records_digest(training),'validation_records_sha256':records_digest(validation),
         'loss':'Four equally weighted numeric mean squared errors',
         'encoder_learning_rate':1e-5,'head_learning_rate':1e-4,'weight_decay':.01,
-        'physical_batch':2,'accumulation':4,'effective_batch':8,'warmup_fraction':.1,
+        'physical_batch':args.microbatch_size,'accumulation':8//args.microbatch_size,
+        'effective_batch':8,'warmup_fraction':.1,'attention':'sdpa',
+        'padding':'Fixed length buckets; full text retained',
         'max_steps':args.max_steps,'timeout_seconds':args.timeout_seconds,'seed':215,
         'checkpoint_selection':'Historical development MAE only, no test predictions',
         'label_scope':'Writing9 site labels, not independently rated human gold',
         'new_cloud_spend_usd':0,'code_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     (output/'config.json').write_text(json.dumps(config,indent=2)+'\n')
     run=wandb.init(project='stepwise-ms3',entity='bel472-kkr',mode='offline',dir=str(output),
-        name='stepwise-ms3-encoder-local-20261102',group='ms3-encoder-local-20261102',config=config,
+        name=args.run_name,group='ms3-encoder-local-20261102',config=config,
         settings=wandb.Settings(base_url='https://api.forge.coreweave.com',disable_git=True))
     set_seed(215)
     torch.set_num_threads(2)
-    if args.device=='mps':torch.mps.set_per_process_memory_fraction(.65)
+    if args.device=='mps':torch.mps.set_per_process_memory_fraction(.60)
     tokenizer=AutoTokenizer.from_pretrained(MODEL,revision=REVISION,local_files_only=True)
     base_config=AutoConfig.from_pretrained(MODEL,revision=REVISION,local_files_only=True)
     base_config.reference_compile=False
     encoder=AutoModel.from_pretrained(MODEL,revision=REVISION,config=base_config,
-        torch_dtype=torch.float32,attn_implementation='eager',local_files_only=True)
+        torch_dtype=torch.float32,attn_implementation='sdpa',local_files_only=True)
     model=build_scorer(encoder,estimator).to(args.device).eval()
     features=np.load(frozen/'features.npy')
     with torch.inference_mode():
@@ -147,8 +156,11 @@ def main():
 
     try:
         initial=evaluate(0)
-        if initial!=frozen_receipt['validation']:
-            raise ValueError('Full neural baseline differs from the frozen-head validation')
+        initial_rows=json.loads((output/'validation-0-predictions.json').read_text())
+        initial_raw=np.array([[r['raw_prediction'][c] for c in CRITERIA] for r in initial_rows])
+        full_initial_error=float(np.abs(initial_raw-estimator.predict(features[len(training):])).max())
+        if full_initial_error>2e-4:
+            raise ValueError('Full neural warm start differs from the frozen-head scores')
         model.encoder.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
         optimizer=torch.optim.AdamW([
             {'params':model.encoder.parameters(),'lr':1e-5},
@@ -163,9 +175,9 @@ def main():
             if time.monotonic()-started>args.timeout_seconds:
                 stop_reason='local_time_limit';break
             model.train();optimizer.zero_grad(set_to_none=True);loss_value=0.
-            for micro in range(4):
+            for micro in range(8//args.microbatch_size):
                 rows=[]
-                for _ in range(2):
+                for _ in range(args.microbatch_size):
                     if cursor>=len(order):order=list(range(len(training)));rng.shuffle(order);cursor=0
                     rows.append(training[order[cursor]]);cursor+=1
                 batch,mask=batch_inputs(tokenizer,rows,args.device)
@@ -174,10 +186,12 @@ def main():
                 loss=torch.nn.functional.mse_loss(predictions,targets,reduction='sum')/32
                 if not torch.isfinite(loss):raise ValueError('Nonfinite numeric loss')
                 loss.backward();loss_value+=float(loss.detach().cpu())
+                del loss,predictions,targets,batch,mask
             if not all(p.grad is None or torch.isfinite(p.grad).all() for p in model.parameters()):
                 raise ValueError('Nonfinite encoder gradient')
             torch.nn.utils.clip_grad_norm_(model.parameters(),1.)
             optimizer.step();scheduler.step();losses.append(loss_value)
+            if args.device=='mps':torch.mps.empty_cache()
             if step%4==0:
                 run.log({'train/global_step':step,'train/mse':loss_value})
                 print(json.dumps({'event':'encoder_training','step':step,'mse':loss_value,'elapsed_seconds':time.monotonic()-started}),flush=True)
@@ -196,7 +210,8 @@ def main():
         if reload_error>2e-4:raise ValueError('Reloaded numeric checkpoint differs')
         receipt={'status':'completed','config':config,'initial':initial,'median':median,'best':best,
             'attempted_steps':len(losses),'losses':losses,'stopping':stop_reason,
-            'initial_head_max_difference':initial_error,'reload_max_difference':reload_error,
+            'initial_head_max_difference':initial_error,'full_initial_max_difference':full_initial_error,
+            'reload_max_difference':reload_error,
             'beats_frozen_head':best['metrics']['selection_mae']<initial['selection_mae'],
             'beats_median':best['metrics']['selection_mae']<median['selection_mae'],
             'elapsed_seconds':time.monotonic()-started,'test_evaluated':False,'wandb_offline_id':run.id,

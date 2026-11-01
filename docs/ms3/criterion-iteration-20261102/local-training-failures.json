@@ -1,0 +1,13 @@
+{
+  "attempts": [
+    {
+      "run_id": "hcci2pkj",
+      "output": "runtime/ms3/iteration-20261101/encoder-finetune-512",
+      "last_logged_optimizer_step": 12,
+      "post_training_validation_completed": false,
+      "error": "MPS out of memory under enabled memory protection",
+      "new_cloud_spend_usd": 0,
+      "fix": "Serial microbatch, same effective batch 8, SDPA attention, fixed padding buckets and cache release; memory protection remains enabled"
+    }
+  ]
+}
