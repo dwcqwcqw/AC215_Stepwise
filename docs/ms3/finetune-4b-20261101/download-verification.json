@@ -1,0 +1,71 @@
+{
+  "artifact_prefix": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-opt-finetune-4b-20261101/attempt-708f834f4bca4639a0c8d8e1826c6e9f",
+  "files": [
+    {
+      "name": "experiment-config.json",
+      "sha256": "42247e4ffc7cf98d4d980c07786519c226ec3b2a029c69640ce8ba0f2b5dd438",
+      "bytes": 874
+    },
+    {
+      "name": "experiment-ledger.json",
+      "sha256": "9a6ae930eb2837b2102ea19504efa198e49445ddbf5b7cfffae6da59d53a399b",
+      "bytes": 289
+    },
+    {
+      "name": "b/generated-validation-64-metrics.json",
+      "sha256": "a105b823f3623dbf8738dd5674c1e10ad2ee4dfb46ee2a1ae7c9ac4ecfd7e21b",
+      "bytes": 4222
+    },
+    {
+      "name": "b/generation-batch-probe.json",
+      "sha256": "f4dc745e722cdf07d19050f4892f9aa5c8fb0084fb7f9f0e54c96ec4416e76f2",
+      "bytes": 1377
+    },
+    {
+      "name": "b/unadapted-validation-0-metrics.json",
+      "sha256": "8fcad4a67cb317f01342e2e21b8269ce49a86e4ca315aedc432e4645cd8049bb",
+      "bytes": 4358
+    },
+    {
+      "name": "b/generated-validation-64-predictions.json",
+      "sha256": "bf800d6b290437d486c17ee9bd8d4b8ba070e211fe396d5cb189fcaa0de7826d",
+      "bytes": 46466
+    },
+    {
+      "name": "b/adapter-coverage.json",
+      "sha256": "61028da00f98f404e5de223c597f9fb08904f047806234baf06e66064df7600d",
+      "bytes": 14651
+    },
+    {
+      "name": "b/generated-validation-32-metrics.json",
+      "sha256": "d22092f74805d4be8970b312061029dc20d1118d5a7c6bd2a04feadb005bffb0",
+      "bytes": 4355
+    },
+    {
+      "name": "b/unadapted-validation-0-predictions.json",
+      "sha256": "58f993cf49969d88248a37328aaa0d788f859bf156f1e6954c657a59b38eda8a",
+      "bytes": 47234
+    },
+    {
+      "name": "b/validation-history.json",
+      "sha256": "04d7f42163793a8935548c38c8c26ddff156c356f1949491125c86a479127774",
+      "bytes": 10935
+    },
+    {
+      "name": "b/receipt.json",
+      "sha256": "0e1eb258f59f7542015e1dd726eb0644ace7b4def383e264fcb8a45da3484842",
+      "bytes": 18610
+    },
+    {
+      "name": "b/constant-validation.json",
+      "sha256": "41336bf05298a9af338178bdab3348a5a36e39b141be7697c0cfecbc72eefeef",
+      "bytes": 4146
+    },
+    {
+      "name": "b/generated-validation-32-predictions.json",
+      "sha256": "8f2d4dabb40e6dcfca6f509c0a1fd44007d0050cce91d4cbf9f8c66b80da77f6",
+      "bytes": 46450
+    }
+  ],
+  "all_verified": true
+}

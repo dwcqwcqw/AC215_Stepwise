@@ -1,0 +1,11 @@
+{
+  "artifact_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-opt-finetune-4b-20261101/attempt-708f834f4bca4639a0c8d8e1826c6e9f",
+  "variants": [
+    {
+      "variant": "b",
+      "exit_code": 0,
+      "elapsed_seconds": 1229.6204820770001
+    }
+  ],
+  "test_generation": false
+}

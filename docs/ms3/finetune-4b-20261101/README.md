@@ -1,5 +1,7 @@
 # Actual 4B fine-tuning follow-up
 
+Actual adaptation is complete: 64 steps, child exit code 0, W&B Finished. Best observed MAE was 1.76953125 at step 32; final MAE was 1.884765625. Neither passed the quality gate. See [REPORT.md](REPORT.md) for the verified results and limitations.
+
 The earlier 4B experiment stopped after evaluating its unadapted baseline. It provides no measurement of 4B fine-tuning. The user clarified that the question is whether a larger model improves **after adaptation**, so this follow-up removes that preliminary spending screen and actually trains the model. Final model-selection gates remain in place.
 
 ## Registered protocol
