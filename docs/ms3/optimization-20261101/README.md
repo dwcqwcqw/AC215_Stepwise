@@ -1,6 +1,6 @@
 # MS3 validation monitoring and bounded A/B/C pilot
 
-The historical MS3 training entrypoint and test results remain reproducible. The new experiment uses the original pinned Qwen3.5-0.8B revision and the existing `bel472-kkr/stepwise-ms3` W&B project. This is an exploratory validation experiment; it makes no claim of improvement before results arrive.
+The historical MS3 training entrypoint and test results remain reproducible. The new experiment uses the original pinned Qwen3.5-0.8B revision and the existing `bel472-kkr/stepwise-ms3` W&B project. This is an exploratory validation experiment. Actual results and the subsequent screened 4B trial are documented in [REPORT.md](REPORT.md); no candidate passed and no new model was deployed.
 
 ## Frozen protocol
 

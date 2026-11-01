@@ -1,0 +1,126 @@
+{
+  "dataset": "ELLIPSE-Corpus",
+  "source": "https://github.com/scrosseye/ELLIPSE-Corpus",
+  "paper": "https://zenodo.org/records/11217937",
+  "revision": "710963bbf1acf23a28e40643d9f937d06f047dd4",
+  "file": "ELLIPSE_Final_github_train.csv",
+  "sha256": "782344e99668a3ff508d7410c0eb6e36da70f3b28f81c96e367f1ca04924b06c",
+  "license": "CC BY 4.0",
+  "annotation": "Two trained human raters, according to original research paper",
+  "training_file_rows": 3911,
+  "unique_ids": 3911,
+  "normalized_text_duplicate_rows": 0,
+  "missing_text": 0,
+  "prompts": 44,
+  "native_traits": [
+    "Overall",
+    "Cohesion",
+    "Syntax",
+    "Vocabulary",
+    "Phraseology",
+    "Grammar",
+    "Conventions"
+  ],
+  "score_counts": {
+    "Overall": {
+      "1.0": 9,
+      "1.5": 22,
+      "2.0": 339,
+      "2.5": 692,
+      "3.0": 1386,
+      "3.5": 784,
+      "4.0": 553,
+      "4.5": 98,
+      "5.0": 28
+    },
+    "Cohesion": {
+      "1.0": 10,
+      "1.5": 27,
+      "2.0": 315,
+      "2.5": 790,
+      "3.0": 1096,
+      "3.5": 988,
+      "4.0": 534,
+      "4.5": 125,
+      "5.0": 26
+    },
+    "Syntax": {
+      "1.0": 11,
+      "1.5": 29,
+      "2.0": 410,
+      "2.5": 839,
+      "3.0": 1250,
+      "3.5": 867,
+      "4.0": 388,
+      "4.5": 100,
+      "5.0": 17
+    },
+    "Vocabulary": {
+      "1.0": 2,
+      "1.5": 14,
+      "2.0": 124,
+      "2.5": 528,
+      "3.0": 1503,
+      "3.5": 1007,
+      "4.0": 577,
+      "4.5": 115,
+      "5.0": 41
+    },
+    "Phraseology": {
+      "1.0": 10,
+      "1.5": 11,
+      "2.0": 350,
+      "2.5": 772,
+      "3.0": 1153,
+      "3.5": 929,
+      "4.0": 553,
+      "4.5": 108,
+      "5.0": 25
+    },
+    "Grammar": {
+      "1.0": 8,
+      "1.5": 20,
+      "2.0": 544,
+      "2.5": 855,
+      "3.0": 994,
+      "3.5": 880,
+      "4.0": 447,
+      "4.5": 134,
+      "5.0": 29
+    },
+    "Conventions": {
+      "1.0": 15,
+      "1.5": 20,
+      "2.0": 402,
+      "2.5": 784,
+      "3.0": 1151,
+      "3.5": 908,
+      "4.0": 484,
+      "4.5": 122,
+      "5.0": 25
+    }
+  },
+  "score_nulls": {
+    "Overall": 0,
+    "Cohesion": 0,
+    "Syntax": 0,
+    "Vocabulary": 0,
+    "Phraseology": 0,
+    "Grammar": 0,
+    "Conventions": 0
+  },
+  "word_counts": {
+    "min": 14,
+    "median": 402.0,
+    "max": 1260
+  },
+  "excluded_input_fields": [
+    "gender",
+    "grade",
+    "race_ethnicity",
+    "SES",
+    "provided lexical/count features"
+  ],
+  "task_compatibility": "Native 1-5 English proficiency rubric; not IELTS. Do not map to TR/CC/LR/GRA or rescale to IELTS. Candidate only; no model has been trained.",
+  "test_status": "Official test archive not opened; no test labels used for research/selection."
+}
