@@ -1,7 +1,7 @@
 {
   "base_config": "ms3/config-subset.json",
   "experiment_group": "ms3-criterion-pilot-20261102",
-  "run_name": "stepwise-ms3-criterion-pilot-20261102",
+  "run_name": "stepwise-ms3-criterion-pilot-20261102-r2",
   "seed": 215,
   "train_limit": 512,
   "validation_limit": 128,

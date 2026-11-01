@@ -1,0 +1,9 @@
+{
+  "job": "projects/238092527041/locations/us-central1/customJobs/4622745533444784128",
+  "state": "JOB_STATE_FAILED",
+  "source_commit": "9324300cf429ec6e7668f80c6f35536ea8aa7971",
+  "training_started": false,
+  "reason": "Python child -m preferred original image cwd package over the verified overlay PYTHONPATH",
+  "fix": "Set the actual training child cwd to the verified overlay package root; run a real subprocess regression check",
+  "budget_included": true
+}

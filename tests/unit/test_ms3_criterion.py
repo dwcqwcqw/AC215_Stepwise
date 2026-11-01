@@ -11,6 +11,7 @@ import pytest
 
 from ms3.criterion_scoring import encode, messages, parse_score, diagnostics
 from ms3.launch_criterion import bootstrap, budget, FILES
+from ms3.criterion_job import run_training_child
 
 
 @pytest.mark.parametrize('text', [
@@ -76,3 +77,30 @@ def test_actual_overlay_bootstrap_enforces_source_hash_and_child_import_path(tmp
             shutil.rmtree(captured['root'])
         sys.argv=argv
         sys.path[:]=path
+
+
+def test_real_training_child_uses_overlay_before_old_cwd_package(tmp_path,monkeypatch):
+    import ms3.criterion_job as module
+    old=tmp_path/'old'
+    overlay=tmp_path/'overlay'
+    for root in (old,overlay):
+        (root/'ms3').mkdir(parents=True)
+        (root/'ms3'/'__init__.py').write_text('')
+    (overlay/'ms3'/'base.json').write_text('{"pinned":true}')
+    config=overlay/'config.json'
+    config.write_text('{"base_config":"ms3/base.json"}')
+    output=tmp_path/'receipt.json'
+    (overlay/'ms3'/'criterion_train.py').write_text(
+        'import argparse,json,pathlib\n'
+        'p=argparse.ArgumentParser();p.add_argument("--data");p.add_argument("--output");p.add_argument("--config")\n'
+        'a=p.parse_args();c=json.loads(pathlib.Path(a.config).read_text())\n'
+        'base=json.loads(pathlib.Path(c["base_config"]).read_text())\n'
+        'pathlib.Path(a.output).write_text(json.dumps({"data":a.data,"base":base,"module":__file__}))\n')
+    monkeypatch.chdir(old)
+    monkeypatch.setenv('PYTHONPATH',str(overlay))
+    monkeypatch.setattr(module,'__file__',str(overlay/'ms3'/'criterion_job.py'))
+    result=run_training_child(tmp_path/'data',output,config,30)
+    assert result.returncode==0
+    receipt=json.loads(output.read_text())
+    assert receipt['base']=={'pinned':True}
+    assert Path(receipt['module']).is_relative_to(overlay)

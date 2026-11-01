@@ -12,6 +12,13 @@ import urllib.request
 import uuid
 
 
+def run_training_child(data, output, config, timeout):
+    # Python -m puts cwd before PYTHONPATH: use the verified overlay as cwd.
+    return subprocess.run([sys.executable,'-m','ms3.criterion_train','--data',str(data),
+        '--output',str(output),'--config',str(config)],
+        cwd=Path(__file__).resolve().parents[1],timeout=timeout)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', required=True)
@@ -45,8 +52,7 @@ def main():
         (work/'experiment-config.json').write_text(json.dumps(config,indent=2))
         ledger = {'artifact_uri':f'gs://{bucket_name}/{prefix}','test_evaluated':False}
         try:
-            result = subprocess.run([sys.executable,'-m','ms3.criterion_train','--data',str(work/'data'),
-                '--output',str(work/'experiment'),'--config',args.config],
+            result = run_training_child(work/'data',work/'experiment',args.config,
                 timeout=min(config['child_timeout_seconds'],max(1,deadline-time.monotonic()-90)))
             ledger['child_exit_code'] = result.returncode
         except subprocess.TimeoutExpired:

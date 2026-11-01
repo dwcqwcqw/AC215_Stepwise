@@ -7,7 +7,7 @@ Completed local preparation:
 - Train-family 3-fold CV selected a TF-IDF + four-output Ridge baseline on 512 isolated training essays. Historical 128-example development MAE was 1.500 versus median 1.484375. No test or paid API calls were made for that baseline.
 - All 2,560 criterion encodings of the frozen 512/128 examples fit within 1,536 tokens (maximum 859). Inputs are invariant to targets and completion masks align with the score target.
 - Actual pinned Qwen3.5-0.8B, FP32 on MPS: three gradient steps changed 24 adapter tensors, kept the frozen base unchanged, and passed exact adapter save/load plus identical-logit comparison. The initial default SDPA evaluation aborted on MPS grouped-query attention; explicit eager attention passed. The diagnostic uses one training example, not a 16-example fit or an accuracy measurement.
-- 20 focused unit checks passed, including actually executing the embedded source-overlay bootstrap, digest rejection and enforcing the inherited child import path. The private repository is not fetched anonymously: the fixed source is embedded without GitHub credentials. Local check dependencies are separate from the unchanged cloud image.
+- 21 focused unit checks passed, including actually executing the embedded source-overlay bootstrap, digest rejection and launching a real child from an old-package working directory. The private repository is not fetched anonymously: the fixed source is embedded without GitHub credentials. Local check dependencies are separate from the unchanged cloud image.
 
 Registered cloud pilot:
 
@@ -23,3 +23,5 @@ Fresh reconciliation found 16 historical jobs terminal, including the actual 4B 
 Worker deadline 1,050 seconds; child at most 900 seconds with upload reserve; training deadline 780 seconds; platform timeout 1,200 seconds; no retries. Pending jobs are canceled after 600 seconds. Artifacts include actual predictions, fit results, adapter parameter changes, configuration, worker receipt and final SHA-256 manifest. A child exception/timeout causes a failed worker after artifact upload. No further job is automatic without another resource/budget reconciliation.
 
 Results will be appended after actual execution and artifact verification. W&B group: `ms3-criterion-pilot-20261102`.
+
+The first submitted job (`4622745533444784128`, source `9324300`) failed before importing the training module. Python's child `-m` search preferred the original image working directory over the new `PYTHONPATH`; the previous mocked bootstrap test did not exercise that subprocess resolution. The fix explicitly sets the actual training child working directory to the verified overlay root and adds a real subprocess regression check. The failed resource interval remains in every subsequent budget reconciliation. The corrected run has suffix `-r2`; this is one deliberate retry after identifying and testing the cause, not an automatic retry loop. See [startup-failure.json](startup-failure.json).
