@@ -1,0 +1,2 @@
+# Local CPU experiments; keep GPU training images unchanged.
+scikit-learn==1.9.1

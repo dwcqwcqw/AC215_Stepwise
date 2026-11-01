@@ -1,0 +1,11 @@
+{
+  "criterion_encodings": 2560,
+  "training_plus_validation_records": 640,
+  "maximum_length": 859,
+  "over_1536": 0,
+  "target_input_invariance_checked": true,
+  "target_mask_alignment_checked": true,
+  "invalid_score_parser_checked": true,
+  "unit_checks": 20,
+  "unit_command": "/opt/anaconda3/bin/python -m pytest -q tests/unit/test_ms3_criterion.py tests/unit/test_ms3_optimization_budget.py tests/unit/test_ms3_validation.py"
+}

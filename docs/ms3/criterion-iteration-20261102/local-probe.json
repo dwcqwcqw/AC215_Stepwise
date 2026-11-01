@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "device": "mps",
+  "precision": "float32",
+  "optimizer_steps": 3,
+  "losses": [
+    0.8820273876190186,
+    0.7045426964759827,
+    0.5227444171905518
+  ],
+  "loss_after_reload": 0.3524915277957916,
+  "changed_trainable_tensors": 24,
+  "trainable_parameters": 319488,
+  "frozen_base_unchanged": true,
+  "adapter_roundtrip_exact": true,
+  "reload_max_logit_difference": 0.0,
+  "elapsed_seconds": 30.28178145783022,
+  "new_cloud_spend_usd": 0,
+  "scope": "One training example / one criterion diagnostic; not 16-example fit or accuracy"
+}
