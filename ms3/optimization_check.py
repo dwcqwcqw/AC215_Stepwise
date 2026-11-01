@@ -75,10 +75,30 @@ def check():
     numeric = tokenizer.decode([t for t, w in supervised if w == 5])
     assert numeric == '6.06.54.09.0', numeric
     assert all(w == 0 for w, label in zip(feature['score_weights'], feature['labels']) if label == -100)
+    from .generation import batch_inputs, predict_batch
+    from .train import messages
+    probe_rows = [row, {**row, 'essay': row['essay'] * 4}]
+    original_padding = tokenizer.padding_side
+    batch = batch_inputs(tokenizer, probe_rows)
+    assert tokenizer.padding_side == original_padding
+    for i, example in enumerate(probe_rows):
+        single = tokenizer.apply_chat_template(messages(example), add_generation_prompt=True,
+            enable_thinking=False, return_dict=True)['input_ids']
+        assert batch['input_ids'][i][batch['attention_mask'][i].bool()].tolist() == single
+
+    class StubModel:
+        device = torch.device('cpu')
+        def generate(self, input_ids, attention_mask, **kwargs):
+            answer = tokenizer(json.dumps(row['labels']), add_special_tokens=False)['input_ids']
+            return torch.cat((input_ids, torch.tensor([answer] * len(input_ids))), dim=1)
+    results = predict_batch(StubModel(), tokenizer, probe_rows)
+    assert [p['prediction'] for p in results] == [row['labels']] * 2
     return {'weighted_loss_and_gradient_equivalence': 'passed',
             'weighted_accumulated_gradient_equivalence': 'passed',
             'actual_trainer_accumulation_equivalence': 'passed',
-            'pinned_tokenizer_numeric_span_check': 'passed'}
+            'pinned_tokenizer_numeric_span_check': 'passed',
+            'batched_left_padding_and_prompt_equivalence': 'passed',
+            'batched_output_extraction_check': 'passed'}
 
 
 if __name__ == '__main__':

@@ -9,6 +9,9 @@ The historical MS3 training entrypoint and test results remain reproducible. The
 - Shared settings: BF16 on one A100, rank 8/alpha 16, learning rate 0.00005, warmup 5%, effective batch 8, at most one epoch/64 attempted steps per variant.
 - A: q/v adapters and ordinary completion CE. B: change only adapter targeting to `all-linear`. C: keep B and change numeric score token weight from 1 to 5. Numeric weights apply to all four score values; JSON format retains weight 1. This remains categorical CE, not ordinal regression.
 - Each variant starts from the same pinned base model with seed reset. Historical FP16/lr=0.0002 results are context, not a clean control for A. A/B isolate coverage, B/C isolate weighting.
+- Validation generates batches of 8 with left padding. Every variant first records a serial-versus-batched probe on the first 8 validation rows. Small BF16 argmax differences are recorded, not silently asserted away; all three variants use the same batching protocol. Training remains right-padded with hardware batch 4.
+
+The first serial-validation trial (`79950515567329280`, W&B `6lbssjq3`) was stopped after observing about 65 seconds for the first 32 validation generations. It is excluded from the A/B/C comparison because repeated serial validation would risk the short-run deadline. Its resource usage remains in the next budget preflight. The batched rerun uses a new job and run group; it does not replace historical evidence.
 
 ## Monitoring and model selection
 
@@ -33,6 +36,7 @@ Existing MS3 resource permissions and the existing Secret Manager W&B credential
 - Microbatch accumulated gradients and the actual Transformers Trainer optimizer update match the full weighted objective.
 - The pinned tokenizer identifies all four numeric score spans correctly.
 - Both weighting configurations encode/collate all 512 training and 128 validation records without exclusion; prompt and padding weights are zero.
+- Batched prompt tokens after removing left padding equal serial prompt tokens; the original tokenizer padding setting is restored. A stub generation check verifies that decoded answers are sliced after the padded input width.
 
 The build repeats the numerical/tokenizer checks inside the pinned cloud image before GPU submission. Private runtime receipts and billed amounts are kept out of Git.
 

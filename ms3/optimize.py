@@ -12,6 +12,7 @@ from .data import CRITERIA
 from .train import read_rows, predict
 from .subset import select
 from .validation import CollapseMonitor, gate, records_digest, summarize, wandb_metrics
+from .generation import predict_batch
 
 
 VARIANTS = {
@@ -77,9 +78,13 @@ def main():
         try:
             with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
                 predictions = []
-                for index, row in enumerate(validation, 1):
-                    value = predict(model, tokenizer, row, base['max_length'])
-                    predictions.append({'id': row['id'], 'reference': row['labels'], **value})
+                size = config['generation_batch_size']
+                for start in range(0, len(validation), size):
+                    batch = validation[start:start + size]
+                    values = predict_batch(model, tokenizer, batch, base['max_length'])
+                    predictions.extend({'id': row['id'], 'reference': row['labels'], **value}
+                                       for row, value in zip(batch, values))
+                    index = start + len(batch)
                     if index % 32 == 0:
                         print(json.dumps({'event': 'validation_progress', 'variant': args.variant,
                             'phase': label, 'step': step, 'completed': index, 'total': len(validation)}), flush=True)
@@ -91,6 +96,19 @@ def main():
             model.train(was_training)
 
     try:
+        model.eval()
+        probe_rows = validation[:config['generation_batch_size']]
+        serial = [predict(model, tokenizer, r, base['max_length']) for r in probe_rows]
+        batched = predict_batch(model, tokenizer, probe_rows, base['max_length'])
+        probe = {'records': len(probe_rows),
+            'identical_score_objects': sum(a['prediction'] == b['prediction'] for a, b in zip(serial, batched)),
+            'serial_scores': [p['prediction'] for p in serial],
+            'batched_scores': [p['prediction'] for p in batched],
+            'scope': 'BF16 batched logits may change close argmax decisions; all A/B/C use the same batch protocol.'}
+        (output / 'generation-batch-probe.json').write_text(json.dumps(probe, indent=2))
+        run.summary.update(generation_batch_size=config['generation_batch_size'],
+                           generation_probe_identical_scores=probe['identical_score_objects'])
+        print(json.dumps({'event': 'generation_batch_probe', 'variant': args.variant, **probe}), flush=True)
         unadapted = generated('unadapted-validation', 0)
         median = {c: statistics.median(r['labels'][c] for r in rows) for c in CRITERIA}
         constant = summarize(validation, [median] * len(validation))
