@@ -62,7 +62,8 @@ def main():
     parser.add_argument('--max-steps',type=int,default=128)
     parser.add_argument('--timeout-seconds',type=int,default=1800)
     parser.add_argument('--microbatch-size',type=int,choices=[1,2],default=1)
-    parser.add_argument('--run-name',default='stepwise-ms3-encoder-local-20261102-r2')
+    parser.add_argument('--run-name',default='stepwise-ms3-encoder-local-20261102-r3')
+    parser.add_argument('--attention',choices=['eager','sdpa'],default='eager')
     args=parser.parse_args()
     if not 1<=args.max_steps<=128 or not 60<=args.timeout_seconds<=1800:
         raise ValueError('Use the registered bounded local experiment envelope')
@@ -90,7 +91,7 @@ def main():
         'loss':'Four equally weighted numeric mean squared errors',
         'encoder_learning_rate':1e-5,'head_learning_rate':1e-4,'weight_decay':.01,
         'physical_batch':args.microbatch_size,'accumulation':8//args.microbatch_size,
-        'effective_batch':8,'warmup_fraction':.1,'attention':'sdpa',
+        'effective_batch':8,'warmup_fraction':.1,'attention':args.attention,
         'padding':'Fixed length buckets; full text retained',
         'max_steps':args.max_steps,'timeout_seconds':args.timeout_seconds,'seed':215,
         'checkpoint_selection':'Historical development MAE only, no test predictions',
@@ -107,7 +108,7 @@ def main():
     base_config=AutoConfig.from_pretrained(MODEL,revision=REVISION,local_files_only=True)
     base_config.reference_compile=False
     encoder=AutoModel.from_pretrained(MODEL,revision=REVISION,config=base_config,
-        torch_dtype=torch.float32,attn_implementation='sdpa',local_files_only=True)
+        torch_dtype=torch.float32,attn_implementation=args.attention,local_files_only=True)
     model=build_scorer(encoder,estimator).to(args.device).eval()
     features=np.load(frozen/'features.npy')
     with torch.inference_mode():
@@ -115,7 +116,7 @@ def main():
         actual=model(batch,mask).detach().cpu().numpy()
     expected=estimator.predict(features[:2])
     initial_error=float(np.max(np.abs(actual-expected)))
-    if initial_error>2e-4:
+    if not np.isfinite(actual).all() or not np.isfinite(initial_error) or initial_error>2e-4:
         raise ValueError('Neural warm start does not reproduce the fitted frozen head')
     print(json.dumps({'event':'encoder_warm_start_verified','maximum_difference':initial_error}),flush=True)
     medians={c:statistics.median(r['labels'][c] for r in training) for c in CRITERIA}
@@ -134,7 +135,7 @@ def main():
         predictions=[dict(zip(CRITERIA,v.tolist())) for v in rounded(np.array(values))]
         metrics=summarize(validation,predictions)
         diag=diagnostics(validation,predictions)
-        eligible=all(v['dominant_fraction_valid']<.95 for v in metrics['prediction_distribution'].values())
+        eligible=metrics['completion_rate']==1 and all(v['dominant_fraction_valid']<.95 for v in metrics['prediction_distribution'].values())
         eligible &= not (diag['reference_identical_four_traits']/len(validation)<.2 and diag['identical_four_trait_predictions']/len(validation)>.8)
         entry={'step':step,'metrics':metrics,'diagnostics':diag,'eligible':bool(eligible)}
         history.append(entry)
@@ -159,7 +160,7 @@ def main():
         initial_rows=json.loads((output/'validation-0-predictions.json').read_text())
         initial_raw=np.array([[r['raw_prediction'][c] for c in CRITERIA] for r in initial_rows])
         full_initial_error=float(np.abs(initial_raw-estimator.predict(features[len(training):])).max())
-        if full_initial_error>2e-4:
+        if not np.isfinite(full_initial_error) or full_initial_error>2e-4:
             raise ValueError('Full neural warm start differs from the frozen-head scores')
         model.encoder.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
         optimizer=torch.optim.AdamW([
@@ -207,7 +208,8 @@ def main():
             reloaded=model(batch,mask).detach().cpu().numpy()
         previous=np.array([[r['raw_prediction'][c] for c in CRITERIA] for r in saved[:2]])
         reload_error=float(np.abs(reloaded-previous).max())
-        if reload_error>2e-4:raise ValueError('Reloaded numeric checkpoint differs')
+        if not np.isfinite(reloaded).all() or not np.isfinite(reload_error) or reload_error>2e-4:
+            raise ValueError('Reloaded numeric checkpoint differs')
         receipt={'status':'completed','config':config,'initial':initial,'median':median,'best':best,
             'attempted_steps':len(losses),'losses':losses,'stopping':stop_reason,
             'initial_head_max_difference':initial_error,'full_initial_max_difference':full_initial_error,

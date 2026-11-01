@@ -18,6 +18,8 @@ def text_input(row):
 
 def rounded(values):
     import numpy as np
+    if not np.isfinite(values).all():
+        raise ValueError('Cannot round nonfinite numeric scores')
     return np.floor(np.clip(values, 0, 9) * 2 + .5) / 2
 
 
