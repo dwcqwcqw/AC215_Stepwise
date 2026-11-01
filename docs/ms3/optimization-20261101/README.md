@@ -13,6 +13,8 @@ The historical MS3 training entrypoint and test results remain reproducible. The
 
 The first serial-validation trial (`79950515567329280`, W&B `6lbssjq3`) was stopped after observing about 65 seconds for the first 32 validation generations. It is excluded from the A/B/C comparison because repeated serial validation would risk the short-run deadline. Its resource usage remains in the next budget preflight. The batched rerun uses a new job and run group; it does not replace historical evidence.
 
+The first batched worker (`2684719950047739904`) completed its generation probe, then failed before training because a new `run.summary.update` call incorrectly supplied keyword arguments. The parent worker uploaded artifacts and exited successfully, but its experiment ledger correctly records A exit code 1 and no B/C runs; platform success must not be mistaken for a completed experiment. The corrected calls now live in `experiment_tracking.py` and are exercised by the real pinned W&B SDK in offline mode, locally and during the build. Its initial GPU probe produced identical serial/batched score objects on 7/8 rows, so batching is explicitly treated as a common evaluation protocol, not claimed to be bit-identical to serial inference.
+
 ## Monitoring and model selection
 
 At initialization evaluate the unadapted model and the training-label median baseline on the same validation records. Every 32 steps record teacher-forced loss, generated four-criterion MAE, exact half-band prediction counts, reference-band errors, valid-output rate and equal-family MAE. W&B contains aggregate metrics/tables, not essay text.
@@ -37,6 +39,7 @@ Existing MS3 resource permissions and the existing Secret Manager W&B credential
 - The pinned tokenizer identifies all four numeric score spans correctly.
 - Both weighting configurations encode/collate all 512 training and 128 validation records without exclusion; prompt and padding weights are zero.
 - Batched prompt tokens after removing left padding equal serial prompt tokens; the original tokenizer padding setting is restored. A stub generation check verifies that decoded answers are sliced after the padded input width.
+- Real W&B 0.31.0 offline integration checks exercise the same summary updates, scalar metrics, all four band-error Tables, and final quality-gate summary used by the GPU job, without credentials or external syncing.
 
 The build repeats the numerical/tokenizer checks inside the pinned cloud image before GPU submission. Private runtime receipts and billed amounts are kept out of Git.
 

@@ -1,6 +1,6 @@
 {
   "base_config": "ms3/config-subset.json",
-  "experiment_group": "ms3-optimization-20261101-batched",
+  "experiment_group": "ms3-optimization-20261101-batched-v2",
   "generation_batch_size": 8,
   "seed": 215,
   "train_limit": 512,

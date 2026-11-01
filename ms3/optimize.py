@@ -13,6 +13,7 @@ from .train import read_rows, predict
 from .subset import select
 from .validation import CollapseMonitor, gate, records_digest, summarize, wandb_metrics
 from .generation import predict_batch
+from .experiment_tracking import record_probe, record_validation, record_final
 
 
 VARIANTS = {
@@ -106,8 +107,7 @@ def main():
             'batched_scores': [p['prediction'] for p in batched],
             'scope': 'BF16 batched logits may change close argmax decisions; all A/B/C use the same batch protocol.'}
         (output / 'generation-batch-probe.json').write_text(json.dumps(probe, indent=2))
-        run.summary.update(generation_batch_size=config['generation_batch_size'],
-                           generation_probe_identical_scores=probe['identical_score_objects'])
+        record_probe(run, config, probe)
         print(json.dumps({'event': 'generation_batch_probe', 'variant': args.variant, **probe}), flush=True)
         unadapted = generated('unadapted-validation', 0)
         median = {c: statistics.median(r['labels'][c] for r in rows) for c in CRITERIA}
@@ -150,15 +150,7 @@ def main():
                     model.save_pretrained(output / 'best-adapter')
                     tokenizer.save_pretrained(output / 'best-adapter')
                 (output / 'validation-history.json').write_text(json.dumps(history, indent=2))
-                run.log({'train/global_step': state.global_step, **wandb_metrics(metrics),
-                         'generated_validation/gate_passed': int(quality['passed']),
-                         'generated_validation/collapse_alarm': int(bool(collapse))})
-                for c in CRITERIA:
-                    run.log({'train/global_step': state.global_step,
-                        f'generated_validation/{c}/reference_band_errors': wandb.Table(
-                            columns=['reference_band', 'n', 'mae'], data=[
-                                [float(b), v['n'], v['mae_with_invalid_penalty']]
-                                for b, v in metrics['by_reference_band'][c].items()])})
+                record_validation(run, state.global_step, metrics, quality, collapse)
                 print(json.dumps({'event': 'generated_validation', 'variant': args.variant,
                     'step': state.global_step, 'selection_mae': metrics['selection_mae'],
                     'distribution': metrics['prediction_distribution'], 'quality_gate': quality,
@@ -196,9 +188,7 @@ def main():
             'test_split_used_for_generation': False,
             'selection_scope': 'Validation-only exploratory pilot; not final test or examiner accuracy.'}
         (output / 'receipt.json').write_text(json.dumps(receipt, indent=2, allow_nan=False))
-        run.summary.update({'best_validation_mae': best['selection_mae'] if best['step'] is not None else None,
-            'quality_gate_passed': best.get('quality_gate', {}).get('passed', False),
-            'best_step': best['step'], 'stop_reason': stopping['reason'], 'adapted_decoder_layers': len(blocks)})
+        record_final(run, best, stopping, blocks)
         print(json.dumps({'event': 'variant_completed', 'variant': args.variant,
                          'best_step': best['step'], 'quality_gate': best.get('quality_gate'),
                          'wandb_url': run.url}), flush=True)
