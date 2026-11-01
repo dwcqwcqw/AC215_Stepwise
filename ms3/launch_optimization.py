@@ -18,6 +18,19 @@ TERMINAL = {'JOB_STATE_SUCCEEDED', 'JOB_STATE_FAILED', 'JOB_STATE_CANCELLED', 'J
 NEW_RESERVATION = 13.
 
 
+def config_bootstrap(config, output_uri):
+    """Use a versioned config with an already-tested immutable training image."""
+    serialized = json.dumps(config, sort_keys=True)
+    return (
+        'import json,pathlib,runpy,sys,tempfile\n'
+        "with tempfile.TemporaryDirectory(prefix='ms3-config-') as directory:\n"
+        " p=pathlib.Path(directory)/'experiment.json'\n"
+        f' p.write_text({serialized!r})\n'
+        f" sys.argv=['ms3.optimize_job','--output-uri',{output_uri!r},'--config',str(p)]\n"
+        " runpy.run_module('ms3.optimize_job',run_name='__main__')\n"
+    )
+
+
 def collect_jobs():
     jobs = []
     for region in ('us-east1', 'us-west1', 'us-central1'):
@@ -83,6 +96,8 @@ def main():
     parser.add_argument('--build', required=True)
     parser.add_argument('--budget-review', required=True)
     parser.add_argument('--config', default='ms3/optimization.json')
+    parser.add_argument('--embed-config', action='store_true',
+                        help='Pass this config to a previously tested immutable image without rebuilding it')
     parser.add_argument('--preflight-only', action='store_true')
     args = parser.parse_args()
     config_path = Path(args.config)
@@ -124,6 +139,11 @@ def main():
                         {'name': 'WANDB_SECRET_RESOURCE', 'value': f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1'},
                         {'name': 'MS3_RUN_NAME', 'value': args.run},
                         {'name': 'MS3_TRAIN_IMAGE', 'value': image_uri}, *GPU_ENV]}}]}}
+    if args.embed_config:
+        container = payload['jobSpec']['workerPoolSpecs'][0]['containerSpec']
+        container['command'] = ['python', '-c']
+        container['args'] = [config_bootstrap(json.loads(config_path.read_text()),
+            f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/{args.run}')]
     (root / 'job-request.json').write_text(json.dumps(payload, indent=2))
     job = api(parent, payload)
     print(json.dumps({'job': job['name'], 'state': job['state']}), flush=True)
