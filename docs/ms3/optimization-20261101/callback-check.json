@@ -1,0 +1,5 @@
+{
+  "actual_trainer_callback_and_offline_wandb": "passed",
+  "best_adapter_saved_before_collapse": "passed",
+  "consecutive_collapse_early_stop": "passed"
+}

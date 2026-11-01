@@ -5,6 +5,8 @@ steps:
     args: ['run', '--rm', '--entrypoint', 'python', '${_IMAGE}', '-m', 'ms3.optimization_check']
   - name: gcr.io/cloud-builders/docker
     args: ['run', '--rm', '--entrypoint', 'python', '${_IMAGE}', '-m', 'ms3.tracking_check']
+  - name: gcr.io/cloud-builders/docker
+    args: ['run', '--rm', '--entrypoint', 'python', '${_IMAGE}', '-m', 'ms3.callback_check']
 images: ['${_IMAGE}']
 options:
   logging: CLOUD_LOGGING_ONLY

@@ -40,6 +40,7 @@ Existing MS3 resource permissions and the existing Secret Manager W&B credential
 - Both weighting configurations encode/collate all 512 training and 128 validation records without exclusion; prompt and padding weights are zero.
 - Batched prompt tokens after removing left padding equal serial prompt tokens; the original tokenizer padding setting is restored. A stub generation check verifies that decoded answers are sliced after the padded input width.
 - Real W&B 0.31.0 offline integration checks exercise the same summary updates, scalar metrics, all four band-error Tables, and final quality-gate summary used by the GPU job, without credentials or external syncing.
+- An additional tiny CPU LoRA Trainer runs the actual `GenerationValidation` class extracted from `optimize.py`, with real offline W&B: it saves the passing step-1 adapter, rejects collapsed later checkpoints, and stops at step 3 after two consecutive collapse checks rather than reaching the planned step 4.
 
 The build repeats the numerical/tokenizer checks inside the pinned cloud image before GPU submission. Private runtime receipts and billed amounts are kept out of Git.
 
