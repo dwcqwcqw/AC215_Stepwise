@@ -7,7 +7,7 @@ Completed local preparation:
 - Train-family 3-fold CV selected a TF-IDF + four-output Ridge baseline on 512 isolated training essays. Historical 128-example development MAE was 1.500 versus median 1.484375. No test or paid API calls were made for that baseline.
 - All 2,560 criterion encodings of the frozen 512/128 examples fit within 1,536 tokens (maximum 859). Inputs are invariant to targets and completion masks align with the score target.
 - Actual pinned Qwen3.5-0.8B, FP32 on MPS: three gradient steps changed 24 adapter tensors, kept the frozen base unchanged, and passed exact adapter save/load plus identical-logit comparison. The initial default SDPA evaluation aborted on MPS grouped-query attention; explicit eager attention passed. The diagnostic uses one training example, not a 16-example fit or an accuracy measurement.
-- 20 focused unit checks passed, including actually executing the source-overlay bootstrap with mocked downloads, digest rejection and enforcing the inherited child import path. Local check dependencies are separate from the unchanged cloud image.
+- 20 focused unit checks passed, including actually executing the embedded source-overlay bootstrap, digest rejection and enforcing the inherited child import path. The private repository is not fetched anonymously: the fixed source is embedded without GitHub credentials. Local check dependencies are separate from the unchanged cloud image.
 
 Registered cloud pilot:
 

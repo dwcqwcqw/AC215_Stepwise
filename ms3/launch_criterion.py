@@ -1,6 +1,8 @@
 """One finite criterion pilot; reuse scoped identity/image and keep cumulative USD50."""
 import argparse
+import base64
 from datetime import datetime, timezone
+import gzip
 import hashlib
 import json
 import math
@@ -8,7 +10,6 @@ from pathlib import Path
 import re
 import time
 import urllib.parse
-import urllib.request
 
 from ms3.launch_optimization import collect_jobs, prior_cost, TERMINAL
 from ms3.launch_pilot import api, PROJECT, PROJECT_NUMBER, GPU_ENV
@@ -16,16 +17,19 @@ from ms3.launch_pilot import api, PROJECT, PROJECT_NUMBER, GPU_ENV
 FILES = ('criterion_scoring.py','criterion_train.py','criterion_job.py')
 
 
-def bootstrap(config, commit, hashes, output_uri):
-    if not re.fullmatch('[0-9a-f]{40}',commit) or set(hashes) != set(FILES):
+def bootstrap(config, commit, hashes, output_uri, sources):
+    if not re.fullmatch('[0-9a-f]{40}',commit) or set(hashes) != set(FILES) or set(sources)!=set(FILES):
         raise ValueError('Require pinned source and exactly the registered overlay files')
+    payload=base64.b64encode(gzip.compress(json.dumps({
+        name:base64.b64encode(raw).decode() for name,raw in sources.items()}).encode())).decode()
     return (
-        'import os,pathlib,tempfile,shutil,hashlib,urllib.request,sys,runpy,importlib.util\n'
+        'import os,pathlib,tempfile,shutil,hashlib,base64,gzip,json,sys,runpy,importlib.util\n'
         "root=pathlib.Path(tempfile.mkdtemp(prefix='ms3-criterion-code-'))\n"
         "original=pathlib.Path(importlib.util.find_spec('ms3').origin).parent\n"
         "shutil.copytree(original,root/'ms3',ignore=shutil.ignore_patterns('__pycache__'))\n"
+        f'sources=json.loads(gzip.decompress(base64.b64decode({payload!r})))\n'
         f'for name,expected in {hashes!r}.items():\n'
-        f" with urllib.request.urlopen('https://raw.githubusercontent.com/dwcqwcqw/AC215_Stepwise/{commit}/ms3/'+name,timeout=60) as response: raw=response.read()\n"
+        ' raw=base64.b64decode(sources[name])\n'
         " if hashlib.sha256(raw).hexdigest()!=expected: raise ValueError('Source digest differs')\n"
         " (root/'ms3'/name).write_bytes(raw)\n"
         f"(root/'experiment.json').write_text({json.dumps(config,sort_keys=True)!r})\n"
@@ -60,13 +64,10 @@ def main():
     args=parser.parse_args()
     if not re.fullmatch('[0-9a-f]{40}',args.commit):
         raise ValueError('Require a full source commit')
-    base='https://raw.githubusercontent.com/dwcqwcqw/AC215_Stepwise/'+args.commit+'/ms3/'
-    with urllib.request.urlopen(base+'criterion-pilot.json',timeout=60) as response:
-        config=json.load(response)
-    hashes={}
-    for name in FILES:
-        with urllib.request.urlopen(base+name,timeout=60) as response:
-            hashes[name]=hashlib.sha256(response.read()).hexdigest()
+    base=Path(__file__).resolve().parent
+    config=json.loads((base/'criterion-pilot.json').read_text())
+    sources={name:(base/name).read_bytes() for name in FILES}
+    hashes={name:hashlib.sha256(raw).hexdigest() for name,raw in sources.items()}
     root=Path('runtime/ms3')/config['run_name']
     root.mkdir(parents=True,exist_ok=True)
     parent=f'https://us-central1-aiplatform.googleapis.com/v1/projects/{PROJECT}/locations/us-central1/customJobs'
@@ -93,7 +94,7 @@ def main():
             'workerPoolSpecs':[{'machineSpec':{'machineType':'a2-highgpu-1g','acceleratorType':'NVIDIA_TESLA_A100',
                 'acceleratorCount':1},'replicaCount':'1','containerSpec':{'imageUri':image_uri,
                 'command':['python','-c'],'args':[bootstrap(config,args.commit,hashes,
-                    f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/'+config['run_name'])],
+                    f'gs://stepwise-ms3-output-{PROJECT_NUMBER}/'+config['run_name'],sources)],
                 'env':[{'name':'WANDB_ENTITY','value':'bel472-kkr'},
                     {'name':'WANDB_SECRET_RESOURCE','value':f'projects/{PROJECT_NUMBER}/secrets/stepwise-ms3-wandb/versions/1'},
                     {'name':'MS3_TRAIN_IMAGE','value':image_uri},*GPU_ENV]}}]}}

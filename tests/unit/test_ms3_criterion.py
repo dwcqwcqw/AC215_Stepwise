@@ -57,8 +57,6 @@ def test_actual_overlay_bootstrap_enforces_source_hash_and_child_import_path(tmp
     captured={}
     argv,path=sys.argv,list(sys.path)
     monkeypatch.setenv('PYTHONPATH','existing')
-    def remote(url,timeout):
-        return io.BytesIO(raw[url.rsplit('/',1)[-1]])
     def worker(module,run_name):
         captured['module']=module
         captured['config']=json.loads(Path(sys.argv[2]).read_text())
@@ -66,12 +64,12 @@ def test_actual_overlay_bootstrap_enforces_source_hash_and_child_import_path(tmp
         assert os.environ['PYTHONPATH'].startswith(str(captured['root'])+os.pathsep)
         assert all((captured['root']/'ms3'/name).read_bytes()==value for name,value in raw.items())
     try:
-        with patch('urllib.request.urlopen',side_effect=remote),patch('runpy.run_module',side_effect=worker):
-            exec(bootstrap(config,'a'*40,hashes,'gs://fixture/run'),{})
+        with patch('urllib.request.urlopen',side_effect=AssertionError('No remote source download')),patch('runpy.run_module',side_effect=worker):
+            exec(bootstrap(config,'a'*40,hashes,'gs://fixture/run',raw),{})
         assert captured['module']=='ms3.criterion_job' and captured['config']==config
         bad=dict(hashes);bad[FILES[0]]='0'*64
-        with patch('urllib.request.urlopen',side_effect=remote),pytest.raises(ValueError,match='Source digest'):
-            exec(bootstrap(config,'a'*40,bad,'gs://fixture/run'),{})
+        with pytest.raises(ValueError,match='Source digest'):
+            exec(bootstrap(config,'a'*40,bad,'gs://fixture/run',raw),{})
     finally:
         import shutil
         if 'root' in captured:
