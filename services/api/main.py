@@ -94,12 +94,14 @@ def feedback(request:EssayRequest):
     try:
         result=assess_request(request.prompt,request.essay)
         return {'mode':'live_model_assessment',**result,'notice':result['summary'],'latency_ms':round((time.monotonic()-started)*1000)}
-    except ModelUnavailable as error:raise HTTPException(503,str(error)) from error
+    except ResearchInputTooLong as error:raise HTTPException(422,str(error)) from error
+    except (ModelUnavailable,ResearchModelUnavailable) as error:raise HTTPException(503,str(error)) from error
     except Exception as error:raise HTTPException(503,'Assessment evidence could not be validated; inspect the official rubric pipeline.') from error
 @app.post('/api/model-essay')
 def model_essay(request:ModelEssayRequest):
     try:return generate_request(request.model_dump())
-    except ModelUnavailable as error:raise HTTPException(503,str(error)) from error
+    except ResearchInputTooLong as error:raise HTTPException(422,str(error)) from error
+    except (ModelUnavailable,ResearchModelUnavailable) as error:raise HTTPException(503,str(error)) from error
     except Exception as error:raise HTTPException(503,'Model essay feedback evidence could not be validated; please retry.') from error
 
 STREAM_HEADERS={'Cache-Control':'no-store, no-transform','X-Accel-Buffering':'no'}

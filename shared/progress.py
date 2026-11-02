@@ -5,6 +5,7 @@ import queue
 import threading
 import time
 from shared.gemini import ModelUnavailable, request_budget
+from shared.research_scorer import ResearchInputTooLong,ResearchModelUnavailable
 
 logger=logging.getLogger(__name__)
 
@@ -18,7 +19,7 @@ def events(operation, heartbeat_seconds=10):
         try:
             with request_budget(emit):result=operation(emit)
             if not disconnected.is_set():updates.put({'type':'result','result':result,'elapsed_ms':round((time.monotonic()-started)*1000)})
-        except ModelUnavailable as error:
+        except (ModelUnavailable,ResearchInputTooLong,ResearchModelUnavailable) as error:
             if not disconnected.is_set():updates.put({'type':'error','detail':str(error)})
         except Exception:
             # Exception values can include learner text; keep them out of logs/events.

@@ -26,3 +26,5 @@ public/
 .vercel
 .env*
 .chart-data-*/
+
+.ms3-numeric-serving-model/

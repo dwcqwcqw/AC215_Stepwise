@@ -1,0 +1,23 @@
+{
+  "registered_at_utc": "2026-11-02T15:03:36.187225+00:00",
+  "reason": "Actual frozen validation selects different Ridge strengths by trait (TR/LR1000,CC/GRA10000); the registered single1000 warm-start starts at1.30712890625 versus the selected-head1.29296875. Add one equivalent selected-per-trait warm-start adapter control before any current-test error is read; preserve the original adapter run.",
+  "finite_final_qwen_candidates": [
+    "Qwen1024 selected frozen heads",
+    "Original single-CV-best warm-start adapter best0/16/32",
+    "Exactly equivalent four-selected-head warm-start adapter best0/16/32"
+  ],
+  "new_adapter_steps_max": 32,
+  "new_adapter_lr": 2e-06,
+  "new_head_lr": 1e-05,
+  "new_cloud_gpu_spend_usd": 0,
+  "unchanged": "Same data,FP32,last full-attention q/v rank8,SmoothL1,effective batch8,seed215,development-only checkpoint selection. One final development-selected Qwen test inference; two selected model comparisons still share the original32control.",
+  "current_test_error_values_read": false,
+  "selection": "Lowest development MAE; frozen wins ties; no selected step0 claimed as encoder fine-tuning.",
+  "source_sha256": {
+    "ms3/qwen_evaluate.py": "72c67f3e17a7042eb01274bb83055031e7c0c921e60ca08e9a045efdffb0fe67",
+    "ms3/qwen_head_init.py": "67acc579c68ed146c1ca7e91cc9c716b9922ba1ba80ca9faf370dcf19a8f7971",
+    "ms3/qwen_numeric.py": "07ab3dbfa907f4c77ad32450c590188ba5900310cf72aecffac6da189d977a1a"
+  },
+  "head_equivalence_check": "Raw max difference <=1e-5 and exact equality of all256 rounded four-criterion predictions",
+  "strict_eligibility": "All256 validation outputs finite/complete; no criterion95%constant; verify saved best adapter has a nonzero effective delta from its known zero-B initialization before calling it selected encoder fine-tuning."
+}

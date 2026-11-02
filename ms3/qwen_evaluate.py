@@ -14,25 +14,78 @@ from .qwen_numeric import MODEL,REVISION
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def adapter_update_proof(config,weights):
+    import numpy as np
+    if config.get('init_lora_weights') is not True:
+        raise ValueError('Require verified zero-B LoRA initialization')
+    if not all(np.isfinite(v).all() for v in weights.values()):raise ValueError('Nonfinite selected adapter')
+    norms={}
+    for name,a in weights.items():
+        if '.lora_A.' not in name:continue
+        b=weights[name.replace('.lora_A.','.lora_B.')]
+        # ||BA||_F without materializing a large dense base-weight matrix.
+        a,b=a.astype('float64'),b.astype('float64')
+        norm2=float(np.sum((b.T@b)*(a@a.T).T))
+        norms[name.split('.lora_A.')[0]]=max(0.,norm2)**.5*config['lora_alpha']/config['r']
+    if not norms:raise ValueError('No selected Qwen LoRA matrices found')
+    return {'zero_B_initialization_verified':True,'selected_effective_delta_norms':norms,
+            'selected_encoder_update_present':any(v>0 for v in norms.values())}
+
+
+def fine_diagnostics(root,fine,result):
+    import numpy as np
+    from safetensors.numpy import load_file
+    from .local_baseline import rounded
+    rows=load_rows(root/'data/validation.jsonl')
+    if records_digest(rows)!=result['validation_records_sha256']:raise ValueError('Fine validation rows changed')
+    raw=np.load(fine/'best-validation-raw.npy')
+    if raw.shape!=(len(rows),4):raise ValueError('Incomplete selected-checkpoint validation')
+    metrics=summarize(rows,[dict(zip(CRITERIA,v.tolist())) for v in rounded(raw)])
+    if metrics['selection_mae']!=result['best']['mae']:raise ValueError('Selected checkpoint and development score differ')
+    proof=adapter_update_proof(json.loads((fine/'adapter/adapter_config.json').read_text()),
+                               load_file(str(fine/'adapter/adapter_model.safetensors')))
+    actual=(result['best']['step']>0 and proof['selected_encoder_update_present'])
+    if result['reload_maximum_difference']>2e-4 or not result['frozen_probes_unchanged']:
+        raise ValueError('Selected Qwen checkpoint reload/base invariants failed')
+    return metrics,actual,proof
+
+
+def eligible(metrics):
+    return metrics.get('completion_rate')==1 and len(metrics.get('prediction_distribution',{}))==4 and all(
+        d['dominant_fraction_valid']<.95 for d in metrics['prediction_distribution'].values())
+
+
 def freeze(root):
     output=root/'qwen-comparison';output.mkdir(exist_ok=True)
     target=output/'candidate-freeze.json'
     if target.exists():raise ValueError('Qwen candidate already frozen')
-    frozen=root/'qwen-numeric-1024';fine=root/'qwen-numeric-1024-finetune'
+    frozen=root/'qwen-numeric-1024'
     initial=json.loads((frozen/'receipt.json').read_text())
     if initial['status']!='completed':raise ValueError('Qwen frozen head incomplete')
-    candidates=[{'name':frozen.name,'mae':initial['validation']['selection_mae'],'actual_finetune':False}]
-    if (fine/'receipt.json').exists():
-        result=json.loads((fine/'receipt.json').read_text())
-        if result['status']=='completed':
-            candidates.append({'name':fine.name,'mae':result['best']['mae'],
-                               'actual_finetune':result['actual_encoder_finetune_selected']})
-    elif not (fine/'failure.json').exists():
-        raise ValueError('Registered adapter experiment has not completed or recorded failure')
-    chosen=min(candidates,key=lambda c:(c['mae'],c['actual_finetune']))
-    files=[frozen/'receipt.json']
-    if chosen['actual_finetune']:
-        files += [fine/'receipt.json',fine/'adapter/adapter_config.json',fine/'adapter/adapter_model.safetensors',fine/'head.safetensors',frozen/'head.joblib']
+    diagnostics={frozen.name:{'validation':initial['validation']}}
+    candidates=[{'name':frozen.name,'mae':initial['validation']['selection_mae'],'actual_finetune':False,'eligible':eligible(initial['validation'])}]
+    for fine_name in ['qwen-numeric-1024-finetune','qwen-numeric-1024-selected-finetune','qwen-numeric-1024-lr2e-4-finetune']:
+        fine=root/fine_name
+        if (fine/'receipt.json').exists():
+            result=json.loads((fine/'receipt.json').read_text())
+            if result['status']=='completed':
+                warm=Path(result['frozen_source'])
+                if warm.resolve().parent!=root.resolve() or warm.name not in ['qwen-numeric-1024','qwen-numeric-1024-selected-head']:
+                    raise ValueError('Adapter warm-start source is outside registered data')
+                metrics,actual,proof=fine_diagnostics(root,fine,result)
+                diagnostics[fine.name]={'validation':metrics,'selected_adapter_proof':proof}
+                candidates.append({'name':fine.name,'mae':result['best']['mae'],
+                    'actual_finetune':actual,'warm_source':warm.name,'eligible':eligible(metrics)})
+        elif not (fine/'failure.json').exists():
+            raise ValueError('Registered adapter experiment has not completed or recorded failure')
+    valid=[c for c in candidates if c['eligible']]
+    if not valid:raise ValueError('No complete noncollapsed Qwen candidate')
+    chosen=min(valid,key=lambda c:(c['mae'],c['actual_finetune']))
+    (output/'development-diagnostics.json').write_text(json.dumps(diagnostics,indent=2)+'\n')
+    files=[frozen/'receipt.json',output/'development-diagnostics.json']
+    if chosen['name'].endswith('-finetune'):
+        fine=root/chosen['name'];warm=root/chosen['warm_source']
+        files += [fine/'receipt.json',fine/'adapter/adapter_config.json',fine/'adapter/adapter_model.safetensors',fine/'head.safetensors',warm/'head.joblib',warm/'receipt.json']
     else:files += [frozen/'models.joblib']
     result={'frozen_at_utc':datetime.now(timezone.utc).isoformat(),'model':MODEL,'revision':REVISION,
         'selected':chosen,'all_candidates':candidates,'selection':'Lowest development MAE, frozen wins ties; no held-out errors read',
@@ -71,10 +124,10 @@ def predict(root,device):
     if target.exists():raise ValueError('Do not repeat Qwen held-out inference')
     freeze,rows=load_freeze(root)
     tokenizer,base=load_base(device)
-    if freeze['actual_encoder_finetune_selected']:
+    if freeze['selected']['name'].endswith('-finetune'):
         fine=root/freeze['selected']['name']
         base=PeftModel.from_pretrained(base,fine/'adapter',local_files_only=True).eval()
-        scorer=build_numeric_scorer(base,joblib.load(root/'qwen-numeric-1024/head.joblib')).to(device)
+        scorer=build_numeric_scorer(base,joblib.load(root/freeze['selected']['warm_source']/'head.joblib')).to(device)
         scorer.load_state_dict(load_file(str(fine/'head.safetensors')),strict=False);scorer.eval()
         values=[]
         with torch.inference_mode():
@@ -83,7 +136,21 @@ def predict(root,device):
                 values.append(scorer(batch,mask).detach().cpu().numpy()[0])
         raw=np.stack(values)
     else:
-        features=extract(base,tokenizer,rows,device)
+        # The pilot was already extracting before the fixed-bucket resource
+        # amendment. Preserve its exact dynamic-padding inference for this
+        # frozen-head candidate, while adapter checkpoints use their checked
+        # fixed-bucket recipe. A step0 adapter is still an adapter-format file.
+        from .qwen_numeric import score_text,pooled_features,MAX_LENGTH
+        values=[]
+        with torch.inference_mode():
+            for row in rows:
+                text,boundary=score_text(row)
+                batch=tokenizer([text],padding=True,truncation=False,return_offsets_mapping=True,return_tensors='pt')
+                if batch['input_ids'].shape[1]>MAX_LENGTH:raise ValueError('Frozen Qwen input exceeds full context')
+                offsets=batch.pop('offset_mapping')
+                mask=torch.tensor([[(end>start and end>boundary) for start,end in offsets[0].tolist()]],device=device)
+                values.append(pooled_features(base,batch.to(device),mask).detach().cpu().numpy()[0])
+        features=np.stack(values)
         heads=joblib.load(root/'qwen-numeric-1024/models.joblib')
         raw=np.column_stack([heads['heads'][a].predict(features)[:,i] for i,a in enumerate(heads['selected'])])
     predictions=[dict(zip(CRITERIA,v.tolist())) for v in rounded(raw)]

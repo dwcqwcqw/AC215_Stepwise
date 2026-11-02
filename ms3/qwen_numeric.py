@@ -196,8 +196,8 @@ def finetune_stage(args,output):
     before={n:p.detach().cpu().clone() for n,p in scorer.named_parameters() if p.requires_grad}
     frozen_probe={n:hashlib.sha256(p.detach().cpu().numpy().tobytes()).hexdigest()
         for n,p in list(scorer.named_parameters())[:4] if not p.requires_grad}
-    optimizer=torch.optim.AdamW([{'params':[p for p in base.parameters() if p.requires_grad],'lr':2e-6},
-                                 {'params':scorer.head.parameters(),'lr':1e-5}],weight_decay=.01)
+    optimizer=torch.optim.AdamW([{'params':[p for p in base.parameters() if p.requires_grad],'lr':args.adapter_lr},
+                                 {'params':scorer.head.parameters(),'lr':args.head_lr}],weight_decay=.01)
     history=[]; best=None; bad=0
     def evaluate(step):
         nonlocal best,bad
@@ -271,7 +271,7 @@ def finetune_stage(args,output):
         'elapsed_seconds':time.monotonic()-started,'training_records_sha256':records_digest(training),
         'validation_records_sha256':records_digest(validation),'frozen_source':str(frozen),'adapter_scope':'last full-attention block q_proj/v_proj',
         'adapter_target_regex':target_regex,'trainable_parameters':sum(v.numel() for v in before.values()),
-        'scorer_format':'qwen-numeric-v1','source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+        'scorer_format':'qwen-numeric-v1','adapter_learning_rate':args.adapter_lr,'head_learning_rate':args.head_lr,'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     (output/'receipt.json').write_text(json.dumps(result,indent=2)+'\n')
     return result
 
@@ -288,9 +288,13 @@ def main():
     p.add_argument('--max-steps',type=int,default=32)
     p.add_argument('--timeout-seconds',type=int,default=1800)
     p.add_argument('--batch-size',type=int,default=1)
+    p.add_argument('--adapter-lr',type=float,default=2e-6)
+    p.add_argument('--head-lr',type=float,default=1e-5)
     args=p.parse_args()
     if not 1<=args.max_steps<=32 or not 60<=args.timeout_seconds<=1800 or not 1<=args.batch_size<=4:
         raise ValueError('Outside the registered small experiment')
+    if not 1e-6<=args.adapter_lr<=2e-4 or not 1e-6<=args.head_lr<=1e-4:
+        raise ValueError('Outside the registered learning-rate control envelope')
     output=Path(args.output);output.mkdir(parents=True,exist_ok=False)
     if args.stage=='probe':
         rows=check_rows(Path(args.data),args.train_split)[:4]
@@ -302,9 +306,9 @@ def main():
     else:
         import wandb
         run=wandb.init(project='stepwise-ms3',entity='bel472-kkr',mode='offline',dir=str(output),
-            name='qwen-numeric-'+args.stage+'-'+args.train_split,group='ms3-writing9-diverse-qwen-20261102',
+            name='qwen-numeric-'+args.stage+'-'+args.train_split+('-lr'+format(args.adapter_lr,'.0e') if args.stage=='finetune' else ''),group='ms3-writing9-diverse-qwen-20261102',
             config={'model':MODEL,'revision':REVISION,'stage':args.stage,'target_blind':True,
-                    'max_steps':args.max_steps,'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()},
+                    'max_steps':args.max_steps,'adapter_lr':args.adapter_lr,'head_lr':args.head_lr,'warm_source':args.frozen,'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()},
             settings=wandb.Settings(base_url='https://api.forge.coreweave.com',disable_git=True))
         try:
             result=feature_stage(args,output) if args.stage=='features' else finetune_stage(args,output)

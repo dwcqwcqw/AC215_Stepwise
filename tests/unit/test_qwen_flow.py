@@ -71,3 +71,27 @@ def test_quality_gate_rejects_old_generative_or_frozen_models():
 def test_half_band_mean_rounding_uses_half_up():
     assert flow.score_summary([6.,6.,6.5,6.5])['overall_band']==6.5
     assert flow.score_summary([6.5,6.5,7.,7.])['overall_band']==7.
+
+
+def test_half_band_feedback_uses_adjacent_official_descriptors():
+    context,_=feedback_fixture()
+    selected=flow.selected_context(context,dict.fromkeys(flow.CRITERIA,6.5))
+    for code in flow.CRITERIA:
+        bands={c['band'] for c in selected['chunks'] if c['criterion']==code and c['kind']=='band_descriptor'}
+        assert bands=={6,7}
+
+
+def test_context_limit_is_a_clear_input_error_in_both_api_modes(monkeypatch):
+    from services.api import main
+    from fastapi.testclient import TestClient
+    from shared.research_scorer import ResearchInputTooLong
+    from shared.progress import events
+    import json
+    def too_long(*args,**kwargs):raise ResearchInputTooLong('Please shorten this essay to fit the scoring context.')
+    monkeypatch.setattr(main,'assess_request',too_long)
+    with TestClient(main.app) as client:
+        response=client.post('/api/feedback',json={'prompt':'Should transport be public?','essay':'Long text'})
+    assert response.status_code==422
+    assert 'shorten' in response.json()['detail']
+    messages=[json.loads(line) for line in events(too_long)]
+    assert messages[-1]['type']=='error' and 'shorten' in messages[-1]['detail']
