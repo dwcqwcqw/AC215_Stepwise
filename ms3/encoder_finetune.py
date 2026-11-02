@@ -268,6 +268,12 @@ def main():
         (output/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
         run.summary.update({'best_step':best['step'],'best_mae':best['metrics']['selection_mae'],
             'stopping':stop_reason,'training_device':args.device})
+    except BaseException as error:
+        (output/'receipt.json').write_text(json.dumps({'status':'failed','config':config,
+            'error_type':type(error).__name__,'test_evaluated':False,
+            'attempted_steps':len(losses) if 'losses' in locals() else 0,
+            'wandb_offline_id':run.id,'new_paid_api_calls':0,'new_cloud_spend_usd':0},indent=2)+'\n')
+        raise
     finally:
         import sys
         run.finish(exit_code=int(sys.exc_info()[0] is not None))
