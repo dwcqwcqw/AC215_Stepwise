@@ -18,7 +18,7 @@ docker compose --profile ms3 run --rm essays
 
 The container follows the MS2 pattern (Dockerfile + `pyproject.toml` + `uv.lock`) and sits under the `ms3` profile in
 `compose.yaml`, so `make run` / `scripts\run.cmd` are unchanged. `make ms3-data` runs the same command. The first run
-downloads the dataset (about 30 MB) and the embedding model (`BAAI/bge-small-en-v1.5`, cached in `runtime/model-cache`).
+downloads the dataset (about 8 MB) and the embedding model (`BAAI/bge-small-en-v1.5`, cached in `runtime/model-cache`).
 
 ## 2. What it does, in order
 
