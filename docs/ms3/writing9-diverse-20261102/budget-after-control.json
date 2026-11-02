@@ -1,0 +1,16 @@
+{
+  "reviewed_at_utc": "2026-11-02T14:33:58.372526+00:00",
+  "source_job_review_utc": "2026-11-02T13:52:41.793630+00:00",
+  "all18_gpu_jobs_terminal_at_review": true,
+  "new_gpu_jobs_this_round": 0,
+  "cumulative_compute_allowance_usd": 14.825555934444443,
+  "historical_api_allowance_usd": 12,
+  "new_fixed_gemini_control_allowance_usd": 7.514112,
+  "daily_operation_and_other_services_reserve_usd": 10,
+  "planned_total_with_completed_control_usd": 44.33966793444444,
+  "cumulative_cap_usd": 50,
+  "is_invoice": false,
+  "control_complete": true,
+  "actual_credit_page_snapshot_remaining_usd": 19.11,
+  "credit_note": "Balance snapshot may lag provider activity; no credit reset or extra spending cap. Local Qwen runs add no cloud GPU charges."
+}

@@ -1,0 +1,22 @@
+{
+  "registered_at_utc": "2026-11-02T14:32:27.506879+00:00",
+  "source_sha256": "d6232807e6de26eb0ede1dc4768321dcb8a540c85c3a3aaae41e73e16b807202",
+  "finite_candidates": [
+    "Qwen1024-frozen numeric heads",
+    "Same-Qwen1024 last-full-attention rank8 adapter plus numeric head; beststep0/16/32 using development only"
+  ],
+  "selection": "Lowest256-development MAE, frozen wins ties. All actual weights/source hashes locked before single Qwen test inference. A selected step0 cannot be presented as an encoder fine-tune.",
+  "comparison": "Reuse same complete32-family original Gemini control, unchanged32 examples/model/rubric/retries. No test-based extra model trial. Original selectedModernBERT research control kept frozen and reported alongside.",
+  "thresholds": {
+    "absolute_mae_gain_at_least": 0.15,
+    "relative_mae_gain_at_least": 0.1,
+    "95_percent_paired_interval_lower_above": 0,
+    "additional_97_5_percent_interval_lower_above_for_shared_two_model_pilot": 0,
+    "any_criterion_regression_at_most": 0.1,
+    "both_models_valid": 32
+  },
+  "deployment": "Requires clear-win threshold plus actual positive-step Qwen checkpoint selection, CPU load parity, real flow verification, and budget reserve. No deployment based on research-control win alone.",
+  "scope": "Writing9 site-label estimates, not certified human examiner scores; small exploratory diversity pilot, no independent replication claim.",
+  "current_test_error_values_read": false,
+  "paid_gpu_jobs_authorized_by_this_protocol": 0
+}

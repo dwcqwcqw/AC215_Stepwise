@@ -92,11 +92,45 @@ def load_model():
     return model, tokenizer, receipt
 
 
+def numeric_artifact_status():
+    from ms3.numeric_serving import validate_release
+    folder=Path(os.environ.get('MS3_MODEL_DIR','/opt/stepwise-ms3-model'))
+    validate_release(folder)
+    receipt=json.loads((folder/'receipt.json').read_text())
+    if os.environ.get('MS3_SCORER_FORMAT')!='qwen-numeric-v1' or not receipt.get('actual_encoder_finetune_selected'):
+        raise ResearchModelUnavailable('The verified fine-tuned numeric scoring model is unavailable.')
+    return {'model':receipt['model'],'revision':receipt['revision'],'scorer_format':'qwen-numeric-v1',
+        'target_blind':True,'actual_encoder_finetune_selected':True,'quality_gate':'passed'}
+
+
+@lru_cache(maxsize=1)
+def load_numeric_model():
+    from ms3.numeric_serving import load
+    return load(Path(os.environ.get('MS3_MODEL_DIR','/opt/stepwise-ms3-model')))
+
+
+def numeric_score(prompt,essay):
+    from ms3.numeric_serving import predict
+    from ms3.qwen_numeric import MODEL,REVISION
+    model,tokenizer,receipt=load_numeric_model()
+    try:result=predict(model,tokenizer,prompt,essay)
+    except ValueError as error:
+        if 'exceeds registered context' in str(error):
+            raise ResearchInputTooLong('This essay exceeds the scoring context limit; please shorten it.') from error
+        raise ResearchModelUnavailable('The numeric scoring service could not complete this request.') from error
+    return {'mode':'qwen_numeric_finetuned','scores':validate_scores(result['scores']),
+        'model':MODEL,'model_revision':REVISION,'target_blind':True,
+        'actual_encoder_finetune_selected':True,'training_run_id':receipt.get('wandb_offline_id'),
+        'data_sha256':receipt['training_records_sha256'],'latency_ms':result['latency_ms'],'notice':NOTICE}
+
+
 def score(prompt, essay):
     from ms3.train import predict
     with LOCK:
         if os.environ.get('MS3_WORKER_PYTHON'):
             return worker().request(prompt, essay)
+        if os.environ.get('MS3_SCORER_FORMAT')=='qwen-numeric-v1':
+            return numeric_score(prompt,essay)
         model, tokenizer, receipt = load_model()
         result = predict(model, tokenizer, {'prompt': prompt, 'essay': essay},
                          receipt['config']['max_length'])

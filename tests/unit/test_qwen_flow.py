@@ -1,0 +1,73 @@
+from copy import deepcopy
+import pytest
+from shared import qwen_flow as flow
+from test_assessment import fixture,ESSAY
+
+
+def scoring(scores=None):
+    return {'mode':'qwen_numeric_finetuned','model':'Qwen/Qwen3.5-0.8B',
+            'scores':scores or dict.fromkeys(flow.CRITERIA,6.5),'target_blind':True,
+            'actual_encoder_finetune_selected':True}
+
+
+def feedback_fixture():
+    _,context=fixture();value={'criteria':{}}
+    for code in flow.CRITERIA:
+        refs=[c for c in context['chunks'] if c['criterion']==code]
+        value['criteria'][code]={'title':'Develop concrete support','rationale':'This passage explains the position, and a concrete example would develop its reasoning.',
+            'higher_band_gap':'Develop the reasoning with a relevant concrete example.',
+            'next_step':'Add a specific example showing the practical effect.','essay_evidence_id':'E001',
+            'standard_id':refs[0]['chunk_id'],'example':{'before_evidence_id':'E001','after':'A clearer revised sentence.'},
+            'subcriteria':{c['subcriterion_id']:{'judgment':'develop','explanation':'Explain this point with concrete support.','essay_evidence_id':'E001'} for c in refs if c['kind']=='subcriterion'}}
+    return context,value
+
+
+def test_fixed_scores_and_verbatim_evidence_survive_materialization():
+    context,value=feedback_fixture();result=flow.materialize_feedback(value,'Question',ESSAY,context,scoring())
+    assert [c['score'] for c in result['criteria']]==[6.5]*4
+    assert result['overall_band']==6.5
+    assert all(c['essay_quote'] in ESSAY for c in result['criteria'])
+    assert sum(len(c['subcriteria']) for c in result['criteria'])==20
+    value['criteria']['TR']['score']=9
+    with pytest.raises(ValueError,match='cannot contain'):flow.materialize_feedback(value,'Question',ESSAY,context,scoring())
+
+
+def test_cross_criterion_rubric_reference_is_rejected():
+    context,value=feedback_fixture()
+    value['criteria']['TR']['standard_id']=value['criteria']['GRA']['standard_id']
+    with pytest.raises(ValueError,match='Cross-criterion'):flow.materialize_feedback(value,'Question',ESSAY,context,scoring())
+
+
+def test_reference_revision_is_bounded_target_blind_and_returns_last_checked_essay(monkeypatch):
+    context,_=feedback_fixture();monkeypatch.setattr(flow,'assessment_context',lambda _:context)
+    requests=[];scorer_inputs=[];explained=[]
+    essays=['First version argument. '*100,'Last version argument. '*100]
+    def write(system,payload,schema,temperature):
+        requests.append(deepcopy(payload));essay=essays[len(requests)-1]
+        return {'essay':essay,'position_sentence':essay[:23].strip(),'requirement_notes':[]},{'model':'test'}
+    def check(prompt,essay):
+        scorer_inputs.append((prompt,essay));return scoring(dict.fromkeys(flow.CRITERIA,4.))
+    def explain(prompt,essay,result,context,progress):
+        explained.append((essay,deepcopy(result)));return {'criteria':[]}
+    monkeypatch.setattr(flow,'generate',write);monkeypatch.setattr(flow,'research_score',check)
+    monkeypatch.setattr(flow,'explain_scores',explain)
+    requirements={'prompt':'Should transport be public?','target_band':8.,'source_essay':ESSAY,'position':'','ideas':''}
+    result=flow.generate_essay(requirements)
+    assert len(requests)==len(scorer_inputs)==2
+    assert scorer_inputs==[(requirements['prompt'],e) for e in essays]
+    assert 'revision' not in requests[0] and requests[1]['revision']['previous_essay']==essays[0]
+    assert result['essay']==essays[-1]==explained[0][0]
+    assert result['revision_history'][-1]['scores']==result['evaluation']['scores']
+    assert not result['target_within_half_band_each_criterion']
+
+
+def test_quality_gate_rejects_old_generative_or_frozen_models():
+    v=scoring();v['mode']='trained_research_scorer'
+    with pytest.raises(flow.ResearchModelUnavailable):flow.validate_qwen_result(v)
+    v=scoring();v['actual_encoder_finetune_selected']=False
+    with pytest.raises(flow.ResearchModelUnavailable):flow.validate_qwen_result(v)
+
+
+def test_half_band_mean_rounding_uses_half_up():
+    assert flow.score_summary([6.,6.,6.5,6.5])['overall_band']==6.5
+    assert flow.score_summary([6.5,6.5,7.,7.])['overall_band']==7.
