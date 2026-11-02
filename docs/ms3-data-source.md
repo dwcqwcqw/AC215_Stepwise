@@ -21,7 +21,13 @@ How to run the data step: [ms3-data.md](ms3-data.md). Prompt grouping: [ms3-prom
 
 - **Who scored the essays.** The scores are third-party labels from a website, not verified IELTS examiner scores.
   Writing9 also offers an automated essay checker; the card does not say whether these scores come from it or from
-  human raters. Agreement with these labels is therefore not examiner accuracy.
+  human raters. Agreement with these labels is therefore not examiner accuracy. Three findings point away from
+  examiner scores: 821 essays have half-band criterion scores (official criterion scores are whole bands); 847 listed
+  overall bands disagree with the four criteria; and essays that answer a different question usually get a lower Task
+  Response (mean 5.0-5.5 against 6.2 overall) but not reliably: 25 of 110 clear mismatches (alignment gap >= 0.08)
+  have Task Response 7 or higher, one of them 9. The recorded question and `topic` agree with each other in these
+  cases, the site's own feedback was written against the recorded question, and no neighbouring row carries the
+  question the essay answers, so the mismatch is in the submission, not a row shift in the file.
 - **Reuse rights.** The card declares CC BY 4.0, but the essays were written by website users, and the card does not
   document their consent or the website's terms. Until the team confirms reuse, `training_approved` is `false` in the
   lock and every manifest records that results are provisional.
@@ -36,7 +42,7 @@ How to run the data step: [ms3-data.md](ms3-data.md). Prompt grouping: [ms3-prom
 | Essays with a half-band criterion score are excluded | official criterion scores are whole bands | 821 essays (TR 816, CC 16); `MS3_DROP_HALF_BANDS=0` keeps them |
 | The overall band is recalculated as the half-up mean of the four criteria | the listed overall disagrees with the criteria in 847 essays | the listed value is kept as `overall_listed` |
 | Duplicate essays (same text after normalising case and punctuation) are removed | a copy in two splits would leak | 6 removed (7 before the half-band rule) |
-| Essays answering a different question are excluded once reviewed | the label would describe a mismatched pair | listed in `data/ms3/essay_exclusions.json` |
+| Essays that do not answer their recorded question are excluded | the label describes a mismatched pair and is useless for a question-aware scorer, whatever the score | 135 of the 156 flagged essays, reviewed 2026-11-02 (26 read, 109 by a similarity threshold); 21 read and kept; see [ms3-data.md](ms3-data.md) section 6 and `data/ms3/essay_exclusions.json` |
 
 Bands 0-3 are almost absent, so a model trained on this data cannot learn the lowest bands.
 

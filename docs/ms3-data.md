@@ -63,18 +63,18 @@ In Git (`data/ms3/`):
 | Step | Result |
 |---|---|
 | raw essays | 8,049 |
-| removed | 821 half-band criterion scores, 6 duplicates (827 rows in `quarantine.jsonl`) |
-| kept | 7,222 |
+| removed | 821 half-band criterion scores, 6 duplicates, 135 reviewed question-essay mismatches (962 rows in `quarantine.jsonl`) |
+| kept | 7,087 |
 | prompt groups | 130 (about 135 distinct prompts) |
-| split | train 5,778 essays (74 groups), validation 722 (36), test 722 (20) |
+| split | train 5,671 essays (72 groups), validation 708 (39), test 708 (19) |
 | `source_snapshot` | `ac703289e96cdbd7` |
-| `split_snapshot` | `f2b5150b0990d24e` |
-| alignment flags (margin 0.05) | 156: train 124, validation 13, test 19 |
-| token lengths (`Qwen/Qwen3-0.6B`) | median 376 / 368 / 361, longest 905; none over 1,024 |
+| `split_snapshot` | `0aa728fe7f4ade17` (before the review: `f2b5150b0990d24e`) |
+| alignment flags (margin 0.05) | 21, all read and kept in the review; 0 new |
+| token lengths (`Qwen/Qwen3-0.6B`, before the review) | median 376 / 368 / 361, longest 905; none over 1,024 |
 
-**Alignment check.** The similarity of an essay to its own question has median 0.84 and 5th percentile 0.74
-(bge-small, cosine). The gap is how much closer the nearest other prompt is. How many essays are flagged depends on
-the margin:
+**Alignment check.** Before the review, the similarity of an essay to its own question had median 0.84 and 5th
+percentile 0.74 (bge-small, cosine). The gap is how much closer the nearest other prompt is. How many essays were
+flagged depended on the margin:
 
 | Margin | 0 | 0.02 | 0.05 | 0.08 | 0.10 | 0.15 | 0.20 |
 |---|---|---|---|---|---|---|---|
@@ -86,8 +86,8 @@ from a related angle. Of the 24 kept texts that open like a letter or a Task 1 r
 the other two, one is in fact on topic. The default margin is therefore 0.05: it catches nearly all off-task texts and
 leaves a list short enough to review by hand.
 
-No essay has been excluded yet: `data/ms3/essay_exclusions.json` is empty until the flags are reviewed (section 6).
-Every confirmed exclusion changes the split, so the frozen IDs are then rewritten.
+The 156 flags were reviewed on 2 November 2026 and 135 essays excluded (section 6). After the exclusions the 1st
+percentile of own-question similarity rose from 0.56 to 0.72.
 
 ## 5. The frozen split
 
@@ -100,13 +100,52 @@ holds IDs only, so no essay text enters Git.
   commit the new file. Models trained on the old split must then be re-evaluated.
 - Evaluation code reads the test IDs from this file, not from a re-run of the split.
 
-## 6. Reviewing alignment flags
+The review exclusions (section 6) changed the split on 2 November 2026: 135 essays left it, and because the split
+fills validation and test to 10% of the remaining essays, a few whole prompt groups changed place (54 essays:
+train to validation 12, validation to train 14, validation to test 14, test to validation 14). No model had been
+trained on the earlier split.
 
-1. Run the container and open `runtime/data/ms3/processed/alignment_review.jsonl`. Each line shows the essay's
-   question, the start of the essay, its similarity to its own question, and the closest other prompt.
-2. For each essay that really answers a different question, add it to `data/ms3/essay_exclusions.json`:
-   `{"essay_id": "...", "reason": "answers <other prompt>", "reviewed": "YYYY-MM-DD"}`.
-3. Rerun with `MS3_UPDATE_FROZEN=1`, then commit `essay_exclusions.json` and `split_ids.json` together.
+## 6. Alignment review (2 November 2026)
+
+**Rule.** An essay that does not answer its recorded question is excluded, whatever its score: the label describes
+a mismatched pair and cannot teach a question-aware scorer anything. Mismatched essays usually have a low Task
+Response, but 25 of the 110 clearest cases scored 7 or higher (see [ms3-data-source.md](ms3-data-source.md)).
+
+**Candidates.** The 156 essays flagged at margin 0.05 (train 124, validation 13, test 19).
+
+**Procedure** (reviewer: Dimitris Pipinis). Each essay was shown with its recorded question, the closer prompt, both
+similarities and the full text, and marked keep or exclude.
+
+1. Read in order of similarity to the essay's own question, highest first: 38 essays, from 0.769 down to 0.6677.
+   Mismatches became more frequent as similarity fell:
+
+   | Own-question similarity | Read | Excluded |
+   |---|---|---|
+   | 0.74 and above | 7 | 1 |
+   | 0.72 to 0.74 | 8 | 1 |
+   | 0.70 to 0.72 | 6 | 4 |
+   | 0.68 to 0.70 | 12 | 6 |
+   | 0.6677 to 0.68 | 5 | 5 |
+
+   The last 8 essays read (0.6883 to 0.6677) were all excluded.
+2. Spot checks below that range: 9 essays from 0.5716 down to 0.3795, all excluded.
+3. Threshold: the remaining 109 flagged essays, all below 0.668, were excluded without being read individually.
+
+**Result.** 47 essays read (21 kept, 26 excluded), 109 excluded by the threshold; 135 excluded in total (train 109,
+validation 12, test 14). Reasons for the 26 read exclusions: 20 answer a different prompt, 5 off topic (2 noted as
+duplicates), 1 Task 1 chart report.
+
+**Record.** `data/ms3/essay_exclusions.json` holds the procedure, the counts, every excluded essay (reason, `method`
+`manual` or `threshold`, own-question similarity, gap, split before the review) and the 21 kept essays
+(`kept_after_review`). Later runs still flag those 21; `alignment_review.jsonl` marks them `kept_after_review: true`,
+and the manifest counts flags `not_yet_reviewed` (0 after this review).
+
+**Scope.** Only flagged essays were reviewed. An essay that fits its own question poorly but has no other prompt
+closer was not flagged and was not reviewed.
+
+**To review again** (e.g. after a data change): open `runtime/data/ms3/processed/alignment_review.jsonl`, add each
+confirmed mismatch to `essays` in `data/ms3/essay_exclusions.json` (and each essay read and kept to
+`kept_after_review`), rerun with `MS3_UPDATE_FROZEN=1`, and commit both files together.
 
 ## 7. Settings
 

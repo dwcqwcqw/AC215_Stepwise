@@ -173,7 +173,9 @@ def main():
 
     family, grouping = prompt_families([r['question'] for r in rows], similarity, meaning)
     log('prompt_families', **{step: info['families'] for step, info in grouping.items()})
-    exclusions = read_json(EXCLUSIONS)['essays'] if EXCLUSIONS.exists() else []
+    reviewed = read_json(EXCLUSIONS) if EXCLUSIONS.exists() else {}
+    exclusions = reviewed.get('essays', [])
+    kept = {str(e['essay_id']) for e in reviewed.get('kept_after_review', [])}   # read and kept: not new flags
     known = {str(r['essay_id']) for r in rows}
     stale = [e['essay_id'] for e in exclusions if str(e['essay_id']) not in known]
     if stale: raise ValueError(f'essay_exclusions.json names essays not in the data: {stale[:5]}')
@@ -189,9 +191,12 @@ def main():
     review = None
     if check_alignment:
         flagged, review = alignment(records, margin)
-        for f in flagged: f['split'] = split_of[f['essay_id']]
+        for f in flagged: f['split'] = split_of[f['essay_id']]; f['kept_after_review'] = f['essay_id'] in kept
+        review['kept_after_review'] = sum(f['kept_after_review'] for f in flagged)
+        review['not_yet_reviewed'] = len(flagged) - review['kept_after_review']
         jsonl(OUT/'processed/alignment_review.jsonl', flagged)
-        log('alignment_review', flagged=len(flagged), own_similarity=review['own_similarity'])
+        log('alignment_review', flagged=len(flagged), kept_after_review=review['kept_after_review'],
+            not_yet_reviewed=review['not_yet_reviewed'], own_similarity=review['own_similarity'])
     tokens = token_lengths(splits, tokenizer_name, max_tokens) if tokenizer_name else None
 
     files = {}
