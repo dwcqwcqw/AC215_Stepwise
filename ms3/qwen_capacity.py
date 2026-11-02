@@ -30,6 +30,28 @@ def trigger(scale=SCALE):
     return completion
 
 
+def adaptation_screen(metrics,previous):
+    from .qwen_evaluate import eligible
+    from .data import CRITERIA
+    regressions={c:metrics['by_criterion'][c]['mae']-previous['by_criterion'][c]['mae'] for c in CRITERIA}
+    gain=previous['selection_mae']-metrics['selection_mae']
+    return {'passed':eligible(metrics) and gain>=.03 and max(regressions.values())<=.1,
+        'development_gain_vs_scale':gain,'criterion_regressions':regressions,
+        'minimum_gain':.03,'maximum_regression':.1}
+
+
+def require_adaptation_screen(root):
+    scale=json.loads((SCALE/'local-completion.json').read_text())
+    previous=json.loads((SCALE/'comparison/development-diagnostics.json').read_text())[scale['selected']['name']]['validation']
+    receipt=json.loads((root/'frozen-1024/receipt.json').read_text())
+    if (receipt['model']!=MODEL or receipt['revision']!=REVISION
+        or receipt['capacity_wrapper_sha256']!=sha(__file__)):
+        raise ValueError('Capacity frozen-head receipt differs from this registered model/source')
+    result=adaptation_screen(receipt['validation'],previous)
+    (root/'adapter-development-screen.json').write_text(json.dumps(result,indent=2)+'\n')
+    if not result['passed']:raise ValueError('Capacity development screen failed; do not add an adapter trial')
+
+
 def plan(root):
     trigger()
     rows=numeric.check_rows(DATA,'train-pilot');dev=numeric.check_rows(DATA,'validation')
@@ -161,11 +183,13 @@ def main():
     numeric.MODEL,numeric.REVISION=MODEL,REVISION
     if args.stage=='download':download(root)
     elif args.stage=='probe':probe(root)
-    elif args.stage=='head-init':head_init(root)
+    elif args.stage=='head-init':
+        require_adaptation_screen(root);head_init(root)
     else:
         proof=json.loads((root/'probe.json').read_text())
         if proof['model']!=MODEL or proof['revision']!=REVISION or proof['elapsed_seconds']>90:
             raise ValueError('Pass the registered local2B resource probe before training')
+        if args.stage=='finetune':require_adaptation_screen(root)
         train(root,args.stage)
 
 
