@@ -26,6 +26,8 @@ Only after candidate files and inference code are frozen may one fresh Qwen test
 
 The registered clear-win rule requires absolute MAE improvement of at least 0.15, relative improvement of at least 10%, positive lower endpoints for paired-family 95% and 97.5% bootstrap intervals, and no criterion MAE regression above 0.10. Passing a small site-label pilot would still not prove examiner accuracy or universal superiority. Deployment additionally requires actual selected Qwen encoder fine-tuning, CPU artifact validation, real-provider flow checks and a fresh budget review.
 
+`ms3.scale_budget.review` checks supplied, independently collected budget evidence: both timestamps within two hours, all historical jobs terminal across the three used regions, retained previous compute/API allowances, finite amounts, and actual available credits after unbilled and planned costs. It preserves the 10 USD daily reserve and one additional unallocated dollar under the cumulative cap. The helper does not collect cloud state, authorize paid calls or substitute test fixtures for an actual balance review.
+
 ## Reproduction and evidence
 
 The exact local environment is recorded in `numeric-environment.json` and [numeric-local-requirements.txt](../../../ms3/numeric-local-requirements.txt). Raw essays, private run artifacts and model weights remain ignored. Commands run from the repository root:

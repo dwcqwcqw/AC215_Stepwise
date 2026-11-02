@@ -20,6 +20,8 @@ The generated essay is written once and receives qualitative commentary without 
 Raw training essays, model weights and credentials are excluded from Git. [Execution history](docs/ms3/execution-state.md)
 retains failed/cancelled attempts. [Budget planning](docs/ms3/cost-planning.json) is an estimate, not a final invoice.
 
+**Latest research follow-up (2–3 November):** the new diverse Writing9 pilot produced Qwen MAE **1.32031** versus Gemini/RAG **1.37109** on 32 distinct prompt families. The 3.70% mean reduction did not pass the registered quality gate; its confidence interval crosses zero and CC regressed. This is a separate benchmark from the formal 96-record result above. [Complete pilot results](docs/ms3/writing9-diverse-20261102/results.md) and the [registered 4,096-family data-scale follow-up](docs/ms3/writing9-scale-20261103/README.md) preserve the unsuccessful trials and spending limits. The new Qwen-led product flow is staged behind disabled flags and has not replaced the live application.
+
 ![Completed W&B training](docs/ms3/evidence/formal-wandb-finished.jpg)
 
 ![Actual deployed response](docs/ms3/evidence/public-api-response.jpg)
