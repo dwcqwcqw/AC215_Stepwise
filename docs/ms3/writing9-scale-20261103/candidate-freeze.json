@@ -1,0 +1,53 @@
+{
+  "frozen_at_utc": "2026-11-02T17:04:17.419941+00:00",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "selected": {
+    "name": "finetune-4096",
+    "mae": 1.2470703125,
+    "actual_finetune": true,
+    "eligible": true
+  },
+  "all_candidates": [
+    {
+      "name": "frozen-4096",
+      "mae": 1.255859375,
+      "actual_finetune": false,
+      "eligible": true
+    },
+    {
+      "name": "finetune-4096",
+      "mae": 1.2470703125,
+      "actual_finetune": true,
+      "eligible": true
+    }
+  ],
+  "candidate_selected_using_development_only": true,
+  "actual_encoder_finetune_selected": true,
+  "development_spend_screen_passed": true,
+  "development_gain_vs_previous": 0.04541015625,
+  "development_trait_regressions": {
+    "TR": -0.05859375,
+    "CC": -0.03125,
+    "LR": -0.087890625,
+    "GRA": -0.00390625
+  },
+  "new_paid_baseline_requires_fresh_budget_review": true,
+  "fresh_records_sha256": "64644823ac7e19ade409e48fb4dc78120658ae8935f6606d01f25282be7b817a",
+  "files_sha256": {
+    "scale-plan.json": "15bdb80802f24d4b297fa2622f6b11e55354f8de682f99c9e11e315aafb260ff",
+    "comparison-rows.jsonl": "8529fb1cff80f7d64613807b3d5d554f4daf94dd9d075eddda92ea43aa4da361",
+    "comparison/development-diagnostics.json": "090cb85f566aaad149b95a56e91ed1b9e4c627a8679345bead930babd609b627",
+    "frozen-4096/receipt.json": "5052740790f6f6254f1df9b83af48c736cfcd3ba98c4069b67fd158a6353fbc3",
+    "finetune-4096/receipt.json": "43eeb25bb5cd88a64582e64a2da440dd0d46ee69d0e5c817a53328380807b23d",
+    "finetune-4096/adapter/adapter_config.json": "f01818c8851e7bd2c6984ed0ffd473ce8655f9e8c1e17f14c5b60e24804f4b23",
+    "finetune-4096/adapter/adapter_model.safetensors": "87518329c980bdf9a98647d2a5f6330da0b8615cdd51714abfc929c42643fbab",
+    "finetune-4096/head.safetensors": "d339ec00f9a52fc45e33b50c4dd43ad94ef33dde56d2e6bd06b2157277b91a06",
+    "selected-head-4096/head.joblib": "bac3e73176009b0d67218476c0ecacde741fce1310131a18b714d22c2144eb00",
+    "selected-head-4096/receipt.json": "c91ade3a9253b36e7f0229b8c1076d4ce2a71b75227c708e66e65dd488b43d27"
+  },
+  "inference_source_sha256": "deb03d51cfd57acd732dc3ac6fd9d08113228c3502ce27076e3fc7c8c755bf14",
+  "numeric_source_sha256": "61196190d38af3ef916bb8649d946a13dde62915efaeaa7dd91d0c4dac69d9c5",
+  "prior32_not_reused_for_selection_or_confirmation": true,
+  "scope": "Second small site-label pilot; all earlier negative results remain disclosed"
+}

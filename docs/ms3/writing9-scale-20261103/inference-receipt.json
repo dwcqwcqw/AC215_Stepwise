@@ -1,0 +1,8 @@
+{
+  "status": "completed",
+  "records": 16,
+  "candidate_freeze_sha256": "18dd8461d65e077c169e10a6108ca781b10e9a60864f69ec36da883a22a54e44",
+  "prediction_sha256": "d3f22ce70983cdde5328c9131f5c8f6a606643c260e420ed94aaad8cb74eaaf3",
+  "records_sha256": "64644823ac7e19ade409e48fb4dc78120658ae8935f6606d01f25282be7b817a",
+  "finished_at_utc": "2026-11-02T17:04:39.178631+00:00"
+}

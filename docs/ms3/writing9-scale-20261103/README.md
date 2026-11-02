@@ -1,6 +1,6 @@
 # Registered data-scale follow-up
 
-This round extends the Qwen numeric head's training set from 1,024 to the existing 4,096 distinct lexical prompt families. It follows the unsuccessful [32-family comparison](../writing9-diverse-20261102/results.md); that result remains disclosed. Training is in progress, with no new paid API calls, cloud GPU jobs or deployment.
+This round extends the Qwen numeric head's training set from 1,024 to the existing 4,096 distinct lexical prompt families. It follows the unsuccessful [32-family comparison](../writing9-diverse-20261102/results.md); that result remains disclosed. Local training and frozen-candidate inference are complete: selected development MAE is **1.24707**. The independent Gemini control is pending a fresh budget review, so superiority has not been established. There are no new paid API calls, cloud GPU jobs or deployment. See [results and limitations](results.md).
 
 ## Data and evaluation
 
