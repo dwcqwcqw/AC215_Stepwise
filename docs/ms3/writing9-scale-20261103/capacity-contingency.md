@@ -8,6 +8,8 @@ The initial experiment retains the existing 1,024-family training pilot and 256-
 
 The heads use the same training-family cross-validation and regularization candidates. At most one selected-head warm-start rank-8 last-attention q/v adaptation control is prepared, with the same 32-step, effective-batch-8 limit and learning rates. Complete development metrics, each criterion's MAE and score distribution are recorded offline at every validation event. Model size and head dimension both change, so any practical candidate comparison is not a clean causal estimate of the effect of parameter count alone.
 
+Before that additional adapter control, the 2B frozen-head candidate must lower development MAE by at least 0.03 relative to the final selected 0.8B scale candidate, retain complete noncollapsed outputs, and avoid any criterion regression above 0.10. Failing this local screen ends the capacity pilot without an adapter run, held-out prediction or paid call. The model download, eight-row probe and feature stage have separate bounded runtimes; failures retain evidence and do not trigger paid GPU replacement.
+
 `ms3.qwen_capacity` changes model constants only inside its fresh process. It leaves the previously frozen `qwen_numeric.py` and `qwen_evaluate.py` source files untouched. The plan records exact model/data/source hashes before the first new-model probe, and stages retain receipts and failures. It contains no held-out inference, paid comparison or deployment command. Those steps require separate frozen selection and the unchanged cumulative budget and quality gates.
 
 Only after the trigger is verified and the previous accelerator process exits:
