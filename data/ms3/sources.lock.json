@@ -11,7 +11,7 @@
       "revision": "fa42fa7a2b02941e002cfbf5146c3176ba21f413",
       "training_approved": false,
       "license_note": "Dataset card declares CC BY 4.0. Underlying reuse rights and label provenance remain under audit; training_approved=false.",
-      "selection": "Validate schema, remove exact essay duplicates, group splits by normalized prompt; do not index candidate essays as official rubric knowledge."
+      "selection": "Validate schema and scores, remove half-band criterion labels, normalized duplicate essays and reviewed exclusions, split by prompt family (docs/ms3-prompt-families.md); do not index candidate essays as official rubric knowledge."
     }
   ]
 }

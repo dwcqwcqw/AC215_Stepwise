@@ -102,42 +102,34 @@ Compose stores PDFs/chunks under `runtime/data`, vectors under `runtime/qdrant`,
 
 Recorded release evidence includes a target-6.5 model essay of 289 words in approximately 26 seconds, with all four commentary panels inspected. These are individual functional observations, not score-accuracy or p95 latency claims. Text input is the current modality; vision training and open-model fine-tuning are outside this milestone implementation.
 
-## Milestone 3 (in progress): trained scorer
+## Milestone 3 (in progress): data preparation
 
-MS3 adds a model trained on human-scored essays: **Qwen3-4B with LoRA and a four-output regression head** that
-predicts the four criterion scores (TR, CC, LR, GRA); the overall band is derived from them with the app's rule.
-Gemini with rubric RAG (MS2) keeps writing the feedback and model essays; the trained model is compared with it on
-held-out essays. Full guide: [docs/ms3-training.md](docs/ms3-training.md).
+This branch holds the MS3 **data preparation** step: the essay data that the scoring model is trained and evaluated
+on. Model training, evaluation, deployment and the pipeline are built by other team members on their branches.
+Guide: [docs/ms3-data.md](docs/ms3-data.md); source review: [docs/ms3-data-source.md](docs/ms3-data-source.md);
+prompt grouping: [docs/ms3-prompt-families.md](docs/ms3-prompt-families.md).
 
 **Changes since MS2** (the MS2 pipeline and `make run` / `scripts\run.cmd` are unchanged):
 
-- `services/essays`: new container. Downloads the pinned essay dataset (`data/ms3/sources.lock.json`, SHA-256 checked),
-  audits it, removes half-band criterion labels and duplicates, and splits it into train / validation / test by
-  **prompt family** (typed variants and rewordings of one prompt grouped together: character overlap, embedding
-  similarity, and a reviewed list in `data/ms3/prompt_merges.json`; decisions in `docs/ms3-prompt-families.md`), so
-  test essays answer prompts never seen in training. Writes the splits and a manifest with `source_snapshot` and `split_snapshot` IDs.
-- `services/train`: new container. LoRA fine-tuning, evaluation on the test split (MAE per criterion, within-0.5-band
-  agreement), W&B logging, and the trained adapter plus `results.json`. Runs as a CPU smoke test locally and as a
-  Vertex AI custom job on one NVIDIA L4.
-- `shared/ms3_data.py` (data rules), `shared/evaluation.py` (metrics), with unit tests.
-- `deploy/vertex/`: Cloud Build config for the training image and the Vertex AI job template.
-- `compose.yaml`: the two services under the `ms3` profile; `Makefile`: `ms3-data`, `ms3-smoke`.
+- `services/essays`: new container. Downloads the pinned essay dataset (`data/ms3/sources.lock.json`, SHA-256
+  checked), audits it, removes half-band criterion labels and duplicates (every removed row kept with its reason in
+  `quarantine.jsonl`), and splits it into train / validation / test by **prompt family** (typed variants and
+  rewordings of one prompt grouped together), so test essays answer prompts never seen in training. Flags essays that
+  look closer to another prompt than to their own question for review, optionally counts tokens for the training
+  model, and writes the splits and a manifest with `source_snapshot` and `split_snapshot` IDs.
+- `data/ms3/`: reviewed prompt merges (`prompt_merges.json`), reviewed essay exclusions (`essay_exclusions.json`) and
+  the **frozen split** as essay IDs only (`split_ids.json`); the container stops if its split differs from it.
+- `shared/ms3_data.py`: the data rules, with unit tests in `tests/unit/test_ms3_data.py`.
+- `compose.yaml`: the `essays` service under the `ms3` profile; `Makefile`: `ms3-data`.
 
 **Run it locally** (Docker Desktop running; from the repository folder):
 
 ```bash
-docker compose --profile ms3 run --rm essays     # data: download, audit, clean, split
-docker compose --profile ms3 build train         # first time: large image (PyTorch with GPU libraries)
-docker compose --profile ms3 run --rm train      # CPU smoke test: small model, 2 steps
+docker compose --profile ms3 run --rm essays
 ```
 
-Outputs go to `runtime/data/ms3/` (Git-ignored). W&B is off unless `WANDB_API_KEY`, `WANDB_ENTITY` and
-`WANDB_MODE=online` are set in `.env` (never commit the key). Training on Vertex AI uses your own Google Cloud project
-and W&B account; the steps are in [docs/ms3-training.md](docs/ms3-training.md), section 4.
-
-**Still to do for MS3:** the first Vertex AI training run; the Gemini (MS2) baseline on the same test essays; a Vertex
-AI pipeline (prepare, train, evaluate, register); serving the trained model and a `/api/score` endpoint; request
-monitoring; API documentation and integration tests.
+Outputs go to `runtime/data/ms3/processed/` (Git-ignored). On Google Cloud the same image runs as the data step of a
+Vertex AI pipeline by pointing `DATA_DIR` at a Cloud Storage path (docs/ms3-data.md, section 8).
 
 ## Code navigation
 
@@ -150,7 +142,7 @@ monitoring; API documentation and integration tests.
 - `services/api/main.py`: request contracts and endpoints.
 - `services/web/static/`: HTML/CSS/JavaScript UI and streamed progress.
 - `api/gateway.mjs`, `deploy/cloudrun/`: Vercel-to-Cloud-Run authentication and production packaging.
-- MS3: `services/essays/main.py` (essay data, prompt families, split), `services/train/train.py` (LoRA training and
-  evaluation), `shared/ms3_data.py`, `shared/evaluation.py`, `deploy/vertex/`.
+- MS3: `services/essays/main.py` (essay data, prompt families, alignment check, split, frozen IDs),
+  `shared/ms3_data.py` (data rules).
 
 See [data documentation](docs/data.md), [engineering decisions](docs/decisions.md), [current commentary design](docs/model-essay-commentary.md) and [evidence index](docs/evidence/README.md). Earlier experimental designs remain in their release-specific documents; the request handlers define the active behavior.

@@ -1,0 +1,4 @@
+{
+  "purpose": "Reviewed essay exclusions for MS3, e.g. confirmed question-essay mismatches from runtime/data/ms3/processed/alignment_review.jsonl. Each entry: essay_id, reason, reviewed (date). The essays container removes them (reason reviewed_exclusion, kept in quarantine.jsonl) and stops if an ID is not in the data.",
+  "essays": []
+}

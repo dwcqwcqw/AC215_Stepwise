@@ -79,24 +79,14 @@ services:
       MS3_DROP_HALF_BANDS: ${MS3_DROP_HALF_BANDS:-1}
       MS3_QUESTION_SIMILARITY: ${MS3_QUESTION_SIMILARITY:-0.5}
       MS3_MEANING_SIMILARITY: ${MS3_MEANING_SIMILARITY:-0.91}
-    volumes:
-      - ./runtime/data:/data
-      - ./runtime/artifacts:/artifacts
-      - ./runtime/model-cache:/cache
-  train:
-    profiles: ["ms3"]
-    build: {context: ., dockerfile: services/train/Dockerfile}
-    environment:
-      <<: *environment
+      MS3_ALIGNMENT_CHECK: ${MS3_ALIGNMENT_CHECK:-1}
+      MS3_ALIGNMENT_MARGIN: ${MS3_ALIGNMENT_MARGIN:-0.05}
+      MS3_TOKENIZER: ${MS3_TOKENIZER:-}
+      MS3_MAX_TOKENS: ${MS3_MAX_TOKENS:-1024}
+      MS3_UPDATE_FROZEN: ${MS3_UPDATE_FROZEN:-0}
       HF_HOME: /cache/huggingface
-      WANDB_API_KEY: ${WANDB_API_KEY:-}
-      WANDB_MODE: ${WANDB_MODE:-disabled}
-      WANDB_ENTITY: ${WANDB_ENTITY:-}
-      GIT_COMMIT: ${GIT_COMMIT:-}
     volumes:
       - ./runtime/data:/data
       - ./runtime/artifacts:/artifacts
       - ./runtime/model-cache:/cache
-    command: ["python", "services/train/train.py", "--config", "services/train/configs/smoke.yaml"]
-    depends_on:
-      essays: {condition: service_completed_successfully}
+      - ./data/ms3:/app/data/ms3    # reviewed lists in, frozen split IDs out

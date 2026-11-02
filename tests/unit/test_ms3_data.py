@@ -1,7 +1,8 @@
 import hashlib
 import pytest
-from shared.ms3_data import (apply_merge_groups, audit, check_schema, check_split, clean, family_representatives, half_up,
-                             merge_families, normalize, question_families, similar_family_pairs, split)
+from shared.ms3_data import (alignment_review, apply_merge_groups, audit, check_schema, check_split, clean,
+                             family_representatives, frozen_differences, half_up, merge_families, normalize,
+                             question_families, similar_family_pairs, split, split_ids)
 
 
 def row(i, question='Q', essay=None, tr=7, cc=6, lr=7, gra=6, overall=6.5):
@@ -113,3 +114,32 @@ def test_apply_merge_groups_and_clean_with_given_families():
     assert groups['1'] == groups['2'] != groups['3']
     assert audit([row(1, question=HISTORY), row(2, question=REWORDED)], family=family)['question_families'] == 1
     with pytest.raises(ValueError, match='not in the data'): apply_merge_groups(family, [[HISTORY, 'An unseen prompt']])
+
+
+def test_clean_quarantines_removed_rows_and_reviewed_exclusions():
+    quarantine = []
+    kept, removed = clean([row(1), row(2), row(3, tr=6.5), row(4, essay='Essay number 1 text!')],
+                          exclude={'2': 'answers a different question'}, quarantine=quarantine)
+    assert [r['essay_id'] for r in kept] == ['1']
+    assert removed == {'reviewed_exclusion': 1, 'half_band_criterion': 1, 'duplicate_essay': 1}
+    assert [(q['essay_id'], q['quarantine_reason']) for q in quarantine] == [
+        ('2', 'reviewed_exclusion'), ('3', 'half_band_criterion'), ('4', 'duplicate_essay')]
+    assert quarantine[0]['note'] == 'answers a different question'
+
+
+def test_alignment_review_flags_essays_closer_to_another_prompt():
+    records = [{'essay_id': 'a'}, {'essay_id': 'b'}, {'essay_id': 'c'}]
+    own = {'a': 0.80, 'b': 0.50, 'c': 0.60}
+    other = {'a': ('f2', 0.60), 'b': ('f3', 0.70), 'c': ('f2', 0.62)}
+    assert [f['essay_id'] for f in alignment_review(records, own, other)] == ['b', 'c']
+    flagged = alignment_review(records, own, other, margin=0.1)
+    assert [(f['essay_id'], f['gap'], f['closest_other_family']) for f in flagged] == [('b', 0.2, 'f3')]
+
+
+def test_frozen_split_ids_detect_changes():
+    splits = {'train': [{'essay_id': '2'}, {'essay_id': '1'}], 'val': [{'essay_id': '3'}], 'test': [{'essay_id': '4'}]}
+    ids = split_ids(splits)
+    assert ids == {'train': ['1', '2'], 'val': ['3'], 'test': ['4']}
+    assert frozen_differences(ids, ids) == {}
+    moved = {'train': ['1'], 'val': ['3', '2'], 'test': ['4']}
+    assert frozen_differences(moved, ids) == {'train': {'added': 0, 'missing': 1}, 'val': {'added': 1, 'missing': 0}}

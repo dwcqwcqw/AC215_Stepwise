@@ -174,25 +174,33 @@ def audit(rows, *, question_similarity=0.5, family=None) -> dict:
     }
 
 
-def clean(rows, *, drop_half_bands=True, question_similarity=0.5, family=None) -> tuple[list[dict], dict]:
+def clean(rows, *, drop_half_bands=True, question_similarity=0.5, family=None, exclude=None,
+          quarantine=None) -> tuple[list[dict], dict]:
     """Return training records and the count removed by each rule, in order.
 
     Each record's `group` identifies its question family, so the split keeps every variant of a prompt
     in one split. `family` ({text: family ID}, e.g. after meaning-based and reviewed merges) is used if
     given; otherwise question_families(question_similarity); question_similarity=None groups identical
-    texts only.
+    texts only. `exclude` ({essay ID: reason}) removes reviewed essays, e.g. confirmed question-essay
+    mismatches. If `quarantine` is a list, every removed row is appended to it with its reason.
     """
-    removed = Counter(); kept = []; seen = set()
+    removed = Counter(); kept = []; seen = set(); exclude = exclude or {}
     for r in rows:
         essay = str(r.get('essay_text') or '').strip(); question = str(r.get('question') or '').strip()
-        scores = _scores(r)
-        if not essay or not question: removed['missing_text'] += 1; continue
-        if not all(_valid_band(v) for v in scores.values()): removed['invalid_scores'] += 1; continue
+        scores = _scores(r); key = normalize(essay)
+        if not essay or not question: reason = 'missing_text'
+        elif str(r.get('essay_id')) in exclude: reason = 'reviewed_exclusion'
+        elif not all(_valid_band(v) for v in scores.values()): reason = 'invalid_scores'
         # Official criterion scores are whole bands; half-band criterion labels are not
         # IELTS-shaped and are excluded by default (decision recorded in the manifest).
-        if drop_half_bands and any(float(v) % 1 for v in scores.values()): removed['half_band_criterion'] += 1; continue
-        key = normalize(essay)
-        if key in seen: removed['duplicate_essay'] += 1; continue
+        elif drop_half_bands and any(float(v) % 1 for v in scores.values()): reason = 'half_band_criterion'
+        elif key in seen: reason = 'duplicate_essay'
+        else: reason = None
+        if reason:
+            removed[reason] += 1
+            if quarantine is not None:
+                quarantine.append({**r, 'quarantine_reason': reason, 'note': exclude.get(str(r.get('essay_id')), '')})
+            continue
         seen.add(key)
         labels = {c: float(v) for c, v in scores.items()}
         kept.append({
@@ -232,6 +240,37 @@ def split(records, *, seed=215, fractions=(0.8, 0.1, 0.1), max_eval_group_share=
         result[destination].extend(members)
     for name in SPLITS: result[name].sort(key=lambda r: (r['group'], r['essay_id']))
     return result
+
+
+def alignment_review(records, own: dict, best_other: dict, margin=0.0) -> list:
+    """Essays that look closer to another prompt than to their own question: possible question-essay mismatches.
+
+    own: {essay ID: cosine of the essay to its own question}; best_other: {essay ID: (family ID, cosine)} for the
+    closest other prompt family. An essay is flagged when that prompt is at least `margin` closer. Flags are for
+    review only; confirmed mismatches are excluded through a reviewed list. Largest gap first.
+    """
+    flagged = []
+    for r in records:
+        family, other = best_other[r['essay_id']]
+        gap = other - own[r['essay_id']]
+        if gap >= margin:
+            flagged.append({'essay_id': r['essay_id'], 'gap': round(gap, 4), 'own_similarity': round(own[r['essay_id']], 4),
+                            'closest_other_family': family, 'closest_other_similarity': round(other, 4)})
+    return sorted(flagged, key=lambda f: (-f['gap'], f['essay_id']))
+
+
+def split_ids(splits) -> dict:
+    """{split: sorted essay IDs}: the frozen form of a split, small enough to commit (no essay text)."""
+    return {name: sorted(r['essay_id'] for r in splits[name]) for name in SPLITS}
+
+
+def frozen_differences(ids: dict, frozen: dict) -> dict:
+    """Essays added to or missing from each split compared with the frozen IDs; empty if identical."""
+    differences = {}
+    for name in SPLITS:
+        now, then = set(ids.get(name, [])), set(frozen.get(name, []))
+        if now != then: differences[name] = {'added': len(now - then), 'missing': len(then - now)}
+    return differences
 
 
 def check_split(splits) -> None:

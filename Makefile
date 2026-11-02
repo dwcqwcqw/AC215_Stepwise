@@ -1,4 +1,4 @@
-.PHONY: run stop logs test verify evidence ms3-data ms3-smoke
+.PHONY: run stop logs test verify evidence ms3-data
 run:
 	bash scripts/run.sh
 stop:
@@ -13,5 +13,3 @@ evidence:
 	bash scripts/evidence.sh
 ms3-data:
 	docker compose --profile ms3 run --rm essays
-ms3-smoke:
-	docker compose --profile ms3 run --rm train
