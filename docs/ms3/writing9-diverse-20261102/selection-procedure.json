@@ -1,0 +1,15 @@
+{
+  "registered_at_utc": "2026-11-02T13:11:52.825605+00:00",
+  "test_predictions_excluded_from_selection": true,
+  "eligible_candidates": [
+    "text4096 train-family CV heads",
+    "frozen encoder1024 train-family CV heads",
+    "frozen encoder4096 train-family CV heads",
+    "last-two-layer encoder4096 SmoothL1 partial fine-tune max32 steps encoderLR2e-6 headLR1e-5; best dev checkpoint every16; stop2 nonimprovements",
+    "criterion-wise text4096/encoder4096 mixture with weights 0/.25/.5/.75/1 selected only from matching training-family OOF predictions"
+  ],
+  "selection": "Lowest 256-development four-trait MAE among finite, fully valid, noncollapsed candidates; ties prefer frozen head, then smaller model. A selected step0 is reported as frozen, not successful fine-tuning.",
+  "protocol_change_before_any_new_test_predictions": "To parallelize the independent Gemini control, lock this train/dev-only selection procedure now; final candidate weights must be fingerprinted before any candidate test inference or test comparison. Do not read Gemini errors/MAE or inspect per-example test feedback before final selection.",
+  "no_additional_candidate_families_after_test_started": true,
+  "test_scope": "Writing9 site-label agreement; not human examiner accuracy"
+}

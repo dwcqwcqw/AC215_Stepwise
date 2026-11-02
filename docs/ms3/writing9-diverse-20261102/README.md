@@ -1,0 +1,33 @@
+# Diverse Writing9 scoring experiment
+
+The previous historical 96-essay benchmark contained 68 essays from one family. Its small record-weighted advantage over Gemini did not establish cross-family improvement. This iteration replaces that selection with a source-pinned, topic/length/band-diverse challenge and trains numeric four-criterion scorers.
+
+Source: [ndtran0101/writing9-ielts-essays](https://huggingface.co/datasets/ndtran0101/writing9-ielts-essays), revision `07984374ff6dc6738b126dc2b861f5b741ef461a`. All 163,575 real train/test records were downloaded with verified byte ranges and SHA-256 receipts. The 2,500 synthetic band-9 records are excluded. The publisher explicitly describes noisy Writing9 site labels, especially extreme bands and subcriteria; these are not certified examiner ratings. Raw essays are retained privately, not redistributed in this repository.
+
+Filtering excludes visual/letter tasks, ambiguous prompt titles and personal anecdote tasks, invalid/missing four-criterion targets, duplicate/conflicting essays, prior corpus IDs/essay hashes and exact/MinHash-near prior prompt families. The explicit four-category Task2 rule is conservative and can exclude valid but incomplete prompts. Initial prompt audits found Task1 and speaking-like cases; three draft splits and the two draft training runs are retained privately and excluded from final claims. Source task-type fields were not accepted as sufficient proof.
+
+The final eligible pool is **139,511 records**. Diminishing-return sampling covers four criterion bands independently, four inferred question types, 11 keyword topic categories, four length buckets, and prompt-family diversity. All **4,096 training records are from 4,096 distinct lexical prompt families**, development is **256/256**, and the sealed challenge test is **64/64**. A nested 1,024-example pilot is used first. All selected full question/essay pairs fit the fixed 1,536-token context; no truncation. Exact family overlap checks pass. Near-duplicate candidate search uses seeded MinHash LSH followed by exact Jaccard verification; approximate search is not proof of zero semantic duplicates. See [data audit](data-audit.json), [source lock](source-lock.json), and [preflight receipt](data-preflight-receipt.json).
+
+Only prompt and essay text enter models. IDs, source dates, labels, reported question type, overall scores, and feedback are excluded from inputs. CV uses three training-family folds; TF-IDF vocabularies and feature scalers fit each training fold separately. General `answerdotai/ModernBERT-base` weights are pinned at `8949b909ec900327062f0ebf497f51aef5e6f0c8`. Third-party IELTS-finetuned weights are not used.
+
+Completed development results on the same 256 examples:
+
+| Training/model | Four-trait MAE | Constant baseline MAE |
+| --- | ---: | ---: |
+| TF-IDF numeric heads, 1,024 essays | 1.36962891 | 1.41992188 |
+| TF-IDF numeric heads, 4,096 essays | 1.33789063 | 1.42187500 |
+| Frozen general encoder + Ridge, 1,024 essays | 1.29345703 | 1.41992188 |
+
+The constant baseline is fitted to each training subset, so its value can differ. The 1,024-encoder gain over its constant baseline is 0.12646484, supporting the planned next scale. See the individual aggregate receipts. A frozen encoder with a trained head is not end-to-end fine-tuning.
+
+The finite candidate list is preregistered: text4096, frozen encoder1024, frozen encoder4096, a bounded last-two-layer SmoothL1 encoder4096 fine-tune, and a train-OOF-selected criterion-wise text4096/encoder4096 mixture. Selection uses development MAE and validity/collapse guards only; ties prefer frozen/smaller candidates. Fine-tuning is at most 32 steps, LR 2e-6 encoder / 1e-5 head, effective batch 8, development checks every 16 steps, with unchanged-input and checkpoint-reload checks plus actual encoder-parameter-change evidence. Best step 0 is reported as a negative fine-tuning result.
+
+**Before any new test inference**, the finite [selection procedure](selection-procedure.json) and [comparison protocol](comparison-plan.json) were registered. To parallelize independent work, Gemini control inference may run while train/development-only candidate fitting continues. No Gemini test errors, per-example feedback or test MAE may be inspected for candidate selection. Actual candidate weights must be fingerprinted before candidate test inference or test comparison. No extra candidate family may be added after control inference begins.
+
+The primary paid pilot uses 32 preselected distinct test families from the sealed 64, with the remaining 32 untouched. This is a deliberately diverse site-label challenge, not a prevalence-weighted estimate or independent examiner gold. A clear-win target requires both at least 0.15 absolute and 10% relative MAE reduction, a positive lower bound of a paired family-bootstrap 95% improvement interval, full valid completion, and no criterion MAE regression above 0.10. Partial/invalid Gemini outputs cannot support a win claim.
+
+The Gemini control retains the existing four-criterion assessment code, complete 0–9 ladders/definitions, LOW thinking, 16,384 maximum output tokens and format/transport retries. The fixed mandatory official context is materialized from the exact deployed chunk snapshot `6f021ec96cdbaa7a` (69 mandatory chunks). This matches the deployed metadata scroll/filter/sort; no semantic top-k or rubric omission weakens the control. Only a budget wrapper is added: reserve an upper-bound cost before each provider attempt; release only documented unused allowance; keep the entire reserve for failures/missing usage. Credentials stay in the authorized Cloud Shell process and are never exported locally.
+
+Budget: all 18 prior jobs across three regions were verified terminal. Conservative compute allowance is USD21.76895593. Historical API allowance is raised to **USD12**, avoiding an earlier introductory-price assumption; retain USD10 for other services. A **USD5 maximum** for new Gemini requests gives a planned cumulative allowance of **USD48.76895593**, preserving USD1.23 of the user's cross-account USD50 cap. This is not an invoice or an account-wide billing cap. New training is local; no new paid GPU job or account migration has been performed. Provider usage and failed attempts are recorded before every subsequent request.
+
+W&B stays in `bel472-kkr/stepwise-ms3`. Four older offline runs, including the two failed local attempts, were successfully synced through the authorized cloud environment. New local runs are recorded offline and will be synced. No production deployment is part of this experiment. Final held-out comparisons will be appended only after actual execution and verification.
