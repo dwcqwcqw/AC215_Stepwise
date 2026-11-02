@@ -28,3 +28,18 @@ def test_unreviewed_model_cannot_trigger_a_paid_request(tmp_path):
     with pytest.raises(ValueError, match='Unreviewed model'):
         b.reserve('unknown-model', {'generationConfig':{'maxOutputTokens':100}})
     assert not b.records
+
+
+def test_resume_preserves_failed_and_interrupted_allowances(tmp_path):
+    path=tmp_path/'ledger.json'
+    b=AttemptBudget(5,path)
+    i=b.reserve('gemini-3.8-flash',{'generationConfig':{'maxOutputTokens':16384}})
+    b.settle(i)
+    b.reserve('gemini-3.5-flash',{'generationConfig':{'maxOutputTokens':16384}})
+    original=sum(r['charged_allowance_usd'] for r in b.records)
+    with pytest.raises(ValueError,match='never reset'):
+        AttemptBudget(8,path)
+    resumed=AttemptBudget(8,path,resume=True)
+    assert sum(r['charged_allowance_usd'] for r in resumed.records)==original
+    assert resumed.records[1]['status']=='interrupted_full_reservation_retained'
+    assert len(resumed.records)==2

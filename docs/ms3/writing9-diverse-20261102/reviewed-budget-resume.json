@@ -1,0 +1,267 @@
+{
+  "reviewed_at_utc": "2026-11-02T13:52:41.793630+00:00",
+  "jobs": 18,
+  "all_terminal": true,
+  "ledger": [
+    {
+      "name": "projects/238092527041/locations/us-east1/customJobs/4365618820824432640",
+      "state": "JOB_STATE_CANCELLED",
+      "hours": 0.9672021275,
+      "allowance_usd": 1.934404255,
+      "specs": [
+        {
+          "machine": "n1-standard-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-east1/customJobs/2556297670528335872",
+      "state": "JOB_STATE_FAILED",
+      "hours": 0.6766666666666666,
+      "allowance_usd": 1.3533333333333333,
+      "specs": [
+        {
+          "machine": "n1-standard-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-east1/customJobs/1892298200467898368",
+      "state": "JOB_STATE_SUCCEEDED",
+      "hours": 0.09638888888888889,
+      "allowance_usd": 0.19277777777777777,
+      "specs": [
+        {
+          "machine": "n1-standard-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-east1/customJobs/7712919243867553792",
+      "state": "JOB_STATE_FAILED",
+      "hours": 0.02388888888888889,
+      "allowance_usd": 0.04777777777777778,
+      "specs": [
+        {
+          "machine": "n1-standard-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-east1/customJobs/1810951932198518784",
+      "state": "JOB_STATE_FAILED",
+      "hours": 0.03777777777777778,
+      "allowance_usd": 0.07555555555555556,
+      "specs": [
+        {
+          "machine": "n1-standard-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-east1/customJobs/5962989313657405440",
+      "state": "JOB_STATE_SUCCEEDED",
+      "hours": 0.06722222222222222,
+      "allowance_usd": 0.13444444444444445,
+      "specs": [
+        {
+          "machine": "n1-standard-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-east1/customJobs/8665149090079703040",
+      "state": "JOB_STATE_CANCELLED",
+      "hours": 0.21789006277777778,
+      "allowance_usd": 0.43578012555555556,
+      "specs": [
+        {
+          "machine": "n1-standard-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-east1/customJobs/5866161921668939776",
+      "state": "JOB_STATE_FAILED",
+      "hours": 0.016944444444444446,
+      "allowance_usd": 0.03388888888888889,
+      "specs": [
+        {
+          "machine": "n1-standard-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-west1/customJobs/3375652498596429824",
+      "state": "JOB_STATE_CANCELLED",
+      "hours": 0.10124689138888888,
+      "allowance_usd": 0.20249378277777777,
+      "specs": [
+        {
+          "machine": "n1-highmem-4",
+          "accelerator": "NVIDIA_TESLA_T4",
+          "replicas": 1,
+          "upper_rate_usd_hour": 2
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/6166776518191087616",
+      "state": "JOB_STATE_FAILED",
+      "hours": 0.235,
+      "allowance_usd": 1.41,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/4622745533444784128",
+      "state": "JOB_STATE_FAILED",
+      "hours": 0.008611111111111111,
+      "allowance_usd": 0.051666666666666666,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/7780965140882522112",
+      "state": "JOB_STATE_SUCCEEDED",
+      "hours": 0.34444444444444444,
+      "allowance_usd": 2.0666666666666664,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/2983364900337745920",
+      "state": "JOB_STATE_SUCCEEDED",
+      "hours": 0.050555555555555555,
+      "allowance_usd": 0.30333333333333334,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/5923933982033969152",
+      "state": "JOB_STATE_SUCCEEDED",
+      "hours": 0.46166666666666667,
+      "allowance_usd": 2.77,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/2684719950047739904",
+      "state": "JOB_STATE_SUCCEEDED",
+      "hours": 0.025,
+      "allowance_usd": 0.15000000000000002,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/79950515567329280",
+      "state": "JOB_STATE_CANCELLED",
+      "hours": 0.05908836388888889,
+      "allowance_usd": 0.35453018333333336,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/8848872406429728768",
+      "state": "JOB_STATE_SUCCEEDED",
+      "hours": 0.4638888888888889,
+      "allowance_usd": 2.783333333333333,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    },
+    {
+      "name": "projects/238092527041/locations/us-central1/customJobs/4822654339560505344",
+      "state": "JOB_STATE_CANCELLED",
+      "hours": 0.08759496833333333,
+      "allowance_usd": 0.5255698099999999,
+      "specs": [
+        {
+          "machine": "a2-highgpu-1g",
+          "accelerator": "NVIDIA_TESLA_A100",
+          "replicas": 1,
+          "upper_rate_usd_hour": 6
+        }
+      ]
+    }
+  ],
+  "compute_allowance_usd": 14.825555934444443,
+  "historical_api_allowance_usd": 12,
+  "daily_operation_and_other_services_reserve_usd": 10,
+  "new_control_total_api_cap_usd": 8,
+  "is_invoice": false,
+  "pricing_basis": "Google official custom training a2-highgpu-1g whole-instance list price4.425248914 including GPU, conservatively bounded by6/hr; retain2/hr for T4 n1 machines; Spot discounts ignored",
+  "pricing_url": "https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing",
+  "planned_total_with_control_cap": 44.825555934444445
+}

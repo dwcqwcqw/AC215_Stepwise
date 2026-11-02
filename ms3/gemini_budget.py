@@ -1,5 +1,6 @@
 """Reserve worst-case per-provider attempt cost before making a paid request."""
 import json
+import math
 from pathlib import Path
 import threading
 
@@ -13,13 +14,28 @@ class BudgetExhausted(RuntimeError):
 
 
 class AttemptBudget:
-    def __init__(self, cap, path):
-        if not 0 < cap <= 5:
-            raise ValueError('Only a bounded USD5 API pilot is registered')
+    def __init__(self, cap, path, resume=False):
+        if not 0 < cap <= 8:
+            raise ValueError('Only a reviewed, bounded USD8 cumulative control is supported')
         self.cap, self.path = cap, Path(path)
         self.lock = threading.Lock()
         self.records = []
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        if self.path.exists():
+            if not resume:
+                raise ValueError('Existing paid ledger requires explicit resume; never reset spent allowance')
+            old=json.loads(self.path.read_text())
+            self.records=old['attempts']
+            if any(not math.isfinite(r['charged_allowance_usd']) or r['charged_allowance_usd']<0 for r in self.records):
+                raise ValueError('Invalid historical attempt allowance')
+            total=sum(r['charged_allowance_usd'] for r in self.records)
+            if abs(total-old['charged_allowance_usd'])>1e-9 or total>cap or old['cap_usd']>cap:
+                raise ValueError('Historical spending differs from reviewed resume ledger')
+            for r in self.records:
+                if r['status']=='pending':r['status']='interrupted_full_reservation_retained'
+            self.save()
+        elif resume:
+            raise ValueError('Cannot resume without original paid ledger')
 
     def reserve(self, model, body):
         if model not in RATES:
