@@ -1,14 +1,28 @@
 {
+  "status": "two_bounded_download_attempts_timed_out",
   "download_verified": false,
   "attempts": [
     {
       "stage": "download",
       "timeout_seconds": 600,
       "paid_spend_usd": 0
+    },
+    {
+      "stage": "download",
+      "transport": "official_SDK_default",
+      "timeout_seconds": 600,
+      "paid_spend_usd": 0
     }
   ],
-  "second_attempt_result": "in_progress_bounded600seconds",
   "resource_probe_executed": false,
   "training_executed": false,
-  "new_paid_spend_usd": 0
+  "test_evaluated": false,
+  "new_paid_spend_usd": 0,
+  "known_errors": [
+    "public_Hub_read_timeout",
+    "SSL_handshake_timeout",
+    "default_transport_TLS_connection_warning"
+  ],
+  "partial_cache_retained_for_future_resume": true,
+  "automatic_paid_fallback": false
 }
