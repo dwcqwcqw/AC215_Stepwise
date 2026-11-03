@@ -1,4 +1,4 @@
-# Local scale experiment completed; independent control started, final retrieval pending
+# Completed independent comparison: Qwen did not beat Gemini
 
 The final selected Qwen checkpoint has development MAE **1.2470703125**, versus **1.29248046875** for the previous selected 1,024-essay candidate. All four criterion errors improved on the same 256-family development split. This is development evidence, not proof of superiority over Gemini.
 
@@ -22,13 +22,26 @@ The checkpoint has 61,444 trainable adapter/head parameters. Effective saved q/v
 
 ## Independent test status
 
-The candidate was frozen at **2026-11-02 17:04:17 UTC**, before its one inference on the locked 16 new test families. Prediction integrity and completeness are recorded in `inference-receipt.json`; test errors have not been read, and the one registered comparison has not run. The original 32-family benchmark is not reused as independent confirmation, and its unsuccessful result remains disclosed.
+The candidate was frozen at **2026-11-02 17:04:17 UTC**, before its one inference on the locked 16 new test families. The unchanged original Gemini assessment completed **16/16 valid outputs** under its 4 USD cap. All final control manifest hashes, candidate identity and the downloaded bundle SHA256 were checked before running the one frozen comparison. The previous 32-family benchmark is not reused as independent confirmation, and its unsuccessful result remains disclosed.
 
-The new 16-row Gemini control **was started** after a real billing and historical-job audit. Its original assessment sources, full official context, model/fallback, output limit and retries are unchanged. The last successful remote poll confirmed **14/16 completed, all 14 valid**, with **2.2827975 USD** in charged allowance including any pending reservation. This is neither the final run cost nor a cloud invoice. The new-control cap remains **4 USD**.
+| Metric | Fine-tuned Qwen | Original Gemini/RAG |
+| --- | ---: | ---: |
+| All-criterion MAE, 16 distinct families | **1.2421875** | **1.21875** |
+| TR MAE | 1.15625 | 1.4375 |
+| CC MAE | 1.21875 | 1.1875 |
+| LR MAE | 1.375 | 1.25 |
+| GRA MAE | 1.21875 | 1.0 |
+| Valid predictions | 16/16 | 16/16 |
 
-Cloud Shell then lost its browser connection, reported temporary service unavailability, and its page reload failed with `ERR_TUNNEL_CONNECTION_FAILED`. The Cloud Storage console also failed to load. The current remote process and final two outputs are therefore **unverified**. Each completed record was checkpointed to the existing private bucket. Recovery must inspect the original process/ledger and saved outputs; it must never resubmit the start command or reset paid history. See [control-status.json](control-status.json).
+Lower MAE is better. Qwen's mean error was **1.92% higher**. The paired-family improvement 95% interval is **[-0.3203125, 0.265625]**, and 97.5% interval **[-0.359375, 0.3046875]**; both cross zero. LR regressed by 0.125 and GRA by 0.21875, exceeding the registered 0.10 trait guard. The fixed clear-win and deployment quality gates both **failed**. This small result does not establish statistically significant inferiority either.
 
-The clear-win thresholds remain unchanged. Incomplete outputs are not a win. No new Gemini superiority result or production quality authorization has been established.
+This evidence does not support the requested superiority claim or a production replacement. Development improvement did not generalize to a win on the fresh pilot. No threshold was relaxed, no samples were removed, and the 16 test cases are now exposed and cannot confirm later tuning. Another 16 previously reserved families remain unpredicted. See [quality-comparison.json](quality-comparison.json), [completed control receipt](baseline-completion.json), and [control audit](control-status.json).
+
+The original assessment sources, full official context, model/fallback, output limit and retries were retained. The final control ledger allowance is **2.2600515 USD**, below its 4 USD cap. This is conservative provider-token accounting, not a final cloud invoice. No pending call remains in the completed control ledger.
+
+The completed evaluation is logged separately as [`n417tar0`](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/n417tar0/overview), with its summary and finished state read back through the API.
+
+![Actual W&B comparison result](wandb-final-comparison.png)
 
 ## Official examples: useful warning, not a four-criterion benchmark
 
@@ -49,8 +62,8 @@ These are offline local measurements synchronized later, not live cloud-GPU tele
 
 ![Actual W&B development curve](wandb-validation-monitoring.png)
 
-The conditional 2B fallback was not launched because the registered scale screen passed with an actual selected encoder update. This round added **0 USD in cloud GPU charges**; the independent Gemini control is paid and capped as stated above. Historical spending is retained. Before starting it, the linked Education billing account showed **16.61 USD** available; the conservative freshness timestamp is 2026-11-03 01:40 UTC. The all-history audit at 02:10 UTC found all 18 GPU jobs terminal in the three used regions. With the full 4 USD new-control cap, 1.50 USD unbilled reserve and 0.50 USD future operating allowance, at least **10.61 USD** was retained. The planned cumulative allowance is **48.83967 USD**, not an invoice. No personal billing transfer occurred. See [pre-control-budget-review.json](pre-control-budget-review.json).
+The old conditional 2B fallback was not launched because its trigger was false. After the now-completed negative independent comparison, a separate zero-paid-cost development protocol was registered in `ms3/qwen_capacity_development.py`; this does not reopen the old gate or authorize a test/purchase. Its pinned model download is currently incomplete, so no 2B resource probe or supervised training is claimed. This round added **0 USD in cloud GPU charges**; the independent Gemini control is paid and capped as stated above. Historical spending is retained. Before starting it, the linked Education billing account showed **16.61 USD** available; the conservative freshness timestamp is 2026-11-03 01:40 UTC. The all-history audit at 02:10 UTC found all 18 GPU jobs terminal in the three used regions. With the full 4 USD new-control cap, 1.50 USD unbilled reserve and 0.50 USD future operating allowance, the pre-control plan retained at least **10.61 USD**. Replacing the full 4 USD cap with the completed 2.2600515 USD allowance gives an estimated 12.34995 USD after those reservations, subject to billing delay; this is not a fresh balance read. The pre-control planned cumulative allowance was **48.83967 USD**; with the final control allowance it is **47.09972 USD**, including the daily reserve and future allowance, not an invoice. No personal billing transfer occurred. See [pre-control-budget-review.json](pre-control-budget-review.json).
 
-The live product is unchanged. The new Qwen/Gemini flow remains behind disabled flags, with provider and deployment verification pending actual quality and budget eligibility. Local artifact/source checks and unit tests do not substitute for that end-to-end verification.
+The live product is unchanged. The new Qwen/Gemini flow remains behind disabled flags, and failed its current quality prerequisite; actual provider flow and deployment verification have not been performed for this candidate. Local artifact/source checks and unit tests do not substitute for that end-to-end verification.
 
 Machine-readable development metrics, adapter proof and run IDs are in `local-results.json`. Raw essays, raw test predictions and model weights remain private.

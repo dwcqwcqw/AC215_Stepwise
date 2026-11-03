@@ -1,0 +1,11 @@
+# Separate zero-paid-cost 2B development check
+
+The frozen 0.8B scale comparison is complete and unsuccessful: Qwen MAE 1.2421875 versus Gemini 1.21875 on 16 held-out families. Its files and scoring source remain unchanged. The earlier conditional capacity pilot was never triggered and is not reopened.
+
+This separately registered protocol investigates the official [Qwen/Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B), pinned to `15852e8c16360a2fea060d615a32b45270f8a8fc`, using only the existing 1,024 training families and 256 development families. See [development-plan.json](development-plan.json). The same FP32/eager full-text recipe and training-family cross-validation are planned. Model capacity and feature width both change, so this is a practical candidate check, not an isolated causal parameter-count experiment.
+
+Current implementation contains registration, pinned model download and an eight-training-case finite-feature/speed probe. No supervised 2B training has run. The script exposes no held-out inference, paid baseline or deployment stage. It refuses changed registered sources/rows and keeps 8 GiB disk headroom for the download. Eight short/long training essays must produce finite 4,096-wide features within 90 seconds before proceeding. The model download is incomplete and has encountered public-Hub read/SSL handshake timeouts. The attempt is bounded to 600 seconds and adds no cloud GPU/API fees.
+
+A later supervised implementation must be registered before it runs and follow the existing plan: at least 0.03 lower development MAE than the selected 0.8B candidate's 1.2470703125, all 256 valid outputs, no trait regression above 0.10, and no score dominance at 95 percent. Only a candidate passing this gate warrants at most one 32-step adapter/head control. Development figures cannot establish superiority over Gemini.
+
+The previous 32 and 16 evaluated families are now exposed. Another 16 remain unpredicted and are not accessed by this helper. Any future comparison needs a new freeze and independent funding review. Changing billing accounts does not increase the cumulative 50 USD ceiling or remove the daily 10 USD reserve. This local check starts no paid experiment or production replacement.

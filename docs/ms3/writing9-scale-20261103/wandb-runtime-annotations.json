@@ -73,10 +73,10 @@
   ],
   "execution_success_marker": "MS3_WANDB_RUNTIME_ANNOTATIONS_OK",
   "server_notes_and_receipt_sha_readback_asserted": true,
-  "remote_verification_file_download_pending": true,
+  "remote_verification_file_download_pending": false,
   "history_points": {
     "training_loss": 32,
     "development_mae": 3
   },
-  "history_count_evidence": "Remote SDK history check reported35rows,3validation points and32loss points; verification file retrieval pending Cloud Shell recovery."
+  "history_count_evidence": "Downloaded original server audit by UI-mediated transfer; full bundle SHA256 verified. Original35-row server history contains3development points and32training loss points."
 }

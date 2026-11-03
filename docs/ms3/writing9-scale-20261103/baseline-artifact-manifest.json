@@ -1,0 +1,13 @@
+{
+  "files": {
+    "gemini-predictions.json": "c1e25633acdfa0731ce0b17c3c4c7e683f79fc7c088fa4b3634c47f5dbbe1022",
+    "api-attempt-ledger.json": "25dc1574f1b4240547af1dea57b130ffc7c8c87399a28bf417af3d20021458cd",
+    "baseline-started.json": "b9bcb39b728aec092cba6ac6e07eed259755887b579a56451c2196bd0ddc3268",
+    "baseline-completion.json": "ec1ecb59975ccc54fd417e17566e74aa631be5b7bb8a4b0b4e20ddc70ede8de5"
+  },
+  "candidate_freeze_sha256": "18dd8461d65e077c169e10a6108ca781b10e9a60864f69ec36da883a22a54e44",
+  "fresh_control_plan_sha256": "215a3b3b458a55db80c93ab5d83f35ec89a900d482d5cf5cbeb894a01437a117",
+  "baseline_assessment_changed": false,
+  "new_api_cap_usd": 4,
+  "planned_allowance_with_reserve_usd": 48.83966793444444
+}

@@ -1,0 +1,23 @@
+{
+  "run_id": "n417tar0",
+  "state": "finished",
+  "server_verified": true,
+  "metrics": {
+    "comparison/records": 16,
+    "comparison/qwen_mae": 1.2421875,
+    "comparison/gemini_mae": 1.21875,
+    "comparison/absolute_mae_improvement": -0.0234375,
+    "comparison/relative_mae_reduction": -0.019230769230769232,
+    "comparison/clear_win": false,
+    "comparison/deployment_eligible": false,
+    "cost/new_control_allowance_usd": 2.2600515,
+    "comparison/candidate/TR_mae": 1.15625,
+    "comparison/candidate/CC_mae": 1.21875,
+    "comparison/candidate/LR_mae": 1.375,
+    "comparison/candidate/GRA_mae": 1.21875,
+    "comparison/gemini/TR_mae": 1.4375,
+    "comparison/gemini/CC_mae": 1.1875,
+    "comparison/gemini/LR_mae": 1.25,
+    "comparison/gemini/GRA_mae": 1.0
+  }
+}

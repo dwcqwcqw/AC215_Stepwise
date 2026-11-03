@@ -1,5 +1,5 @@
 {
-  "status": "local_training_completed_gemini_control14_valid_final_retrieval_blocked",
+  "status": "completed_independent16_comparison_failed_quality_gate",
   "model": "Qwen/Qwen3.5-0.8B",
   "revision": "2fc06364715b967f1860aea9cf38778875588b17",
   "training_head_essays": 4096,
@@ -319,7 +319,7 @@
   "candidate_freeze_sha256": "18dd8461d65e077c169e10a6108ca781b10e9a60864f69ec36da883a22a54e44",
   "fresh_test_records": 16,
   "fresh_qwen_inference_completed": true,
-  "fresh_test_errors_read": false,
+  "fresh_test_errors_read": true,
   "fresh_gemini_control_started": true,
   "gemini_superiority_established": false,
   "new_model_deployed": false,
@@ -329,5 +329,9 @@
   "selected_adapter_examples_seen": 128,
   "new_cloud_gpu_spend_usd": 0,
   "new_paid_api_control_cap_usd": 4,
-  "fresh_gemini_last_confirmed_valid": 14
+  "fresh_gemini_last_confirmed_valid": 16,
+  "fresh_gemini_control_completed": true,
+  "quality_comparison_file": "quality-comparison.json",
+  "final_new_control_allowance_usd": 2.2600515,
+  "registered_clear_win_target_met": false
 }

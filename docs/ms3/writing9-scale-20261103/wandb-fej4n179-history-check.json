@@ -1,0 +1,29 @@
+{
+  "id": "fej4n179",
+  "state": "finished",
+  "history_rows": 35,
+  "history_keys": [
+    "_runtime",
+    "_step",
+    "_timestamp",
+    "development/mae",
+    "step",
+    "training/gradient_norm",
+    "training/loss"
+  ],
+  "development_rows": [
+    {
+      "step": 0,
+      "development/mae": 1.255859375
+    },
+    {
+      "step": 16,
+      "development/mae": 1.2470703125
+    },
+    {
+      "step": 32,
+      "development/mae": 1.275390625
+    }
+  ],
+  "training_loss_rows": 32
+}
