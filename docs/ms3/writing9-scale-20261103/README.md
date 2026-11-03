@@ -1,6 +1,6 @@
 # Registered data-scale follow-up
 
-This round extends the Qwen numeric head's training set from 1,024 to the existing 4,096 distinct lexical prompt families. It follows the unsuccessful [32-family comparison](../writing9-diverse-20261102/results.md); that result remains disclosed. Local training and frozen-candidate inference are complete: selected development MAE is **1.24707**. The independent Gemini control is pending a fresh budget review, so superiority has not been established. There are no new paid API calls, cloud GPU jobs or deployment. See [results and limitations](results.md).
+This round extends the Qwen numeric head's training set from 1,024 to the existing 4,096 distinct lexical prompt families. It follows the unsuccessful [32-family comparison](../writing9-diverse-20261102/results.md); that result remains disclosed. Local training and frozen-candidate inference are complete: selected development MAE is **1.24707**. The independent paid Gemini control passed a live funding review and started under a 4 USD cap. Its last confirmed state is 14/16 valid; final retrieval is blocked by a browser proxy/network failure. Superiority has not been established. No new cloud GPU job or deployment was made. See [results and limitations](results.md).
 
 ## Data and evaluation
 
@@ -40,4 +40,4 @@ The exact local environment is recorded in `numeric-environment.json` and [numer
 .ms3-local-test/bin/python -m ms3.qwen_scale_select --stage freeze
 ```
 
-These stages refuse to overwrite existing evidence. Use offline model loading and the documented MPS memory limits. This round keeps W&B offline run records for later authorized synchronization; local recording alone is not evidence of an online W&B dashboard update. Do not run `predict` unless both the development spend screen and actual selected encoder fine-tuning pass. `compare` requires the full hash-checked, budget-approved independent Gemini control.
+These stages refuse to overwrite existing evidence. Use offline model loading and the documented MPS memory limits. All six retained local runs were later synchronized and verified finished through the W&B API. Actual training and validation charts are captured in the results; displayed server start/runtime may reflect synchronization. Local receipt timings and post-run metadata are labeled explicitly. Do not run `predict` unless both the development spend screen and actual selected encoder fine-tuning pass. `compare` requires the full hash-checked, budget-approved independent Gemini control.

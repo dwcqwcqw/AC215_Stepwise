@@ -1,5 +1,5 @@
 {
-  "status": "local_training_completed_independent_gemini_control_pending",
+  "status": "local_training_completed_gemini_control14_valid_final_retrieval_blocked",
   "model": "Qwen/Qwen3.5-0.8B",
   "revision": "2fc06364715b967f1860aea9cf38778875588b17",
   "training_head_essays": 4096,
@@ -315,17 +315,19 @@
     "features": "v84hxbfv",
     "finetune": "fej4n179"
   },
-  "new_runs_online_verified": false,
+  "new_runs_online_verified": true,
   "candidate_freeze_sha256": "18dd8461d65e077c169e10a6108ca781b10e9a60864f69ec36da883a22a54e44",
   "fresh_test_records": 16,
   "fresh_qwen_inference_completed": true,
   "fresh_test_errors_read": false,
-  "fresh_gemini_control_started": false,
+  "fresh_gemini_control_started": true,
   "gemini_superiority_established": false,
-  "new_cloud_gpu_or_paid_api_spend_usd": 0,
   "new_model_deployed": false,
   "capacity_fallback_launched": false,
   "capacity_fallback_reason": "Scale candidate passed the registered development screen with an actual selected encoder update",
   "scope": "Website-label development agreement, not examiner accuracy. Keep the earlier negative32-family result disclosed.",
-  "selected_adapter_examples_seen": 128
+  "selected_adapter_examples_seen": 128,
+  "new_cloud_gpu_spend_usd": 0,
+  "new_paid_api_control_cap_usd": 4,
+  "fresh_gemini_last_confirmed_valid": 14
 }

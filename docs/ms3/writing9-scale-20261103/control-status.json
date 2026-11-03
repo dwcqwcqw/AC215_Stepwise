@@ -1,0 +1,24 @@
+{
+  "status": "paid_control_started_final_artifact_retrieval_blocked_by_network",
+  "last_confirmed_completed": 14,
+  "last_confirmed_valid": 14,
+  "required_valid": 16,
+  "charged_allowance_usd_at_last_poll": 2.2827975,
+  "allowance_includes_pending_reservation": true,
+  "is_final_invoice": false,
+  "new_control_cap_usd": 4,
+  "last_successful_poll_marker": "MS3_CONTROL_POLL_R03",
+  "last_attempted_poll_markers_not_executed": [
+    "MS3_CONTROL_POLL_R04",
+    "MS3_CONTROL_POLL_R05"
+  ],
+  "last_confirmed_process_pid": 2885,
+  "last_confirmed_process_live": true,
+  "current_process_state_unknown": true,
+  "candidate_test_errors_read": false,
+  "comparison_ran": false,
+  "deployment_performed": false,
+  "browser_error": "ERR_TUNNEL_CONNECTION_FAILED",
+  "cloud_shell_reconnect_error": "Google Cloud Shell is temporarily unavailable. Try connecting in a few minutes.",
+  "resume_instruction": "Reconnect to the original Cloud Shell; inspect existing PID and saved ledgers. Never rerun the paid start command or reset its ledger. Retrieve and verify all final output hashes before the one frozen comparison."
+}

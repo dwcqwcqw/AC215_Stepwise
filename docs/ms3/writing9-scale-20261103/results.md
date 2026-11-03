@@ -1,4 +1,4 @@
-# Local scale experiment completed; independent comparison pending
+# Local scale experiment completed; independent control started, final retrieval pending
 
 The final selected Qwen checkpoint has development MAE **1.2470703125**, versus **1.29248046875** for the previous selected 1,024-essay candidate. All four criterion errors improved on the same 256-family development split. This is development evidence, not proof of superiority over Gemini.
 
@@ -22,11 +22,13 @@ The checkpoint has 61,444 trainable adapter/head parameters. Effective saved q/v
 
 ## Independent test status
 
-The candidate was frozen at **2026-11-02 17:04:17 UTC**, before its one inference on the locked 16 new test families. Prediction integrity and completeness are recorded in `inference-receipt.json`; test errors have not been read. The original 32-family benchmark is not reused as independent confirmation, and its unsuccessful result remains disclosed.
+The candidate was frozen at **2026-11-02 17:04:17 UTC**, before its one inference on the locked 16 new test families. Prediction integrity and completeness are recorded in `inference-receipt.json`; test errors have not been read, and the one registered comparison has not run. The original 32-family benchmark is not reused as independent confirmation, and its unsuccessful result remains disclosed.
 
-The new 16-row Gemini control has **not** started. The private control snapshot preserves the original assessment sources, full official context, model/fallback, output limit and retry behavior. Its prepared wrapper adds a fresh-account funding check, a 4 USD per-control cap, per-attempt checks and private progress checkpoints. It refuses to run without real, current budget evidence. It has not been exercised against the real provider.
+The new 16-row Gemini control **was started** after a real billing and historical-job audit. Its original assessment sources, full official context, model/fallback, output limit and retries are unchanged. The last successful remote poll confirmed **14/16 completed, all 14 valid**, with **2.2827975 USD** in charged allowance including any pending reservation. This is neither the final run cost nor a cloud invoice. The new-control cap remains **4 USD**.
 
-The clear-win thresholds remain unchanged. There is no new Gemini comparison result and no production deployment authorization triggered by quality yet.
+Cloud Shell then lost its browser connection, reported temporary service unavailability, and its page reload failed with `ERR_TUNNEL_CONNECTION_FAILED`. The Cloud Storage console also failed to load. The current remote process and final two outputs are therefore **unverified**. Each completed record was checkpointed to the existing private bucket. Recovery must inspect the original process/ledger and saved outputs; it must never resubmit the start command or reset paid history. See [control-status.json](control-status.json).
+
+The clear-win thresholds remain unchanged. Incomplete outputs are not a win. No new Gemini superiority result or production quality authorization has been established.
 
 ## Official examples: useful warning, not a four-criterion benchmark
 
@@ -41,9 +43,13 @@ These examples do not provide four examiner criterion labels, are publicly avail
 
 ## Monitoring, cost and release status
 
-W&B records are retained offline: `v84hxbfv` for the expanded head and `fej4n179` for adaptation. New-run online synchronization is pending; an offline run ID is not proof of an updated online dashboard. The conditional 2B fallback was not launched because the registered scale screen passed with an actual selected encoder update.
+All six retained local experiment records were synchronized to W&B and read back through its API as **finished**. These include `v84hxbfv` for the expanded head and [`fej4n179`](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/fej4n179) for adaptation. Server history contains 32 actual training loss points and three development evaluations. The real charts were opened and captured. [Verified runs](wandb-verified-runs.json) and [runtime annotations](wandb-runtime-annotations.json) retain the verification boundaries.
 
-This local round added **0 USD in cloud GPU or paid model API charges**. It does not reset previous spending. The Mac remains locked, so the old credit snapshot cannot serve as a current balance review. A new paid control requires verified available credits, unbilled-cost allowances and historical jobs, retaining the cumulative 50 USD limit and at least 10 USD of daily operating funds.
+These are offline local measurements synchronized later, not live cloud-GPU telemetry. W&B's displayed start/runtime can reflect synchronization; the adaptation receipt records **1,019.12 seconds** locally. Run notes now explain this and the bounded 32-step training scope. Per-criterion summary diagnostics are explicitly post-run metadata, not invented per-step histories.
+
+![Actual W&B development curve](wandb-validation-monitoring.png)
+
+The conditional 2B fallback was not launched because the registered scale screen passed with an actual selected encoder update. This round added **0 USD in cloud GPU charges**; the independent Gemini control is paid and capped as stated above. Historical spending is retained. Before starting it, the linked Education billing account showed **16.61 USD** available; the conservative freshness timestamp is 2026-11-03 01:40 UTC. The all-history audit at 02:10 UTC found all 18 GPU jobs terminal in the three used regions. With the full 4 USD new-control cap, 1.50 USD unbilled reserve and 0.50 USD future operating allowance, at least **10.61 USD** was retained. The planned cumulative allowance is **48.83967 USD**, not an invoice. No personal billing transfer occurred. See [pre-control-budget-review.json](pre-control-budget-review.json).
 
 The live product is unchanged. The new Qwen/Gemini flow remains behind disabled flags, with provider and deployment verification pending actual quality and budget eligibility. Local artifact/source checks and unit tests do not substitute for that end-to-end verification.
 

@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "id": "yh8986qf",
+      "state": "finished",
+      "development_mae": 1.29296875,
+      "artifact_sha256": "b3682f3a4559fcf9d0e678bc681e0f04ea27b4d3615029f6196d7239aaeb5b78",
+      "server_verified": true,
+      "scope": "Post-run development metadata; deployment quality not established"
+    },
+    {
+      "id": "udukc3w5",
+      "state": "finished",
+      "development_mae": 1.30419921875,
+      "artifact_sha256": "f612624fbbf5bf795dfa75d23e93c6464bc5b5c33feac655ec62da57315ea01a",
+      "server_verified": true,
+      "scope": "Post-run development metadata; deployment quality not established"
+    },
+    {
+      "id": "uxd4vbzb",
+      "state": "finished",
+      "development_mae": 1.29296875,
+      "artifact_sha256": "73030a94b1bc4cd692f8af96abef917d50fb6e44196823e4c1bfa75a6b0d86d0",
+      "server_verified": true,
+      "scope": "Post-run development metadata; deployment quality not established"
+    },
+    {
+      "id": "2aha1a30",
+      "state": "finished",
+      "development_mae": 1.29248046875,
+      "artifact_sha256": "ffdd2f7b3e38361f09001ea3c03b6be82a77ff5f6d0d8fbfdf1630589dce62a8",
+      "server_verified": true,
+      "scope": "Post-run development metadata; deployment quality not established"
+    },
+    {
+      "id": "v84hxbfv",
+      "state": "finished",
+      "development_mae": 1.255859375,
+      "artifact_sha256": "a3e9f508cfb09e2e3e08c4255a8b4c158cac0cd7e00f0c946ab9fd73acde2b52",
+      "server_verified": true,
+      "scope": "Post-run development metadata; deployment quality not established"
+    },
+    {
+      "id": "fej4n179",
+      "state": "finished",
+      "development_mae": 1.2470703125,
+      "artifact_sha256": "4fc1068eec48e2e1ee4a791354ecc15bfa7109bf801763d94e096153232f35da",
+      "server_verified": true,
+      "scope": "Post-run development metadata; deployment quality not established"
+    }
+  ]
+}
