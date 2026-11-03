@@ -1,0 +1,14 @@
+{
+  "registration_performed": true,
+  "changed_paid_budget_rejected": true,
+  "training_without_actual_resource_probe_rejected": true,
+  "modules_syntax_checked": [
+    "ms3.qwen_capacity_development",
+    "ms3.qwen_capacity_development_train"
+  ],
+  "resource_probe_executed": false,
+  "supervised_training_executed": false,
+  "test_evaluated": false,
+  "new_cloud_gpu_or_api_spend_usd": 0,
+  "scope": "Guard and syntax checks only; these do not establish model usability or accuracy."
+}

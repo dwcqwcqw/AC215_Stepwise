@@ -1,0 +1,22 @@
+{
+  "comparison": {
+    "stopping": "completed",
+    "requested": 16,
+    "completed": 16,
+    "valid": 16,
+    "comparison_eligible": true,
+    "api_allowance_usd": 2.2600515
+  },
+  "attempt_status_counts": {
+    "unknown_usage_full_reservation_retained": 2,
+    "usage_recorded": 64
+  },
+  "new_control_allowance_usd": 2.2600515,
+  "pending": 0,
+  "is_invoice": false,
+  "cumulative_pre_daily_operating_reserve_allowance_usd": 36.599719434444445,
+  "with_daily10_and_future0_50_allowance_usd": 47.099719434444445,
+  "latest_balance_read_not_refreshed": true,
+  "personal_billing_changed": false,
+  "new_gpu_jobs": 0
+}

@@ -1,0 +1,14 @@
+{
+  "download_verified": false,
+  "attempts": [
+    {
+      "stage": "download",
+      "timeout_seconds": 600,
+      "paid_spend_usd": 0
+    }
+  ],
+  "second_attempt_result": "in_progress_bounded600seconds",
+  "resource_probe_executed": false,
+  "training_executed": false,
+  "new_paid_spend_usd": 0
+}
