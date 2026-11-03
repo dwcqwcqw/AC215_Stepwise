@@ -1,0 +1,17 @@
+{
+  "purpose": "Reviewed merges of question texts that must form one prompt family for the MS3 split, beyond what the automatic grouping (typo similarity, then meaning similarity) links. Each group is applied by services/essays; the run stops if a listed text is not in the data.",
+  "groups": [
+    {
+      "reason": "Closely related prompts (History topic): schools teaching practical or job skills versus traditional subjects such as history. Different wordings, similarity 0.84-0.90, kept together so none of them is split across train and test.",
+      "reviewed": "2026-10-29",
+      "questions": [
+        "some people think that schools should focus on academic subjects like algebra, history, and physics, but others think that schools should spent time focusing on practical skills like time management and banking. Discuss both views and give your opinion.",
+        "Schools are spending more time teaching traditional subjects such as history. Some people think they should rather spend more time in teaching skills that can help students find a job. To what extent do you agree or disagree? Give reasons for your answer and include any relevant examples from your own knowledge or experience.",
+        "Some people think that secondary schools should spend less time teaching traditional subjects like history and spend more time on teaching subjects like communication skills and business. Do you agree or disagree with this view?",
+        "Some people believe that school curriculums should focus more on practical skills, like financial literacy and cooking, rather than traditional subjects, like history and literature. To what extent do you agree or disagree with this statement?",
+        "Some people believe that schools should focus more on practical subjects, such as information technology and business skills, while others argue that traditional subjects, like history and literature, are still important. Discuss both views and give your opinion.",
+        "Some people believe that schools should focus more on teaching students how to use technology, while others think that traditional subjects such as math and history are more important. To what extent do you agree or disagree?"
+      ]
+    }
+  ]
+}

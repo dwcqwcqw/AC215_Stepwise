@@ -69,3 +69,24 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+  # MS3 services: started only with `docker compose --profile ms3 ...`, never by `make run`.
+  essays:
+    profiles: ["ms3"]
+    build: {context: ., dockerfile: services/essays/Dockerfile}
+    environment:
+      <<: *environment
+      MS3_SPLIT_SEED: ${MS3_SPLIT_SEED:-215}
+      MS3_DROP_HALF_BANDS: ${MS3_DROP_HALF_BANDS:-1}
+      MS3_QUESTION_SIMILARITY: ${MS3_QUESTION_SIMILARITY:-0.5}
+      MS3_MEANING_SIMILARITY: ${MS3_MEANING_SIMILARITY:-0.91}
+      MS3_ALIGNMENT_CHECK: ${MS3_ALIGNMENT_CHECK:-1}
+      MS3_ALIGNMENT_MARGIN: ${MS3_ALIGNMENT_MARGIN:-0.05}
+      MS3_TOKENIZER: ${MS3_TOKENIZER:-}
+      MS3_MAX_TOKENS: ${MS3_MAX_TOKENS:-1024}
+      MS3_UPDATE_FROZEN: ${MS3_UPDATE_FROZEN:-0}
+      HF_HOME: /cache/huggingface
+    volumes:
+      - ./runtime/data:/data
+      - ./runtime/artifacts:/artifacts
+      - ./runtime/model-cache:/cache
+      - ./data/ms3:/app/data/ms3    # reviewed lists in, frozen split IDs out

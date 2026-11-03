@@ -3,8 +3,8 @@
 Prerequisites: Docker Engine + Compose v2 or newer, make, Python 3, gcloud signed into your authorized account, outbound HTTPS, and a Google Cloud project with billing and Vertex AI API already available. Host `uv` is needed only for `make test`.
 
 ```bash
-git clone --branch bei-li https://github.com/dwcqwcqw/stepwise.git
-cd stepwise
+git clone --branch milestone2 https://github.com/dwcqwcqw/AC215_Stepwise.git
+cd AC215_Stepwise
 export GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
 export GOOGLE_CLOUD_LOCATION=global
 export GEMINI_MODEL=gemini-3.5-flash
@@ -19,7 +19,7 @@ The auth helper reads the existing gcloud session and refreshes a short-lived ac
 
 Open http://localhost:8080, or Cloud Shell Web Preview on port 8080. API docs: http://localhost:8000/docs. The first run downloads two official PDFs and embedding weights. No essay training corpus is downloaded.
 
-`make run` builds and starts the full container pipeline, then makes **real billable model calls** for draft feedback, essay generation, separate essay assessment and a distinct weak draft. It writes sample inputs/outputs and receipts to `runtime/artifacts`. It fails if Google authorization, the model, citations, excerpts or required criteria are unavailable; there is no template fallback.
+`make run` builds and starts the full container pipeline, then makes **real billable model calls** for draft feedback, essay generation, qualitative commentary and a distinct weak draft. It writes sample inputs/outputs and receipts to `runtime/artifacts`. It fails if Google authorization, the model, citations, excerpts or required criteria are unavailable; there is no template fallback.
 
 - `make verify`: repeat the real integration checks (calls Google again).
 - `make test`: local deterministic contract/evidence tests, no Google calls.

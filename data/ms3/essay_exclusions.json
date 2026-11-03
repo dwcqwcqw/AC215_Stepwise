@@ -1,0 +1,1416 @@
+{
+  "purpose": "Reviewed essay exclusions for MS3. The essays container removes every essay listed under `essays` (reason reviewed_exclusion, kept in quarantine.jsonl) and stops if an ID is not in the data. The `review` block records how the list was made; `kept_after_review` lists flagged essays that were read and kept.",
+  "review": {
+    "date": "2026-11-02",
+    "reviewer": "Dimitris Pipinis",
+    "candidates": "The 156 essays flagged by the question-essay alignment check (bge-small-en-v1.5 cosine; flagged when the closest other prompt group is at least 0.05 closer than the essay's own question), run on split_snapshot f2b5150b0990d24e.",
+    "procedure": [
+      "Each flagged essay was shown with its recorded question, the closer prompt, both cosines and the full essay text.",
+      "Essays were read in order of cosine to their own question, highest first, from 0.769 down to 0.6677 (38 essays, read contiguously). Exclude = the essay does not answer its recorded question; keep = it does.",
+      "Exclusions became consistent at the bottom of that range: the last 8 essays read (0.6883 to 0.6677) were all excluded.",
+      "9 further essays below that range (cosine 0.5716 to 0.3795) were read as spot checks; all 9 were excluded.",
+      "The remaining 109 flagged essays, all with own-question cosine below 0.668, were excluded by rule without being read individually."
+    ],
+    "threshold": {
+      "own_question_cosine_below": 0.668,
+      "applies_to": "flagged essays not read individually",
+      "basis": "the lowest cosine read in the contiguous pass (0.6677), below which every read essay (8 + 9 spot checks) was a mismatch"
+    },
+    "counts": {
+      "flagged": 156,
+      "read": 47,
+      "kept": 21,
+      "excluded_after_reading": 26,
+      "excluded_by_threshold": 109,
+      "excluded_total": 135
+    },
+    "scope_note": "Only flagged essays were reviewed. Essays not flagged by the alignment check were not reviewed, whatever their cosine to their own question."
+  },
+  "essays": [
+    {
+      "essay_id": "615beca24ba3dc0012fe4536",
+      "reason": "Off topic / does not answer the recorded question (duplicate)",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.742,
+      "gap": 0.0778,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "615beb5a4ba3dc0012fe4532",
+      "reason": "Off topic / does not answer the recorded question (duplicate)",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.7393,
+      "gap": 0.0762,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "62b01488a21aef00182b570a",
+      "reason": "Off topic / does not answer the recorded question",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.7164,
+      "gap": 0.0778,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "62b48f20a21aef00182b5dc6",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.7053,
+      "gap": 0.0522,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6299faf5b948af001881bef5",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.7028,
+      "gap": 0.0676,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "66a9f3d9d091c90011b44840",
+      "reason": "Off topic / does not answer the recorded question (random prompts included in the answer)",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.7015,
+      "gap": 0.0832,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "623c179f73b0070018cefc75",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6938,
+      "gap": 0.0642,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "626e65d5257ecf0018541ef4",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6931,
+      "gap": 0.0775,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "648d7afa9803f00018fe57b7",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6922,
+      "gap": 0.0597,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "6780b52c2bd9350011ea0746",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6883,
+      "gap": 0.1516,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "654cf0bd6fe6820012cb8f30",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6876,
+      "gap": 0.0571,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "67a74bb2301eae001167775a",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6807,
+      "gap": 0.1639,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6316fe48aee9de0018760ffd",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6799,
+      "gap": 0.0762,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "654cefd56fe6820012cb8f2d",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6792,
+      "gap": 0.0679,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63a9a4a933b0da0018665bcd",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6718,
+      "gap": 0.0893,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "65489762f672c3001237e5dc",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6707,
+      "gap": 0.0612,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63a8b3f933b0da0018665a6c",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6677,
+      "gap": 0.0773,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "60db7a7fb033be0019143cd8",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6652,
+      "gap": 0.0779,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5f214e172f1d100018a6058c",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6605,
+      "gap": 0.1056,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "61b4b0366719d2001892c7fe",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6541,
+      "gap": 0.0571,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "62c15ae98ee1ab00180e0fab",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6519,
+      "gap": 0.0859,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "612cffee2b4348001866cfab",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6517,
+      "gap": 0.0537,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "5f5605453a3f4a0018ae7d5e",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6489,
+      "gap": 0.0815,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5d4f1930296f17001739064a",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.647,
+      "gap": 0.0977,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5f565ccd53bdfd00199d6720",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6463,
+      "gap": 0.0819,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "68a332354c51b00012822d8c",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6433,
+      "gap": 0.1094,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "612c773ca804fa0018c1b1bd",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6412,
+      "gap": 0.1527,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6589613507eb1c0011bca17a",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6358,
+      "gap": 0.1487,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6673db8f97bdf800129b4cdb",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6357,
+      "gap": 0.0643,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5e2a3aa8f03e1b0011faf22d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6346,
+      "gap": 0.0967,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "62e2a3538ee1ab00180e4907",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6339,
+      "gap": 0.0752,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "63c93fc133b0da0018669771",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6304,
+      "gap": 0.0906,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5f114eeb401ea400186c704d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6292,
+      "gap": 0.1788,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63f1de3d96e92a00181aeeb6",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6271,
+      "gap": 0.1162,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5ed249a781fb6300181e2024",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6255,
+      "gap": 0.2006,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6565d54a08a10500124ba4f7",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6255,
+      "gap": 0.1385,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "67725c6b708dba001269421f",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6244,
+      "gap": 0.2247,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63809066d1146c0019607943",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6225,
+      "gap": 0.2354,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "666ce6b197bdf800129b3ac8",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6225,
+      "gap": 0.0745,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "601402ba4ad41700193714a0",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6187,
+      "gap": 0.1119,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5fea058b89cfec0012e9a956",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6186,
+      "gap": 0.1419,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "605372b7c6dd980018d11d71",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6184,
+      "gap": 0.1365,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "629b2950b948af001881c0c2",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6175,
+      "gap": 0.0925,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "67810d802bd9350011ea081a",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6082,
+      "gap": 0.1906,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6697ce7917f00b0011c85c3b",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6046,
+      "gap": 0.1487,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5ed24ad581fb6300181e202d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.6024,
+      "gap": 0.2163,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6385498c0087ce00190b243f",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5956,
+      "gap": 0.0725,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "60e422b200657e00180f5932",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5931,
+      "gap": 0.1372,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "603157209e689200183c3b7e",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5918,
+      "gap": 0.1122,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "632854c1aac8660018fa5eec",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5868,
+      "gap": 0.2429,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "62a22634b948af001881cba7",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5855,
+      "gap": 0.2009,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "66f3e524518ab60011f67b40",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5843,
+      "gap": 0.1457,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6380c733d1146c00196079dd",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5827,
+      "gap": 0.0542,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "63b091b033b0da00186665f4",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5762,
+      "gap": 0.1058,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "642ffdc508a70b0019a48b4f",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5725,
+      "gap": 0.2169,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "618236c7ed99dc0019405c10",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5716,
+      "gap": 0.2489,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "62848d604bf2c20018e20eb4",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5711,
+      "gap": 0.053,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "62e28eb48ee1ab00180e48c7",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5694,
+      "gap": 0.1974,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "62796a4df1834b0018a2ca1d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.567,
+      "gap": 0.2003,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "617386b537154d00196ecc0e",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5666,
+      "gap": 0.1095,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63deec2296e92a00181aca28",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5665,
+      "gap": 0.232,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6106af6dd7300c00121df62d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5648,
+      "gap": 0.1637,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "635ec903b0db9a0018b6f283",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5647,
+      "gap": 0.1787,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5fc1c5ada3de4a0018766239",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5645,
+      "gap": 0.2586,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63ed07ae96e92a00181ae5f4",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5596,
+      "gap": 0.1265,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "5e43e1921738c2001810448d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5592,
+      "gap": 0.199,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "63a96c1333b0da0018665b61",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5591,
+      "gap": 0.1791,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "66a9b882d091c90011b44781",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5588,
+      "gap": 0.2149,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6208baa7b22a2e0019a873c1",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5566,
+      "gap": 0.1975,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "63e73cec96e92a00181ada74",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5564,
+      "gap": 0.1632,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6141b378f179820019c1218f",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5562,
+      "gap": 0.0693,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5f66d3f3a81260001863603b",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5556,
+      "gap": 0.1083,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "624add547f5f83001955229d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5536,
+      "gap": 0.1108,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "632db6b7b58d9c0019cf7ff9",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.553,
+      "gap": 0.0548,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63825e42d1146c0019607d29",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5519,
+      "gap": 0.1241,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "663571fb83c4190011df03e1",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5513,
+      "gap": 0.2414,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5eb05c6273403800189d2eb1",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5483,
+      "gap": 0.1474,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "62f213200562ec00182a177a",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5478,
+      "gap": 0.1922,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5f5db6d407d0d0001800b4ae",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5462,
+      "gap": 0.0746,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "661f3606755a57001146a81d",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5454,
+      "gap": 0.3297,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63e9fc4596e92a00181adfa2",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5454,
+      "gap": 0.2482,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "5d960b5144a42f00172c9a3e",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5418,
+      "gap": 0.177,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6544b57ff672c3001237db86",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5392,
+      "gap": 0.2002,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63209807aac8660018fa5250",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5343,
+      "gap": 0.1262,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6033d47b9e689200183c3d6b",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5335,
+      "gap": 0.0874,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "656611cbdbbe2a00113f1519",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5323,
+      "gap": 0.2177,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "64830c5860a1020018939674",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5321,
+      "gap": 0.0508,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "5f0338462ecf6900181ef475",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.53,
+      "gap": 0.197,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "64e47fe5efce1f0018b49732",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5274,
+      "gap": 0.1271,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "61b9ff1a6719d2001892d01a",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5267,
+      "gap": 0.1938,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "6366f5f2b0db9a0018b70268",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5266,
+      "gap": 0.0925,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "605840c19270f60018890f27",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.522,
+      "gap": 0.1497,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "64a0e6c8d38ec40018b4e4d7",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5215,
+      "gap": 0.2676,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5ed2778d81fb6300181e209e",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5206,
+      "gap": 0.3838,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5e58ccb201661900182007c9",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5203,
+      "gap": 0.1212,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6008ff76cd1292001968d241",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5196,
+      "gap": 0.2147,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "6372b5ebd1146c0019605bdd",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5185,
+      "gap": 0.0824,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6219d75c63df6c0019054c67",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5176,
+      "gap": 0.2087,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63276c6caac8660018fa5dae",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5106,
+      "gap": 0.1094,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "66b897ab10d15700112390fe",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5102,
+      "gap": 0.1237,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6239473def16ed00184141f3",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5101,
+      "gap": 0.1892,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "647cefed60a1020018938af2",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.51,
+      "gap": 0.1107,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "656727a7dbbe2a00113f17d8",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5089,
+      "gap": 0.0928,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "654b72c86d78320012f069c9",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5043,
+      "gap": 0.1432,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63c908d033b0da00186696c6",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.5006,
+      "gap": 0.0979,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "628cc3f19409cb0018088e4e",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4998,
+      "gap": 0.0866,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "656d7009e6f89f00112e8e94",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4973,
+      "gap": 0.2198,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6219e20a63df6c0019054c74",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4938,
+      "gap": 0.1841,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "67f1605acc0eec001207b40a",
+      "reason": "Off topic / does not answer the recorded question",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4911,
+      "gap": 0.2744,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "5ef177429f3c5b001801582d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4886,
+      "gap": 0.1634,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5d9f56634c685a0018ab25d6",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4806,
+      "gap": 0.0583,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "609e3ab99a39a1001896df9f",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4799,
+      "gap": 0.0949,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "67a77f33301eae00116777ad",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4797,
+      "gap": 0.2103,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "61926261b707630019872ada",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4789,
+      "gap": 0.1384,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "63db6d8c96e92a00181ac30d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.477,
+      "gap": 0.1636,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "62d106318ee1ab00180e29e9",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4705,
+      "gap": 0.1784,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6241e5cae1797300188da30c",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4699,
+      "gap": 0.088,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "63404c92e57adb0018a98b11",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4671,
+      "gap": 0.271,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6217959963df6c001905495d",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4658,
+      "gap": 0.0992,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "65bf81c42d0c430011eb5636",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4656,
+      "gap": 0.0892,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "651979f39c6b29001263d02e",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4633,
+      "gap": 0.1555,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6493ca1cfd0ea7001819a0b9",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4568,
+      "gap": 0.1065,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "60accfa7e6a1eb00121c9bf8",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4554,
+      "gap": 0.1981,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "5edfc1cf9c2e600018fe434f",
+      "reason": "Answers a different prompt",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4534,
+      "gap": 0.3379,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "626daf1a257ecf0018541e44",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4523,
+      "gap": 0.0805,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "6357cc979f701e0018caa970",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4495,
+      "gap": 0.2089,
+      "split_before": "test"
+    },
+    {
+      "essay_id": "6132f68e2b4348001866d90b",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4394,
+      "gap": 0.2034,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "60c2198dfa75470018286ff7",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4263,
+      "gap": 0.1735,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "6667d0192715ef0011109743",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4135,
+      "gap": 0.1331,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "60c23c0afa7547001828702a",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.4125,
+      "gap": 0.1651,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "64d11ca6adc225001876bcbc",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.411,
+      "gap": 0.1165,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "649f1c62d38ec40018b4e20e",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.3972,
+      "gap": 0.1402,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "61a38c7db70763001987478c",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.3936,
+      "gap": 0.2174,
+      "split_before": "train"
+    },
+    {
+      "essay_id": "652b9687f02b800012da5158",
+      "reason": "Own-question cosine below the 0.668 review threshold (not read individually)",
+      "method": "threshold",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.3829,
+      "gap": 0.1629,
+      "split_before": "val"
+    },
+    {
+      "essay_id": "63c918ab33b0da00186696f5",
+      "reason": "Task 1 chart report, not a Task 2 essay",
+      "method": "manual",
+      "reviewed": "2026-11-02",
+      "own_question_cosine": 0.3795,
+      "gap": 0.2525,
+      "split_before": "test"
+    }
+  ],
+  "kept_after_review": [
+    {
+      "essay_id": "65c0c39d2d0c430011eb599b",
+      "own_question_cosine": 0.769,
+      "gap": 0.0526,
+      "split_before": "test",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "663a39e59f4b030011e5bfd1",
+      "own_question_cosine": 0.7678,
+      "gap": 0.0606,
+      "split_before": "test",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "5f4e8c18d4f67e0011e64734",
+      "own_question_cosine": 0.7538,
+      "gap": 0.0645,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "5f58952707d0d0001800b03f",
+      "own_question_cosine": 0.7487,
+      "gap": 0.0591,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "624bb5b57f5f8300195523f1",
+      "own_question_cosine": 0.7458,
+      "gap": 0.055,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "615beced4ba3dc0012fe453a",
+      "own_question_cosine": 0.7453,
+      "gap": 0.0793,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "629a3318b948af001881bf76",
+      "own_question_cosine": 0.7372,
+      "gap": 0.0661,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "62ae0ff8a21aef00182b5459",
+      "own_question_cosine": 0.7371,
+      "gap": 0.0718,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "625952fca010f000181b3a09",
+      "own_question_cosine": 0.736,
+      "gap": 0.076,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "66355c4e83c4190011df03cf",
+      "own_question_cosine": 0.7348,
+      "gap": 0.0593,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "62d3e9ec8ee1ab00180e2e85",
+      "own_question_cosine": 0.7278,
+      "gap": 0.0715,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "63663a1ab0db9a0018b700f1",
+      "own_question_cosine": 0.7272,
+      "gap": 0.0716,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "62657373257ecf00185412a7",
+      "own_question_cosine": 0.7235,
+      "gap": 0.0728,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "62f29ad9067a4e0018392154",
+      "own_question_cosine": 0.7157,
+      "gap": 0.0802,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "626ee321257ecf0018541fc9",
+      "own_question_cosine": 0.7104,
+      "gap": 0.0602,
+      "split_before": "test",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "631608b9aee9de0018760e69",
+      "own_question_cosine": 0.6992,
+      "gap": 0.0532,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "629ffd63b948af001881c80c",
+      "own_question_cosine": 0.699,
+      "gap": 0.0524,
+      "split_before": "test",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "62c1554b8ee1ab00180e0f8e",
+      "own_question_cosine": 0.6976,
+      "gap": 0.0774,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "5e78cd0e818e9c0018e290ab",
+      "own_question_cosine": 0.6976,
+      "gap": 0.0619,
+      "split_before": "val",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "620f793bb22a2e0019a87eeb",
+      "own_question_cosine": 0.6966,
+      "gap": 0.0724,
+      "split_before": "test",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    },
+    {
+      "essay_id": "60c444dd04e9f90018faacd4",
+      "own_question_cosine": 0.6909,
+      "gap": 0.0812,
+      "split_before": "train",
+      "method": "manual",
+      "reviewed": "2026-11-02"
+    }
+  ]
+}
