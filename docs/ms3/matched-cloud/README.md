@@ -27,7 +27,7 @@ The new MoE and Qwen point estimates use per-essay scores, and both Gemini arms 
 
 ![Matched blind MAE by model and criterion](matched-blind-criteria.png)
 
-[Final comparison and bootstrap intervals](final-matched-comparison.json) · [Historical Colab evidence](historical-colab-results.txt) · [Vertex blind inference](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8737207105024425984?project=stepwise-ac215-20261010) · [Qwen reproduction notes](../writing9-scale-20261103/README.md).
+[Final comparison and bootstrap intervals](final-matched-comparison.json) · [W&B final evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72) · [Historical Colab evidence](historical-colab-results.txt) · [Vertex blind inference](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8737207105024425984?project=stepwise-ac215-20261010) · [Qwen reproduction notes](../writing9-scale-20261103/README.md).
 
 ## Reconstruct the same Writing9 records
 
@@ -97,4 +97,4 @@ Select the lowest-MAE trained scorer on the paired cohort. The release check req
 
 Start the preview by submitting a user's own essay. Check that the selected trained scorer provides exactly TR, CC, LR and GRA and that Gemini uses those scores, the essay and official rubric excerpts to explain each criterion. After the user chooses a target, Gemini writes a reference essay. The scorer gets only the prompt and essay and independently scores the draft. If a criterion differs from its target by more than half a band, Gemini may revise once using those differences and official rubric evidence. The scorer checks that revision. Verify the displayed essay, scores and feedback all belong to the last checked version.
 
-Verify readiness, returned model identity, both product routes, four score values, rubric citations and the final essay digest in the private preview. Preserve current IAM and record the active revision before switching traffic. Promote only after preview verification, then run a live end-to-end smoke test and record the revision and artifact hashes. Restore the prior traffic allocation if verification fails. The release status for the matched experiment remains pending.
+Verify readiness, returned model identity, both product routes, four score values, rubric citations and the final essay digest in the private preview. Preserve current IAM and record the active revision before switching traffic. Promote only after preview verification, then run a live end-to-end smoke test and record the revision and artifact hashes. Restore the prior traffic allocation if verification fails. The 4,096-essay MoE cleared both matched Gemini comparisons and is the selected deployment candidate. The live release is verified separately from offline scoring.

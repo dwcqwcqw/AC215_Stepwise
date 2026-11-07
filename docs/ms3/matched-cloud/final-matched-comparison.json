@@ -188,5 +188,15 @@
     "Qwen3.5 0.8B LoRA": "CPU replay of the pinned Qwen checkpoint with matching historical aggregates",
     "ModernBERT MoE 460": "Historical aggregate on the same 70 essays. No new paired intervals for this arm.",
     "ModernBERT MoE 4096": "Vertex blind predictions tied to the completed training checkpoint"
+  },
+  "wandb_evaluation": {
+    "id": "m4096b72",
+    "state": "finished",
+    "matched_essays": 70,
+    "url": "https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72"
+  },
+  "vertex_evaluation": {
+    "job": "projects/238092527041/locations/us-central1/customJobs/8737207105024425984",
+    "state": "JOB_STATE_SUCCEEDED"
   }
 }
