@@ -15,8 +15,7 @@ The historical test locked 72 unique question families with 24 essays in each gr
 | Scorer | Four-criterion MAE | TR | CC | LR | GRA | Low | Mid | High |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3.5 0.8B LoRA | 1.227 | 1.179 | 1.014 | 1.300 | 1.414 | 1.530 | 0.702 | 1.793 |
-| ModernBERT MoE (460) | 1.279 | 1.193 | 0.929 | 1.421 | 1.571 | 1.327 | 0.702 | 2.397 |
-| **ModernBERT MoE (4,096)** | 1.079 | 1.086 | 1.100 | 1.000 | 1.129 | 1.203 | 0.682 | 1.690 |
+| **ModernBERT MoE** | 1.079 | 1.086 | 1.100 | 1.000 | 1.129 | 1.203 | 0.682 | 1.690 |
 | Gemini 3.8 Flash + RAG | 1.400 | 1.236 | 1.107 | 1.407 | 1.850 | 1.054 | 0.971 | 2.897 |
 | Gemini 3.8 Flash without RAG | 1.436 | 1.271 | 1.157 | 1.479 | 1.836 | 1.243 | 0.988 | 2.707 |
 

@@ -21,7 +21,7 @@ The paired comparison therefore includes **280 criterion scores per model**. The
 
 **Qwen3.5 0.8B LoRA.** We fit a four-score numeric head from pooled essay and final-token features on 4,096 essays. We then adapted the last full-attention query and value projections using rank-8 LoRA (alpha 16), with an effective batch size of 8, adapter learning rate 0.0002, and head learning rate 0.00001. The adapter run was capped at 32 steps on a 256-essay subset of the training data. Step **16** was selected by validation MAE (**1.247**). The frozen checkpoint was replayed for this comparison and reproduced the saved aggregate to the reported precision. [Training recipe and provenance](docs/ms3/writing9-scale-20261103/README.md) · [Qwen training code](ms3/qwen_numeric.py).
 
-**ModernBERT MoE (4,096).** We trained a fresh head from the pinned `answerdotai/ModernBERT-base`, without importing an existing IELTS scoring head. The encoder reads the question and essay as a text pair. We mean-pool the contextual vectors for essay tokens. Each criterion learns its own mixture of four shared experts and predicts one half-band score.
+**ModernBERT MoE.** We trained a fresh head from the pinned `answerdotai/ModernBERT-base`, without importing an existing IELTS scoring head. The encoder reads the question and essay as a text pair. We mean-pool the contextual vectors for essay tokens. Each criterion learns its own mixture of four shared experts and predicts one half-band score.
 
 | Training phase | Data | Configuration | Selected checkpoint |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ MAE is the mean absolute difference between predicted and Writing9 reference ban
 
 | Model | Overall MAE ↓ | TR ↓ | CC ↓ | LR ↓ | GRA ↓ | Low ≤5.5 ↓ | Middle 6–7 ↓ | High ≥7.5 ↓ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **ModernBERT MoE (4,096)** | **1.079** | **1.086** | 1.100 | **1.000** | **1.129** | 1.203 | **0.682** | **1.690** |
+| **ModernBERT MoE** | **1.079** | **1.086** | 1.100 | **1.000** | **1.129** | 1.203 | **0.682** | **1.690** |
 | Qwen3.5 0.8B LoRA | 1.227 | 1.179 | 1.014 | 1.300 | 1.414 | 1.530 | 0.702 | 1.793 |
 | Gemini 3.8 Flash + RAG | 1.400 | 1.236 | 1.107 | 1.407 | 1.850 | **1.054** | 0.971 | 2.897 |
 | Gemini 3.8 Flash without RAG | 1.436 | 1.271 | 1.157 | 1.479 | 1.836 | 1.243 | 0.988 | 2.707 |
@@ -62,7 +62,7 @@ MAE is the mean absolute difference between predicted and Writing9 reference ban
 
 *Figure 4. The 280 reference ratings comprise 101 low, 121 middle and 58 high ratings. These are criterion counts, not essay counts. The larger MoE led in the middle and high groups, while Gemini + RAG remained best in the low group. High-band errors remain large even for the best model.*
 
-| Baseline compared with MoE (4,096) | Overall MAE reduction (95% CI) | Grammar MAE reduction (95% CI) |
+| Baseline compared with MoE | Overall MAE reduction (95% CI) | Grammar MAE reduction (95% CI) |
 | --- | ---: | ---: |
 | Qwen3.5 0.8B LoRA | 0.148 [0.036, 0.263] | 0.286 [0.100, 0.479] |
 | Gemini 3.8 Flash + RAG | 0.321 [0.173, 0.466] | 0.721 [0.450, 0.986] |

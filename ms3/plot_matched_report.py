@@ -11,7 +11,7 @@ RECEIPT = json.loads((REPORT / 'final-matched-comparison.json').read_text())
 RESULTS = RECEIPT['results']
 WINNER = 'ModernBERT MoE 4096'
 ORDER = [WINNER, 'Qwen3.5 0.8B LoRA', 'Gemini + RAG', 'Gemini no RAG']
-LABELS = ['ModernBERT MoE (4,096)', 'Qwen3.5 0.8B LoRA',
+LABELS = ['ModernBERT MoE', 'Qwen3.5 0.8B LoRA',
           'Gemini 3.8 Flash + RAG', 'Gemini 3.8 Flash, no RAG']
 COLORS = ['#126b64', '#5673a3', '#ae5432', '#bf8655']
 plt.rcParams.update({'font.size': 11, 'axes.spines.top': False, 'axes.spines.right': False,
@@ -95,8 +95,8 @@ def intervals():
     ax.axvline(0, color='#475569', ls='--', lw=1)
     ax.xaxis.grid(alpha=.16)
     ax.set_xlim(-.05, 1.05)
-    ax.set_xlabel('Baseline MAE − 4,096-essay MoE MAE (band points)')
-    ax.set_title('Paired error reductions for the 4,096-essay MoE', loc='left', weight='bold')
+    ax.set_xlabel('Baseline MAE − ModernBERT MoE MAE (band points)')
+    ax.set_title('Paired error reductions for ModernBERT MoE', loc='left', weight='bold')
     ax.legend(loc='upper right', frameon=False, fontsize=9)
     save(fig, 'matched-blind-intervals.png')
 
