@@ -11,7 +11,6 @@ The source is a [pinned Writing9 snapshot](data/ms3/matched/source-lock.json). E
 | Stage | Number of essays | What the data was used for |
 | --- | ---: | --- |
 | Train Qwen and the larger MoE | 4,096 | Both use the same Writing9 essay IDs. Qwen fits a numeric head over all 4,096 before adapting the last attention layer on a 256-essay subset. The larger MoE uses all 4,096 in both training stages. |
-| Train the first MoE | 460 | The earlier, smaller ModernBERT training run. Its frozen checkpoint is the comparison for the larger run. |
 | Validate checkpoints | 256 | Shared development essays for model selection. The same essays were not counted as test results. |
 | Lock and score the blind set | 72 | One essay per distinct question family; 24 per predefined grammar stratum. Each trained scorer returned all 72 scores. |
 | Compare all five scorers | 70 | Each Gemini arm returned 71 results and missed a different essay. We use only essays with complete scores from all five systems. |
