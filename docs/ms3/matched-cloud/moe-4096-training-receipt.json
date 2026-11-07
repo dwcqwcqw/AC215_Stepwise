@@ -1,0 +1,63 @@
+{
+  "status": "completed",
+  "model": "answerdotai/ModernBERT-base",
+  "revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+  "scorer_format": "modernbert-moe-v1",
+  "target_blind": true,
+  "actual_encoder_finetune_selected": true,
+  "training_records": 4096,
+  "validation_records": 256,
+  "training_records_sha256": "f81ba21dbb5a6b2bc9bcf5dbe621a3945ae0eeae9a1b6c88eb66fe8d56b2e543",
+  "validation_records_sha256": "7609e579504e287ede33162fe724fa1a7f52fbd0c961c286ee3821ee8cc6e6d5",
+  "base_sha256": "340ac08b74eef0d7bdec2d7981a6a3d4249bf0e6aab60634b72ad02c2b8023a9",
+  "checkpoint_sha256": "9a0348f147fe4fce580bcbb38bafc282f820c11affbf24e27da520a17582b77f",
+  "head_selected": {
+    "stage": "head",
+    "epoch": 12,
+    "macro_mae": 1.2490234375,
+    "criterion_mae": {
+      "TR": 1.16015625,
+      "CC": 1.28515625,
+      "LR": 1.203125,
+      "GRA": 1.34765625
+    },
+    "band_mae": {
+      "low": 1.1605113744735718,
+      "mid": 0.7046109437942505,
+      "high": 1.9261538982391357
+    },
+    "band_n": {
+      "low": 352,
+      "mid": 347,
+      "high": 325
+    },
+    "objective": 1.1154505014419556
+  },
+  "joint_selected": {
+    "stage": "joint",
+    "epoch": 2,
+    "macro_mae": 1.1494140625,
+    "criterion_mae": {
+      "TR": 1.12890625,
+      "CC": 1.27734375,
+      "LR": 0.998046875,
+      "GRA": 1.193359375
+    },
+    "band_mae": {
+      "low": 1.140625,
+      "mid": 0.7521613836288452,
+      "high": 1.5830769538879395
+    },
+    "band_n": {
+      "low": 352,
+      "mid": 347,
+      "high": 325
+    },
+    "objective": 1.0588899552822113,
+    "training_loss": 0.6556043931486784,
+    "updates": 512
+  },
+  "test_evaluated": false,
+  "source_sha256": "965dc0965008a09aa3153f8c863d308292c73d0cc1872b407676ae1e348d5037",
+  "wandb_run_id": "z6r59g8o"
+}
