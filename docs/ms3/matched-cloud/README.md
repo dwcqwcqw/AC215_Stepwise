@@ -25,7 +25,13 @@ The 4,096-essay MoE was closest to Writing9 overall. Its mean error fell by **0.
 
 The new MoE and Qwen point estimates use per-essay scores, and both Gemini arms use their archived per-essay results. The historical 460-essay MoE row uses the saved Colab aggregate on these same 70 essays. New paired intervals involving that arm are unavailable. Qwen was replayed from its frozen checkpoint and reproduced the historical aggregates to the reported precision. Bands are grouped by reference criterion score: low ≤5.5, middle 6–7, and high ≥7.5. There are 101 low, 121 middle and 58 high criterion ratings.
 
+![Overall MAE for the five matched systems](matched-blind-overall.png)
+
 ![Matched blind MAE by model and criterion](matched-blind-criteria.png)
+
+![Blind MAE by reference band](matched-blind-bands.png)
+
+![Paired overall and grammar MAE reductions with 95% intervals](matched-blind-intervals.png)
 
 [Final comparison and bootstrap intervals](final-matched-comparison.json) · [W&B final evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72) · [Historical Colab evidence](historical-colab-results.txt) · [Vertex blind inference](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8737207105024425984?project=stepwise-ac215-20261010) · [Qwen reproduction notes](../writing9-scale-20261103/README.md).
 
