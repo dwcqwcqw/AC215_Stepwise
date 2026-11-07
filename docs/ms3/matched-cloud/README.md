@@ -8,10 +8,10 @@ The task is to estimate the four IELTS Writing Task 2 criterion bands from the q
 | --- | --- | --- | --- |
 | Qwen3.5 0.8B LoRA | Numeric head fitted on 4,096 essays. A 32-step adapter and head run used 256 examples from that split. | 256 essays, selected step 16, validation MAE 1.24707 | The frozen Colab checkpoint scored 72 essays. |
 | ModernBERT MoE 460 | New four-expert head and ModernBERT-base encoder trained on 460 unique essays. | The same 256 essays. Selected the head and joint checkpoints by validation error. | The frozen Colab checkpoint scored the same 72 essays. |
-| ModernBERT MoE 4096 | Registered Vertex training on the **same 4,096 essays** as Qwen. The head is freshly initialized on the pinned ModernBERT base. | The same **256 essays**, with checkpoint selection before test inference. | Registered for the same **72 essays**. Cloud run pending. |
+| ModernBERT MoE 4096 | Registered Vertex training on the **same 4,096 essays** as Qwen. The head is freshly initialized on the pinned ModernBERT base. | The same **256 essays**, with checkpoint selection before test inference. | Registered for the same **72 essays**. The Vertex run has been submitted. |
 | Gemini 3.8 Flash | Two fixed baselines, with retrieved rubric excerpts and with the same prompt alone. | Fixed scoring configuration. | Each arm completed 71 of 72 essays. The missing essays differ. |
 
-The historical test locked 72 unique question families with 24 essays in each grammar stratum. The current experiment reuses that cohort as a fixed comparison benchmark. Model training and checkpoint selection use the training and validation splits only. Keep model identities, predictions and reference hashes together. The three trained scorers are compared with both Gemini baselines on the same 70 complete essays. The prior result is an observed Colab result, and the new candidate has no measured MAE yet.
+The historical test locked 72 unique question families with 24 essays in each grammar stratum. The current experiment reuses that cohort as a fixed comparison benchmark. Model training and checkpoint selection use the training and validation splits only. Keep model identities, predictions and reference hashes together. The three trained scorers are compared with both Gemini baselines on the same 70 complete essays. The prior result is an observed Colab result. The new candidate has no measured MAE yet.
 
 | Historical checkpoint or baseline | Four-criterion MAE | TR | CC | LR | GRA | Low band MAE |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -39,6 +39,8 @@ The registered recipe uses one T4 on Vertex AI, with a 60-minute job timeout and
 The MoE takes the mean of the encoder vectors over essay tokens. Four heads each learn weights over four shared experts. Stage one freezes the encoder and fits the head for 12 epochs with AdamW and learning rate 0.001. Stage two starts from the selected head, unfreezes the encoder and trains for three epochs. Learning rates are 0.00001 for the encoder and 0.00008 for the head. The microbatch is four, with effective batch 16 and mixed precision. The weighted smooth-L1 loss emphasizes grammar and reference scores below 7.5.
 
 At each epoch, compute four-criterion MAE, grammar MAE and low- and middle-band MAE on the same 256 validation records. Their mean selects the checkpoint. Log per-criterion and band MAE to W&B. The run verifies that encoder weights changed and records the selected epochs, source hash and checkpoint SHA-256. The job writes its receipt and checkpoint to a unique private Cloud Storage prefix. Test labels are read by the evaluation command after prediction.
+
+[Vertex training job](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8973786822949732352?project=stepwise-ac215-20261010) · [Cloud Build](https://console.cloud.google.com/cloud-build/builds;region=us-central1/b6107c55-d51d-48a3-bd16-4c545446814e?project=stepwise-ac215-20261010).
 
 ```sh
 PROJECT=stepwise-ac215-20261010
