@@ -20,7 +20,7 @@ The historical test locked 72 unique question families with 24 essays in each gr
 | Gemini 3.8 Flash + RAG | 1.400 | 1.236 | 1.107 | 1.407 | 1.850 | **1.054** |
 | Gemini 3.8 Flash without RAG | 1.436 | 1.271 | 1.157 | 1.479 | 1.836 | 1.243 |
 
-The observed Qwen advantage over Gemini + RAG was 0.173 bands, with a 95% paired bootstrap interval of [0.014, 0.329]. The MoE 460 grammar advantage over that baseline was 0.279 bands, with a 95% interval of [0.036, 0.521]. The original MoE's overall interval against Gemini + RAG crossed zero. Gemini + RAG led on low reference bands. The full historical table and paired intervals are in the [Colab evidence](historical-colab-results.txt). The recorded Qwen training is in [W&B](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/fej4n179) and its [reproduction notes](../writing9-scale-20261103/README.md).
+The observed Qwen advantage over Gemini + RAG was 0.173 bands, with a 95% paired bootstrap interval of [0.014, 0.329]. The MoE 460 grammar advantage over that baseline was 0.279 bands, with a 95% interval of [0.036, 0.521]. The original MoE's overall interval against Gemini + RAG crossed zero. Gemini + RAG led on low reference bands. The full historical table and paired intervals are in the [Colab evidence](historical-colab-results.txt). The aggregate W&B run was verified as finished with 70 matched essays and the new model marked pending. [Historical W&B comparison](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/hist72v1). The recorded Qwen training is in [W&B](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/fej4n179) and its [reproduction notes](../writing9-scale-20261103/README.md).
 
 ## Reconstruct the same Writing9 records
 

@@ -68,5 +68,12 @@
     }
   },
   "new_4096_modernbert_moe": "pending",
-  "deployment": "not promoted"
+  "deployment": "not promoted",
+  "wandb_readback": {
+    "run_id": "hist72v1",
+    "state": "finished",
+    "matched": 70,
+    "new_4096_modernbert_moe": "pending",
+    "url": "https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/hist72v1"
+  }
 }
