@@ -99,7 +99,17 @@ flowchart LR
 
 ### Serving and rollout
 
-The 4,096-essay checkpoint is the selected release candidate. Live status is tracked separately from the benchmark. Before production receives traffic, a private Cloud Run revision must pass real inference on a sample essay: the four numeric scores must match the feedback cards, citations and quotes must match their sources, the reference essay must go through a Gemini rewrite informed by MoE scores, and the final draft must receive the same four scores on a separate request with no target input. After promotion, we repeat the flow through the public gateway and restore the previous revision if verification fails. [Rollout verifier](ms3/verify_moe_release.py).
+**Live as of 07 November 2026 at 23:06 UTC+8.** Cloud Run revision `stepwise-api-00066-qih` receives **100%** of production traffic. The image contains the exact checkpoint used for the blind benchmark. The previous revision, `stepwise-api-00063-hay`, is retained for rollback.
+
+The revision passed the complete flow on its private preview before promotion. We repeated the check from the public gateway with the [repository’s demonstration essay](data/ms3/demo-request.json) and a requested Band 9.0. Gemini used the official rubric and preserved the original four MoE scores in feedback. It wrote and revised the reference essay using the gaps from the first MoE check. The final 315-word essay had a different text fingerprint from the first draft. A separate request containing only the question and final essay reproduced all four final scores.
+
+| Production smoke test | TR | CC | LR | GRA |
+| --- | ---: | ---: | ---: | ---: |
+| Learner’s original essay | 5.0 | 6.0 | 7.5 | 7.0 |
+| Gemini’s first draft, checked by MoE | 7.5 | 8.5 | 7.5 | 7.0 |
+| Gemini’s revision, independently checked by MoE | 7.0 | 8.5 | 8.0 | 7.0 |
+
+Gemini 3.8 Flash wrote both reference drafts and explained the final draft. The original essay feedback used the configured Gemini 3.5 Flash fallback. The smoke test verifies the workflow and score provenance. It does not show that the revision met Band 9.0 or improved every criterion. [Production evidence, including request IDs and checkpoint fingerprint](docs/ms3/matched-cloud/serving-release.json) · [Rollout verifier](ms3/verify_moe_release.py).
 
 Vercel hosts the interface and same-origin gateway. A short-lived, project-scoped identity invokes the private Cloud Run API. The API runs the fixed MoE checkpoint and uses the official IELTS index of 359 chunks and Google Vertex AI for writing. The front end identifies the scorer from the response and distinguishes the independent MoE scores from Gemini’s writing.
 

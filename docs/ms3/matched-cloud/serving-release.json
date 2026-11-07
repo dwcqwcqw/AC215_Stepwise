@@ -1,0 +1,98 @@
+{
+  "preview": {
+    "original_scores": {
+      "TR": 5,
+      "CC": 6,
+      "LR": 7.5,
+      "GRA": 7
+    },
+    "reference_target_band": 9,
+    "reference_word_count": 311,
+    "first_draft_scores": {
+      "TR": 7,
+      "CC": 8,
+      "LR": 7.5,
+      "GRA": 6.5
+    },
+    "final_scores": {
+      "TR": 7,
+      "CC": 8,
+      "LR": 7.5,
+      "GRA": 6.5
+    },
+    "final_essay_sha256": "d1dd4b5b69800d75f70e872856876a1566645bd9ecafbee922b1457cbd0eec0e",
+    "drafts": 2,
+    "target_blind_rescore_matches": true,
+    "rubric_points": 359,
+    "gemini_feedback_versions": [
+      "gemini-3.5-flash"
+    ],
+    "gemini_generation_versions": [
+      "gemini-3.8-flash"
+    ],
+    "gemini_final_feedback_versions": [
+      "gemini-3.8-flash"
+    ],
+    "request_ids": {
+      "ready": "fc0aecf917a94395b9d7076e7a80430e",
+      "score": "90bdc6ee76044b30a7b453b8618916e8",
+      "feedback": "06d82078efc04b9d860bc74efed62c48",
+      "generation": "7afc9063577c445c9a24857cc8a547c1",
+      "audit": "458f122a4caf4ba1945f82d1713de807"
+    }
+  },
+  "previous_revision": "stepwise-api-00063-hay",
+  "revision": "stepwise-api-00066-qih",
+  "image": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-matched-serving@sha256:0f2af53467ba82e0c8061879ea929427beb3dc2f267d4d2fbf36e7ea83446188",
+  "build": "0cfcd96e-50bb-41d8-aa10-5c3fa05a2f61",
+  "checkpoint_sha256": "9a0348f147fe4fce580bcbb38bafc282f820c11affbf24e27da520a17582b77f",
+  "training_run_id": "z6r59g8o",
+  "checked_at": "2026-11-07T15:04:14.508737+00:00",
+  "private_iam_unchanged": true,
+  "production": {
+    "original_scores": {
+      "TR": 5,
+      "CC": 6,
+      "LR": 7.5,
+      "GRA": 7
+    },
+    "reference_target_band": 9,
+    "reference_word_count": 315,
+    "first_draft_scores": {
+      "TR": 7.5,
+      "CC": 8.5,
+      "LR": 7.5,
+      "GRA": 7
+    },
+    "final_scores": {
+      "TR": 7,
+      "CC": 8.5,
+      "LR": 8,
+      "GRA": 7
+    },
+    "final_essay_sha256": "712c351bf69eb17a83d23f40c061060f3737cd29da68f507e3d6bcbc009c5471",
+    "drafts": 2,
+    "target_blind_rescore_matches": true,
+    "rubric_points": 359,
+    "gemini_feedback_versions": [
+      "gemini-3.5-flash"
+    ],
+    "gemini_generation_versions": [
+      "gemini-3.8-flash"
+    ],
+    "gemini_final_feedback_versions": [
+      "gemini-3.8-flash"
+    ],
+    "request_ids": {
+      "ready": "3a9100c020584bf6b17c32a8c81100fa",
+      "score": "47b1894d10a44b37bc28c4271ef3490e",
+      "feedback": "ec34b1589d7c423db38c8b47bef4da84",
+      "generation": "0cfc31f3ee9241078954604aa03a52de",
+      "audit": "50b33282f7134aa79457eb68851db972"
+    }
+  },
+  "production_percent": 100,
+  "public_url": "https://stepwise-one.vercel.app",
+  "promoted_and_verified_at": "2026-11-07T15:06:18.713350+00:00",
+  "frontend_deployment": "dpl_JBKrZnFH2ojtgrMDKfwghUtFr6mQ"
+}
