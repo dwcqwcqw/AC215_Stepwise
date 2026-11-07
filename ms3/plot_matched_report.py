@@ -10,10 +10,10 @@ REPORT = Path(__file__).resolve().parents[1] / 'docs/ms3/matched-cloud'
 RECEIPT = json.loads((REPORT / 'final-matched-comparison.json').read_text())
 RESULTS = RECEIPT['results']
 WINNER = 'ModernBERT MoE 4096'
-ORDER = [WINNER, 'Qwen3.5 0.8B LoRA', 'ModernBERT MoE 460', 'Gemini + RAG', 'Gemini no RAG']
-LABELS = ['ModernBERT MoE (4,096)', 'Qwen3.5 0.8B LoRA', 'ModernBERT MoE (460)',
+ORDER = [WINNER, 'Qwen3.5 0.8B LoRA', 'Gemini + RAG', 'Gemini no RAG']
+LABELS = ['ModernBERT MoE (4,096)', 'Qwen3.5 0.8B LoRA',
           'Gemini 3.8 Flash + RAG', 'Gemini 3.8 Flash, no RAG']
-COLORS = ['#126b64', '#5673a3', '#8396b6', '#ae5432', '#bf8655']
+COLORS = ['#126b64', '#5673a3', '#ae5432', '#bf8655']
 plt.rcParams.update({'font.size': 11, 'axes.spines.top': False, 'axes.spines.right': False,
                      'axes.labelcolor': '#334155', 'text.color': '#172536'})
 
@@ -37,12 +37,33 @@ def overall():
     save(fig, 'matched-blind-overall.png')
 
 
+def criteria():
+    fig, axes = plt.subplots(2, 2, figsize=(10, 5.7), sharey=True)
+    fig.subplots_adjust(bottom=.20, top=.86, hspace=.43, wspace=.18)
+    titles = ('TR · Task Response', 'CC · Coherence and Cohesion',
+              'LR · Lexical Resource', 'GRA · Grammatical Range and Accuracy')
+    for ax, code, title in zip(axes.flat, ('TR', 'CC', 'LR', 'GRA'), titles):
+        values = [RESULTS[k]['criterion_mae'][code] for k in ORDER]
+        bars = ax.bar(range(len(ORDER)), values, color=COLORS, width=.7)
+        ax.bar_label(bars, fmt='%.3f', padding=4, fontsize=10)
+        ax.set_title(title, fontsize=11)
+        ax.set_xticks([])
+        ax.yaxis.grid(alpha=.16)
+        ax.set_axisbelow(True)
+        ax.set_ylim(0, 2.08)
+    for ax in axes[:, 0]:
+        ax.set_ylabel('MAE (band points)')
+    fig.suptitle('Four IELTS criteria on the same 70 essays', weight='bold', x=.08, ha='left')
+    fig.legend(axes[0, 0].containers[0], LABELS, loc='lower center', ncol=2, frameon=False, fontsize=9)
+    save(fig, 'matched-blind-criteria.png')
+
+
 def bands():
     fig, axes = plt.subplots(1, 3, figsize=(10, 4.4), sharey=True)
     fig.subplots_adjust(bottom=.25, top=.81, wspace=.18)
     for ax, key, name in zip(axes, ('low', 'mid', 'high'), ('Low (≤5.5)', 'Middle (6–7)', 'High (≥7.5)')):
         values = [RESULTS[k]['band_mae'][key] for k in ORDER]
-        bars = ax.bar(range(5), values, color=COLORS, width=.75)
+        bars = ax.bar(range(len(ORDER)), values, color=COLORS, width=.75)
         ax.bar_label(bars, fmt='%.2f', padding=4, fontsize=9)
         ax.set_title(f"{name}\nn = {RESULTS[WINNER]['band_n'][key]} criterion ratings", fontsize=11)
         ax.set_xticks([])
@@ -51,7 +72,7 @@ def bands():
         ax.set_ylim(0, 3.27)
     axes[0].set_ylabel('MAE (band points)')
     fig.suptitle('Error by Writing9 reference score', weight='bold', x=.08, ha='left')
-    fig.legend(axes[0].containers[0], LABELS, loc='lower center', ncol=3, frameon=False, fontsize=9)
+    fig.legend(axes[0].containers[0], LABELS, loc='lower center', ncol=2, frameon=False, fontsize=9)
     save(fig, 'matched-blind-bands.png')
 
 
@@ -69,7 +90,7 @@ def intervals():
                 effect, lo, hi = -effect, -hi, -lo
             ax.errorbar(effect, y + offset, xerr=[[effect - lo], [hi - effect]],
                         fmt='o', capsize=4, color=color, label=label if y == 0 else None)
-    ax.set_yticks(range(3), [LABELS[i] for i in (1, 3, 4)])
+    ax.set_yticks(range(3), [LABELS[i] for i in (1, 2, 3)])
     ax.set_ylim(2.45, -.5)
     ax.axvline(0, color='#475569', ls='--', lw=1)
     ax.xaxis.grid(alpha=.16)
@@ -82,5 +103,6 @@ def intervals():
 
 if __name__ == '__main__':
     overall()
+    criteria()
     bands()
     intervals()

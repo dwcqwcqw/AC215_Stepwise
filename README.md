@@ -13,7 +13,7 @@ The source is a [pinned Writing9 snapshot](data/ms3/matched/source-lock.json). E
 | Train Qwen and the larger MoE | 4,096 | Both use the same Writing9 essay IDs. Qwen fits a numeric head over all 4,096 before adapting the last attention layer on a 256-essay subset. The larger MoE uses all 4,096 in both training stages. |
 | Validate checkpoints | 256 | Shared development essays for model selection. The same essays were not counted as test results. |
 | Lock and score the blind set | 72 | One essay per distinct question family; 24 per predefined grammar stratum. Each trained scorer returned all 72 scores. |
-| Compare all five scorers | 70 | Each Gemini arm returned 71 results and missed a different essay. We use only essays with complete scores from all five systems. |
+| Compare all four scorers | 70 | Each Gemini arm returned 71 results and missed a different essay. We use only essays with complete scores from all four systems. |
 
 The paired comparison therefore includes **280 criterion scores per model**. The same prompt and essay are used for every system. Reference scores are unavailable to the models during inference. The two Gemini arms use the same fixed scoring configuration; the RAG arm additionally receives retrieved official rubric evidence. Writing9 labels are site ratings and were not independently verified by IELTS examiners.
 
@@ -47,7 +47,6 @@ MAE is the mean absolute difference between predicted and Writing9 reference ban
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **ModernBERT MoE (4,096)** | **1.079** | **1.086** | 1.100 | **1.000** | **1.129** | 1.203 | **0.682** | **1.690** |
 | Qwen3.5 0.8B LoRA | 1.227 | 1.179 | 1.014 | 1.300 | 1.414 | 1.530 | 0.702 | 1.793 |
-| ModernBERT MoE (460) | 1.279 | 1.193 | **0.929** | 1.421 | 1.571 | 1.327 | 0.702 | 2.397 |
 | Gemini 3.8 Flash + RAG | 1.400 | 1.236 | 1.107 | 1.407 | 1.850 | **1.054** | 0.971 | 2.897 |
 | Gemini 3.8 Flash without RAG | 1.436 | 1.271 | 1.157 | 1.479 | 1.836 | 1.243 | 0.988 | 2.707 |
 
@@ -57,7 +56,7 @@ MAE is the mean absolute difference between predicted and Writing9 reference ban
 
 ![Four separate panels for TR, CC, LR, and GRA](docs/ms3/matched-cloud/matched-blind-criteria.png)
 
-*Figure 3. The new MoE had the lowest error for Task Response, Lexical Resource and Grammar. The 460-essay MoE had the lowest Coherence and Cohesion error. More training data did not improve every criterion.*
+*Figure 3. The MoE had the lowest error for Task Response, Lexical Resource and Grammar. Qwen remained better for Coherence and Cohesion.*
 
 ![Model errors for low, middle and high reference scores](docs/ms3/matched-cloud/matched-blind-bands.png)
 
@@ -71,11 +70,11 @@ MAE is the mean absolute difference between predicted and Writing9 reference ban
 
 ![Paired MAE reductions with 95% bootstrap confidence intervals](docs/ms3/matched-cloud/matched-blind-intervals.png)
 
-*Figure 5. Positive values favor the larger MoE. Intervals use 20,000 paired bootstrap resamples of the 70 common question families. The earlier MoE has only its saved aggregate for this report, so we show point estimates without a new paired interval.*
+*Figure 5. Positive values favor the larger MoE. Intervals use 20,000 paired bootstrap resamples of the 70 common question families.*
 
 The selected MoE beat both Gemini configurations on Writing9 label agreement overall and in grammar on this cohort. The new MoE’s lead over Gemini + RAG is **0.321 bands overall** and **0.721 in grammar**; it trails by **0.149 bands** in the low group. RAG improved Gemini’s overall point estimate by 0.036, but that paired interval crosses zero. The larger MoE is our candidate for numeric scoring because it leads on the registered overall metric and both paired Gemini comparisons clear zero.
 
-These results measure agreement with third-party labels on a stratified sample. The benchmark has 70 complete essays, was reused across development rounds, and cannot establish generalization to independently examiner-rated essays. The 460-to-4,096 comparison measures two training recipes and should not be interpreted as a controlled estimate of data size alone. The results also do not measure the quality of Gemini’s feedback or the improvement in a learner’s next essay. [Complete scores, coverage and interval estimates](docs/ms3/matched-cloud/final-matched-comparison.json).
+These results measure agreement with third-party labels on a stratified sample. The benchmark has 70 complete essays, was reused across development rounds, and cannot establish generalization to independently examiner-rated essays. The two fine-tuned scorers share a data split, but the adaptation schedules differ, so this is a comparison of the trained systems. The results also do not measure the quality of Gemini’s feedback or the improvement in a learner’s next essay. [Complete scores, coverage and interval estimates](docs/ms3/matched-cloud/final-matched-comparison.json).
 
 ## 4. From the learner’s essay to the checked reference essay
 
@@ -110,7 +109,7 @@ Vercel hosts the interface and same-origin gateway. A short-lived, project-scope
 - [Run Vertex training and inspect W&B validation](docs/ms3/matched-cloud/README.md#google-cloud-training).
 - [Score the frozen holdout and reproduce the paired analysis](docs/ms3/matched-cloud/README.md#evaluate-and-publish).
 - [Prepare the serving manifest and validate the release](docs/ms3/matched-cloud/README.md#release-and-verify-the-product-flow).
-- Rebuild the overall, band and interval figures: `uv run --with matplotlib python -m ms3.plot_matched_report`. Raw Writing9 essays, model weights and credentials are outside Git.
+- Rebuild the overall, criterion, band and interval figures: `uv run --with matplotlib python -m ms3.plot_matched_report`. Raw Writing9 essays, model weights and credentials are outside Git.
 - Run the local app with `make run` after [configuration](docs/setup.md). Use `make test` to run the repository’s tests. The [official data sources](docs/data.md) and [application design](docs/application.md) explain the rubric index and gateway.
 
 Earlier training and deployment results are preserved in the [original milestone report](docs/ms3/report.md), the [Writing9 follow-up](docs/ms3/writing9-diverse-20261102/results.md), and the [Milestone 2 branch](https://github.com/dwcqwcqw/AC215_Stepwise/tree/milestone2). They used different evaluation cohorts and should not be combined with the paired results above.
