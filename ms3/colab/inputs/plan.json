@@ -1,0 +1,551 @@
+{
+  "source_sha256": "78c460a32c35124862bc1aba59fd6b69dfb6f1a9c7590c365147e43bae95231f",
+  "training_pool_records": 4096,
+  "near_duplicate_development_matches_removed": 0,
+  "validation_records": 256,
+  "validation_sha256": "7609e579504e287ede33162fe724fa1a7f52fbd0c961c286ee3821ee8cc6e6d5",
+  "match": "exact joint question type, length bucket, and broad mean reference band",
+  "match_strata": [
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "100-199",
+      "broad_band": 6,
+      "n": 5
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "100-199",
+      "broad_band": 7,
+      "n": 4
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "100-199",
+      "broad_band": 8,
+      "n": 3
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "200-299",
+      "broad_band": 5,
+      "n": 8
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "200-299",
+      "broad_band": 6,
+      "n": 3
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "200-299",
+      "broad_band": 7,
+      "n": 3
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "200-299",
+      "broad_band": 8,
+      "n": 6
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "300-399",
+      "broad_band": 5,
+      "n": 4
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "300-399",
+      "broad_band": 6,
+      "n": 4
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "300-399",
+      "broad_band": 7,
+      "n": 6
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "300-399",
+      "broad_band": 8,
+      "n": 3
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "400-650",
+      "broad_band": 5,
+      "n": 4
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "400-650",
+      "broad_band": 6,
+      "n": 4
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "400-650",
+      "broad_band": 7,
+      "n": 2
+    },
+    {
+      "question_kind": "advantages_disadvantages",
+      "length": "400-650",
+      "broad_band": 8,
+      "n": 3
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "100-199",
+      "broad_band": 6,
+      "n": 11
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "100-199",
+      "broad_band": 7,
+      "n": 1
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "100-199",
+      "broad_band": 8,
+      "n": 1
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "200-299",
+      "broad_band": 5,
+      "n": 2
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "200-299",
+      "broad_band": 6,
+      "n": 4
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "200-299",
+      "broad_band": 7,
+      "n": 5
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "200-299",
+      "broad_band": 8,
+      "n": 4
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "300-399",
+      "broad_band": 5,
+      "n": 7
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "300-399",
+      "broad_band": 6,
+      "n": 3
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "300-399",
+      "broad_band": 7,
+      "n": 3
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "300-399",
+      "broad_band": 8,
+      "n": 3
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "400-650",
+      "broad_band": 5,
+      "n": 5
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "400-650",
+      "broad_band": 6,
+      "n": 6
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "400-650",
+      "broad_band": 7,
+      "n": 3
+    },
+    {
+      "question_kind": "causes_solutions_or_two_questions",
+      "length": "400-650",
+      "broad_band": 8,
+      "n": 5
+    },
+    {
+      "question_kind": "discussion",
+      "length": "100-199",
+      "broad_band": 6,
+      "n": 12
+    },
+    {
+      "question_kind": "discussion",
+      "length": "100-199",
+      "broad_band": 7,
+      "n": 2
+    },
+    {
+      "question_kind": "discussion",
+      "length": "100-199",
+      "broad_band": 8,
+      "n": 2
+    },
+    {
+      "question_kind": "discussion",
+      "length": "200-299",
+      "broad_band": 5,
+      "n": 5
+    },
+    {
+      "question_kind": "discussion",
+      "length": "200-299",
+      "broad_band": 6,
+      "n": 4
+    },
+    {
+      "question_kind": "discussion",
+      "length": "200-299",
+      "broad_band": 7,
+      "n": 3
+    },
+    {
+      "question_kind": "discussion",
+      "length": "200-299",
+      "broad_band": 8,
+      "n": 1
+    },
+    {
+      "question_kind": "discussion",
+      "length": "300-399",
+      "broad_band": 5,
+      "n": 5
+    },
+    {
+      "question_kind": "discussion",
+      "length": "300-399",
+      "broad_band": 6,
+      "n": 8
+    },
+    {
+      "question_kind": "discussion",
+      "length": "300-399",
+      "broad_band": 7,
+      "n": 2
+    },
+    {
+      "question_kind": "discussion",
+      "length": "300-399",
+      "broad_band": 8,
+      "n": 6
+    },
+    {
+      "question_kind": "discussion",
+      "length": "400-650",
+      "broad_band": 5,
+      "n": 1
+    },
+    {
+      "question_kind": "discussion",
+      "length": "400-650",
+      "broad_band": 6,
+      "n": 4
+    },
+    {
+      "question_kind": "discussion",
+      "length": "400-650",
+      "broad_band": 7,
+      "n": 2
+    },
+    {
+      "question_kind": "discussion",
+      "length": "400-650",
+      "broad_band": 8,
+      "n": 6
+    },
+    {
+      "question_kind": "opinion",
+      "length": "100-199",
+      "broad_band": 6,
+      "n": 8
+    },
+    {
+      "question_kind": "opinion",
+      "length": "100-199",
+      "broad_band": 7,
+      "n": 2
+    },
+    {
+      "question_kind": "opinion",
+      "length": "100-199",
+      "broad_band": 8,
+      "n": 5
+    },
+    {
+      "question_kind": "opinion",
+      "length": "200-299",
+      "broad_band": 5,
+      "n": 9
+    },
+    {
+      "question_kind": "opinion",
+      "length": "200-299",
+      "broad_band": 6,
+      "n": 5
+    },
+    {
+      "question_kind": "opinion",
+      "length": "200-299",
+      "broad_band": 7,
+      "n": 6
+    },
+    {
+      "question_kind": "opinion",
+      "length": "200-299",
+      "broad_band": 8,
+      "n": 4
+    },
+    {
+      "question_kind": "opinion",
+      "length": "300-399",
+      "broad_band": 5,
+      "n": 7
+    },
+    {
+      "question_kind": "opinion",
+      "length": "300-399",
+      "broad_band": 6,
+      "n": 6
+    },
+    {
+      "question_kind": "opinion",
+      "length": "300-399",
+      "broad_band": 7,
+      "n": 1
+    },
+    {
+      "question_kind": "opinion",
+      "length": "300-399",
+      "broad_band": 8,
+      "n": 1
+    },
+    {
+      "question_kind": "opinion",
+      "length": "400-650",
+      "broad_band": 5,
+      "n": 1
+    },
+    {
+      "question_kind": "opinion",
+      "length": "400-650",
+      "broad_band": 6,
+      "n": 4
+    },
+    {
+      "question_kind": "opinion",
+      "length": "400-650",
+      "broad_band": 7,
+      "n": 5
+    },
+    {
+      "question_kind": "opinion",
+      "length": "400-650",
+      "broad_band": 8,
+      "n": 4
+    }
+  ],
+  "selection": "minimum nearest TF-IDF similarity, followed by constrained band matching",
+  "shared_rare_anchors": 52,
+  "criterion_marginal_tolerance": 0.15,
+  "control": {
+    "records_sha256": "8914b5399b18daecd92942d38536a864dc7fc180aa9294083d1f1e8bc3c63639",
+    "records": 256,
+    "families": 256,
+    "largest_family": 1,
+    "criterion_bands": {
+      "TR": {
+        "1.0": 1,
+        "2.0": 4,
+        "3.0": 7,
+        "4.0": 22,
+        "4.5": 21,
+        "5.0": 22,
+        "5.5": 22,
+        "6.0": 23,
+        "6.5": 23,
+        "7.0": 22,
+        "7.5": 22,
+        "8.0": 23,
+        "8.5": 22,
+        "9.0": 22
+      },
+      "CC": {
+        "1.0": 4,
+        "2.0": 7,
+        "3.0": 10,
+        "4.0": 26,
+        "4.5": 9,
+        "5.0": 26,
+        "5.5": 24,
+        "6.0": 27,
+        "6.5": 25,
+        "7.0": 26,
+        "7.5": 21,
+        "8.0": 25,
+        "8.5": 1,
+        "9.0": 25
+      },
+      "LR": {
+        "4.0": 45,
+        "5.0": 43,
+        "6.0": 42,
+        "7.0": 42,
+        "8.0": 43,
+        "9.0": 41
+      },
+      "GRA": {
+        "4.0": 41,
+        "5.0": 41,
+        "6.0": 44,
+        "7.0": 42,
+        "8.0": 43,
+        "9.0": 45
+      }
+    },
+    "question_kind": {
+      "opinion": 68,
+      "discussion": 63,
+      "causes_solutions_or_two_questions": 63,
+      "advantages_disadvantages": 62
+    },
+    "topic": {
+      "culture_media": 23,
+      "work_economy": 23,
+      "health": 23,
+      "society_family": 24,
+      "other": 24,
+      "travel_global": 23,
+      "environment": 23,
+      "education": 24,
+      "technology": 23,
+      "transport_cities": 23,
+      "government_crime": 23
+    },
+    "length_bucket": {
+      "200-299": 72,
+      "300-399": 69,
+      "400-650": 59,
+      "100-199": 56
+    },
+    "prompt_mean_nearest_cosine": 0.22363221645355225,
+    "essay_mean_nearest_cosine": 0.08951970189809799
+  },
+  "diverse": {
+    "records_sha256": "a4ff88a5432335450bfea4df09908ba6ec73cbd95e9056b79bd4f38fbc0c1ad7",
+    "records": 256,
+    "families": 256,
+    "largest_family": 1,
+    "criterion_bands": {
+      "TR": {
+        "1.0": 1,
+        "2.0": 4,
+        "3.0": 7,
+        "4.0": 25,
+        "4.5": 18,
+        "5.0": 25,
+        "5.5": 18,
+        "6.0": 26,
+        "6.5": 27,
+        "7.0": 25,
+        "7.5": 20,
+        "8.0": 21,
+        "8.5": 18,
+        "9.0": 21
+      },
+      "CC": {
+        "1.0": 4,
+        "2.0": 7,
+        "3.0": 10,
+        "4.0": 30,
+        "4.5": 9,
+        "5.0": 28,
+        "5.5": 20,
+        "6.0": 32,
+        "6.5": 21,
+        "7.0": 30,
+        "7.5": 21,
+        "8.0": 21,
+        "8.5": 1,
+        "9.0": 22
+      },
+      "LR": {
+        "4.0": 50,
+        "5.0": 38,
+        "6.0": 43,
+        "7.0": 45,
+        "8.0": 45,
+        "9.0": 35
+      },
+      "GRA": {
+        "4.0": 46,
+        "5.0": 35,
+        "6.0": 46,
+        "7.0": 36,
+        "8.0": 43,
+        "9.0": 50
+      }
+    },
+    "question_kind": {
+      "advantages_disadvantages": 62,
+      "causes_solutions_or_two_questions": 63,
+      "discussion": 63,
+      "opinion": 68
+    },
+    "topic": {
+      "environment": 9,
+      "transport_cities": 13,
+      "work_economy": 26,
+      "other": 51,
+      "culture_media": 11,
+      "society_family": 39,
+      "technology": 26,
+      "travel_global": 34,
+      "health": 9,
+      "government_crime": 10,
+      "education": 28
+    },
+    "length_bucket": {
+      "200-299": 72,
+      "300-399": 69,
+      "400-650": 59,
+      "100-199": 56
+    },
+    "prompt_mean_nearest_cosine": 0.16336338222026825,
+    "essay_mean_nearest_cosine": 0.08156560361385345
+  },
+  "scope": "Writing9 site labels, shared existing development split, no test access",
+  "cloud_api_spend_usd": 0,
+  "operational_amendment": {
+    "previous_source_sha256": "36d4d89503f4346f30094ff3fb60dde41b2bfa7b56c69d57694d0f9e4882c6e7",
+    "reason": "Separate DeBERTa checkpoint directory from run output",
+    "sample_and_metric_changes": false
+  },
+  "deepseek_precision_amendment": {
+    "previous_source_sha256": "01bfe308925daf77ba64832d62026148be604fc71416f2117f1903eb73bcab6a",
+    "reason": "FP32 MPS model transfer stalled before features; BF16 and direct device loading",
+    "samples_heads_and_metric_unchanged": true
+  }
+}

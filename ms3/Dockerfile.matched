@@ -1,0 +1,4 @@
+FROM us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d
+COPY ms3 /app/ms3
+COPY data/ms3/matched /app/data/ms3/matched
+ENTRYPOINT ["python", "-m", "ms3.matched_cloud_job"]

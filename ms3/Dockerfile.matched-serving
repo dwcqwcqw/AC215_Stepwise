@@ -1,0 +1,11 @@
+FROM us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-serving-base@sha256:15f9528d0896e11b65effbe483a2e1fbafec5a6e2854e9a6f610c66b81c1fb34
+ARG SCORER_FORMAT
+COPY ms3 /app/ms3
+COPY data/ms3/matched /app/data/ms3/matched
+COPY shared /app/shared
+COPY services/api/main.py /app/services/api/main.py
+COPY .ms3-matched-serving-model /opt/stepwise-ms3-model
+RUN /opt/ms3-env/bin/python -m ms3.matched_release /opt/stepwise-ms3-model --verify --scorer-format "$SCORER_FORMAT"
+ENV STEPWISE_SCORING_FLOW=qwen-gemini-v1 MS3_SCORER_FORMAT=$SCORER_FORMAT
+ENV MS3_WORKER_PYTHON=/opt/ms3-env/bin/python MS3_MODEL_DIR=/opt/stepwise-ms3-model
+ENV OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false

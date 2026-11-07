@@ -1,5 +1,11 @@
 # Stepwise — IELTS writing feedback and model essays
 
+## Matched Qwen and ModernBERT experiments
+
+The Writing9 evaluation compares Qwen3.5 0.8B LoRA and our original ModernBERT MoE with Gemini 3.8 Flash, with and without RAG. On 70 essays with complete scores, Qwen had the lowest historical four-criterion MAE at **1.227**. The 460-essay MoE scored **1.279** and Gemini + RAG scored **1.400**.
+
+The next Vertex AI run registers a new ModernBERT MoE on the exact **4,096 training essays**, **256 validation essays** and **72 held-out essays** used for the Qwen comparison. The training, evaluation and serving code is versioned here. The new run is pending budget reconciliation, so the table above describes the historical checkpoints. See the [matched experiment and release guide](docs/ms3/matched-cloud/README.md).
+
 ## Milestone 3: integrated and deployed
 
 MS3 adds deterministic grouped essay preparation, Qwen3.5-0.8B LoRA training on Vertex AI,

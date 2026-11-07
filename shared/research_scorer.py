@@ -93,13 +93,21 @@ def load_model():
 
 
 def numeric_artifact_status():
-    from ms3.numeric_serving import validate_release
-    folder=Path(os.environ.get('MS3_MODEL_DIR','/opt/stepwise-ms3-model'))
-    validate_release(folder)
-    receipt=json.loads((folder/'receipt.json').read_text())
-    if os.environ.get('MS3_SCORER_FORMAT')!='qwen-numeric-v1' or not receipt.get('actual_encoder_finetune_selected'):
+    folder = Path(os.environ.get('MS3_MODEL_DIR', '/opt/stepwise-ms3-model'))
+    scorer_format = os.environ.get('MS3_SCORER_FORMAT')
+    if scorer_format == 'modernbert-moe-v1':
+        from ms3.matched_release import validate
+        if validate(folder)['scorer_format'] != scorer_format:
+            raise ResearchModelUnavailable('The verified ModernBERT MoE release is unavailable.')
+    elif scorer_format == 'qwen-numeric-v1':
+        from ms3.numeric_serving import validate_release
+        validate_release(folder)
+    else:
+        raise ResearchModelUnavailable('A verified numeric scoring model is required.')
+    receipt = json.loads((folder / 'receipt.json').read_text())
+    if not receipt.get('actual_encoder_finetune_selected'):
         raise ResearchModelUnavailable('The verified fine-tuned numeric scoring model is unavailable.')
-    return {'model':receipt['model'],'revision':receipt['revision'],'scorer_format':'qwen-numeric-v1',
+    return {'model':receipt['model'],'revision':receipt['revision'],'scorer_format':scorer_format,
         'target_blind':True,'actual_encoder_finetune_selected':True,'quality_gate':'passed'}
 
 
@@ -124,6 +132,34 @@ def numeric_score(prompt,essay):
         'data_sha256':receipt['training_records_sha256'],'latency_ms':result['latency_ms'],'notice':NOTICE}
 
 
+
+@lru_cache(maxsize=1)
+def load_moe_model():
+    from ms3.modernbert_moe import load_base
+    numeric_artifact_status()
+    folder = Path(os.environ.get('MS3_MODEL_DIR', '/opt/stepwise-ms3-model'))
+    return load_base('cpu', folder / 'model.safetensors', tokenizer_dir=folder / 'modernbert-tokenizer')
+
+
+def moe_score(prompt, essay):
+    import time
+    import torch
+    from ms3.local_baseline import rounded
+    from ms3.modernbert_moe import MODEL, REVISION, encode, batch, pool
+    start = time.monotonic()
+    encoder, head, tokenizer = load_moe_model()
+    try:
+        tokens = encode(tokenizer, [{'prompt': prompt, 'essay': essay}])
+    except ValueError as error:
+        raise ResearchInputTooLong('This essay exceeds the scoring context limit; please shorten it.') from error
+    with torch.inference_mode():
+        result = rounded(head(pool(encoder, *batch(tokenizer, tokens, [0], 'cpu'))).numpy())[0]
+    return {'mode': 'modernbert_moe_finetuned', 'scores': validate_scores(dict(zip(CRITERIA, result.tolist()))),
+            'model': MODEL, 'model_revision': REVISION, 'target_blind': True,
+            'actual_encoder_finetune_selected': True,
+            'latency_ms': round((time.monotonic() - start) * 1000), 'notice': NOTICE}
+
+
 def score(prompt, essay):
     from ms3.train import predict
     with LOCK:
@@ -131,6 +167,8 @@ def score(prompt, essay):
             return worker().request(prompt, essay)
         if os.environ.get('MS3_SCORER_FORMAT')=='qwen-numeric-v1':
             return numeric_score(prompt,essay)
+        if os.environ.get('MS3_SCORER_FORMAT') == 'modernbert-moe-v1':
+            return moe_score(prompt, essay)
         model, tokenizer, receipt = load_model()
         result = predict(model, tokenizer, {'prompt': prompt, 'essay': essay},
                          receipt['config']['max_length'])

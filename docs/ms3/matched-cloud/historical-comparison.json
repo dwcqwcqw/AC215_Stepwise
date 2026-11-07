@@ -1,0 +1,72 @@
+{
+  "status": "historical_colab_result",
+  "gemini_model": "gemini-3.8-flash",
+  "locked": 72,
+  "matched": 70,
+  "input_sha256": "38629004c35841aa45e5e5d4ca89906fa82fa000f8bb5e402b11754af1c77187",
+  "label_source": "Writing9 site scores",
+  "results": {
+    "Qwen LoRA": {
+      "macro_mae": 1.227,
+      "TR": 1.179,
+      "CC": 1.014,
+      "LR": 1.3,
+      "GRA": 1.414,
+      "low": 1.53,
+      "mid": 0.702,
+      "high": 1.793
+    },
+    "ModernBERT MoE": {
+      "macro_mae": 1.279,
+      "TR": 1.193,
+      "CC": 0.929,
+      "LR": 1.421,
+      "GRA": 1.571,
+      "low": 1.327,
+      "mid": 0.702,
+      "high": 2.397
+    },
+    "ModernBERT MLP": {
+      "macro_mae": 1.291,
+      "TR": 1.171,
+      "CC": 0.971,
+      "LR": 1.436,
+      "GRA": 1.586,
+      "low": 1.55,
+      "mid": 0.587,
+      "high": 2.31
+    },
+    "DeepSeek 1.5B": {
+      "macro_mae": 1.341,
+      "TR": 1.207,
+      "CC": 0.943,
+      "LR": 1.557,
+      "GRA": 1.657,
+      "low": 1.822,
+      "mid": 0.62,
+      "high": 2.009
+    },
+    "Gemini + RAG": {
+      "macro_mae": 1.4,
+      "TR": 1.236,
+      "CC": 1.107,
+      "LR": 1.407,
+      "GRA": 1.85,
+      "low": 1.054,
+      "mid": 0.971,
+      "high": 2.897
+    },
+    "Gemini no RAG": {
+      "macro_mae": 1.436,
+      "TR": 1.271,
+      "CC": 1.157,
+      "LR": 1.479,
+      "GRA": 1.836,
+      "low": 1.243,
+      "mid": 0.988,
+      "high": 2.707
+    }
+  },
+  "new_4096_modernbert_moe": "pending",
+  "deployment": "not promoted"
+}

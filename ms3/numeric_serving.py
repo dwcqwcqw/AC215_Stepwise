@@ -8,6 +8,12 @@ import time
 def validate_release(folder):
     folder=Path(folder)
     manifest=json.loads((folder/'deployment-manifest.json').read_text())
+    if manifest.get('protocol') == 'matched-writing9-72-v1':
+        from .matched_release import validate
+        verified = validate(folder)
+        if verified['scorer_format'] != 'qwen-numeric-v1':
+            raise ValueError('Expected a verified Qwen release')
+        return verified
     required={'receipt.json','adapter/adapter_config.json','adapter/adapter_model.safetensors','head.safetensors','quality-comparison.json'}
     if set(manifest['files_sha256'])!=required:raise ValueError('Incomplete quality-checked release manifest')
     for name,expected in manifest['files_sha256'].items():

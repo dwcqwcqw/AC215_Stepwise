@@ -1,0 +1,170 @@
+{
+  "qwen": {
+    "model": "Qwen/Qwen3.5-0.8B",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "source": "Mac matched-head result",
+    "run_id": "fhfrxy33",
+    "control": {
+      "selection_mae": 1.3525390625,
+      "valid": 256,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.228515625
+        },
+        "CC": {
+          "mae": 1.279296875
+        },
+        "LR": {
+          "mae": 1.42578125
+        },
+        "GRA": {
+          "mae": 1.4765625
+        }
+      }
+    },
+    "diverse": {
+      "selection_mae": 1.36669921875,
+      "valid": 256,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.248046875
+        },
+        "CC": {
+          "mae": 1.353515625
+        },
+        "LR": {
+          "mae": 1.40234375
+        },
+        "GRA": {
+          "mae": 1.462890625
+        }
+      }
+    }
+  },
+  "modernbert": {
+    "model": "answerdotai/ModernBERT-base",
+    "revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+    "source": "Mac matched-head result",
+    "run_id": "z5f0yek5",
+    "control": {
+      "selection_mae": 1.3505859375,
+      "valid": 256,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.25390625
+        },
+        "CC": {
+          "mae": 1.30078125
+        },
+        "LR": {
+          "mae": 1.353515625
+        },
+        "GRA": {
+          "mae": 1.494140625
+        }
+      }
+    },
+    "diverse": {
+      "selection_mae": 1.349609375,
+      "valid": 256,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.2578125
+        },
+        "CC": {
+          "mae": 1.31640625
+        },
+        "LR": {
+          "mae": 1.3359375
+        },
+        "GRA": {
+          "mae": 1.48828125
+        }
+      }
+    }
+  },
+  "flan": {
+    "model": "google/flan-t5-small",
+    "revision": "0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab",
+    "source": "Mac matched-head result",
+    "run_id": "0pzwhimy",
+    "control": {
+      "selection_mae": 1.36279296875,
+      "valid": 256,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.21875
+        },
+        "CC": {
+          "mae": 1.3203125
+        },
+        "LR": {
+          "mae": 1.390625
+        },
+        "GRA": {
+          "mae": 1.521484375
+        }
+      }
+    },
+    "diverse": {
+      "selection_mae": 1.341796875,
+      "valid": 256,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.201171875
+        },
+        "CC": {
+          "mae": 1.345703125
+        },
+        "LR": {
+          "mae": 1.326171875
+        },
+        "GRA": {
+          "mae": 1.494140625
+        }
+      }
+    }
+  },
+  "deberta": {
+    "model": "microsoft/deberta-v3-small",
+    "revision": "a36c739020e01763fe789b4b85e2df55d6180012",
+    "source": "Mac matched-head result",
+    "run_id": "lg1lquwa",
+    "control": {
+      "selection_mae": 1.2724609375,
+      "valid": 256,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.177734375
+        },
+        "CC": {
+          "mae": 1.310546875
+        },
+        "LR": {
+          "mae": 1.244140625
+        },
+        "GRA": {
+          "mae": 1.357421875
+        }
+      }
+    },
+    "diverse": {
+      "selection_mae": 1.2509765625,
+      "valid": 256,
+      "by_criterion": {
+        "TR": {
+          "mae": 1.1796875
+        },
+        "CC": {
+          "mae": 1.330078125
+        },
+        "LR": {
+          "mae": 1.185546875
+        },
+        "GRA": {
+          "mae": 1.30859375
+        }
+      }
+    }
+  }
+}
