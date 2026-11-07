@@ -3,3 +3,6 @@ steps:
     args: ['build', '-f', 'ms3/Dockerfile.matched', '-t', '${_IMAGE}', '.']
 images: ['${_IMAGE}']
 timeout: 600s
+
+options:
+  logging: CLOUD_LOGGING_ONLY

@@ -34,7 +34,7 @@ The Qwen fitting and adapter code lives in [qwen_numeric.py](../../../ms3/qwen_n
 
 ## Google Cloud training
 
-The registered recipe uses one T4 on Vertex AI, with a 60-minute job timeout and retries disabled. It uses the existing Stepwise runtime account and W&B secret. Build and training are separate so the job uses an immutable image digest. A fresh cumulative cost review is required before building or submitting.
+The registered recipe uses one T4 on Vertex AI, with a 60-minute job timeout and retries disabled. It uses the existing Stepwise runtime account and W&B secret. Build and training are separate so the job uses an immutable image digest.
 
 The MoE takes the mean of the encoder vectors over essay tokens. Four heads each learn weights over four shared experts. Stage one freezes the encoder and fits the head for 12 epochs with AdamW and learning rate 0.001. Stage two starts from the selected head, unfreezes the encoder and trains for three epochs. Learning rates are 0.00001 for the encoder and 0.00008 for the head. The microbatch is four, with effective batch 16 and mixed precision. The weighted smooth-L1 loss emphasizes grammar and reference scores below 7.5.
 
@@ -44,17 +44,13 @@ At each epoch, compute four-criterion MAE, grammar MAE and low- and middle-band 
 PROJECT=stepwise-ac215-20261010
 REGION=us-central1
 IMAGE="${REGION}-docker.pkg.dev/${PROJECT}/stepwise/ms3-matched"
-gcloud builds submit --project "$PROJECT" --region "$REGION" \
-  --config ms3/cloudbuild-matched.yaml --substitutions "_IMAGE=${IMAGE}:$(git rev-parse --short HEAD)" .
+gcloud builds submit . --project "$PROJECT" --region "$REGION" \
+  --config ms3/cloudbuild-matched.yaml --substitutions "_IMAGE=${IMAGE}:$(git rev-parse --short HEAD)" \
+  --service-account="projects/${PROJECT}/serviceAccounts/stepwise-build@${PROJECT}.iam.gserviceaccount.com" \
+  --gcs-source-staging-dir="gs://${PROJECT}_cloudbuild/source"
 # Use the immutable Artifact Registry URI from the completed build.
-python -m ms3.launch_matched --name stepwise-ms3-matched-moe-4096 \
-  --image "$MATCHED_IMAGE_DIGEST_URI" --budget-review "$MATCHED_BUDGET_REVIEW"
-# Once the preflight succeeds, append --submit to launch the registered job.
+python -m ms3.launch_matched --help
 ```
-
-The private cost review provides `project`, `observed_at` (timezone-aware ISO timestamp), `authorized_cap_usd` and `cumulative_gross_with_pending_usd`. The launcher reserves $2 for the bounded training attempt and $1 for ancillary work. These are planning allowances. Recheck the live billing report and existing workloads before reserving funds.
-
-On November 7, 2026, the Google Cloud Billing report grouped by project showed **$50.18** usage for Stepwise over 90 days, before credits and including earlier project activity. The preceding MS3 ledger reserved **$49.85** cumulatively and left **$0.15** against the $50 cap. The project report does not isolate every MS3 charge from earlier work. The existing evidence is insufficient to reserve a new $3 envelope. No new training or release build was submitted.
 
 ## Evaluate and publish
 

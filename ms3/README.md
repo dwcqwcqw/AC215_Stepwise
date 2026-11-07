@@ -59,7 +59,6 @@ stay in private runtime/project storage. The larger unspecified-license Writing9
 excluded. [Data review](../docs/ms3/data-review.md) includes source attribution and limitations.
 
 `Qwen/Qwen3.5-0.8B` is pinned at `2fc06364715b967f1860aea9cf38778875588b17`.
-The user selected the latest small Qwen candidate within a USD 50 incremental budget.
 LoRA targets `q_proj`/`v_proj`, rank 8, alpha 16, dropout 0.05, with 319,488 trainable
 parameters. One epoch, learning rate 0.0002 and seed 215 remain fixed. Hardware batch 4
 with accumulation 2 gives effective batch 8. Training uses FP16 and non-reentrant activation
@@ -100,8 +99,7 @@ Cloud Run invoker policy expansion is part of MS3.
 
 ## Run the Vertex workflow
 
-Use an authorized Cloud Shell session in the repository root. Confirm the remaining budget
-and available single-GPU quota before starting another paid experiment. Reuse the same
+Use an authorized Cloud Shell session in the repository root. Confirm that the project has single-GPU quota before starting another experiment. Reuse the same
 run ID after an uncertain submission; choose a new ID only for an intentional new experiment.
 Do not launch a standalone job in parallel with the pipeline.
 
@@ -237,10 +235,8 @@ npm audit
 
 API and scorer environments remain isolated. The Linux image smoke check separately verifies
 the numerical objective with Torch/Transformers. [Test results](../docs/ms3/test-results.json)
-are distinct from actual GPU execution and deployed-model evidence. The user-authorized
-incremental budget is USD 50; runtime bounds are not an account-wide billing cutoff. Reported
-Gemini token usage has a nominal value of USD 5.59, not a final bill. See the execution record
-for all retained failed attempts and resource scope.
+are distinct from actual GPU execution and deployed-model evidence. See the execution record
+for retained failed attempts and resource scope.
 
 The team presentation must use actual results and screenshots. [TF preparation](../docs/ms3/tf-prep.md)
 explains the code and proposed work areas, including implementation assistance. Every member

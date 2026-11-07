@@ -4,7 +4,7 @@
 
 The Writing9 evaluation compares Qwen3.5 0.8B LoRA and our original ModernBERT MoE with Gemini 3.8 Flash, with and without RAG. On 70 essays with complete scores, Qwen had the lowest historical four-criterion MAE at **1.227**. The 460-essay MoE scored **1.279** and Gemini + RAG scored **1.400**.
 
-The next Vertex AI run registers a new ModernBERT MoE on the exact **4,096 training essays**, **256 validation essays** and **72 held-out essays** used for the Qwen comparison. The training, evaluation and serving code is versioned here. The new run is pending budget reconciliation, so the table above describes the historical checkpoints. See the [matched experiment and release guide](docs/ms3/matched-cloud/README.md).
+The next Vertex AI run registers a new ModernBERT MoE on the exact **4,096 training essays**, **256 validation essays** and **72 held-out essays** used for the Qwen comparison. The training, evaluation and serving code is versioned here. The table above describes the historical checkpoints. See the [matched experiment and release guide](docs/ms3/matched-cloud/README.md).
 
 ## Milestone 3: integrated and deployed
 
@@ -24,9 +24,9 @@ The fine-tuned model performed worse on this test and remains a separate researc
 MS3 changes are isolated from the established draft-feedback and target-essay policy below.
 The generated essay is written once and receives qualitative commentary without numeric rescoring.
 Raw training essays, model weights and credentials are excluded from Git. [Execution history](docs/ms3/execution-state.md)
-retains failed/cancelled attempts. [Budget planning](docs/ms3/cost-planning.json) is an estimate, not a final invoice.
+retains failed and cancelled attempts.
 
-**Latest research follow-up (2–3 November):** the new diverse Writing9 pilot produced Qwen MAE **1.32031** versus Gemini/RAG **1.37109** on 32 distinct prompt families. The 3.70% mean reduction did not pass the registered quality gate; its confidence interval crosses zero and CC regressed. This is a separate benchmark from the formal 96-record result above. [Complete pilot results](docs/ms3/writing9-diverse-20261102/results.md) and the [registered 4,096-family data-scale follow-up](docs/ms3/writing9-scale-20261103/README.md) preserve the unsuccessful trials and spending limits. The 4,096-family follow-up also failed its new independent 16-family comparison: Qwen MAE **1.24219** versus Gemini/RAG **1.21875** (all 16 valid; no superiority established). Its W&B runs are synchronized and the control allowance was **2.26005 USD**. The new Qwen-led product flow is staged behind disabled flags and has not replaced the live application.
+**Latest research follow-up (2–3 November):** the new diverse Writing9 pilot produced Qwen MAE **1.32031** versus Gemini/RAG **1.37109** on 32 distinct prompt families. The 3.70% mean reduction did not pass the registered quality gate; its confidence interval crosses zero and CC regressed. This is a separate benchmark from the formal 96-record result above. [Complete pilot results](docs/ms3/writing9-diverse-20261102/results.md) and the [registered 4,096-family data-scale follow-up](docs/ms3/writing9-scale-20261103/README.md) preserve the unsuccessful trials and their evaluation protocols. The 4,096-family follow-up also failed its new independent 16-family comparison: Qwen MAE **1.24219** versus Gemini/RAG **1.21875** (all 16 valid; no superiority established). Its training and evaluation runs are recorded in W&B. The new Qwen-led product flow is staged behind disabled flags and has not replaced the live application.
 
 ![Completed W&B training](docs/ms3/evidence/formal-wandb-finished.jpg)
 

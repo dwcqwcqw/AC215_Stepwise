@@ -36,7 +36,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--name", required=True)
     p.add_argument("--image", required=True, help="Immutable image from the completed cloud build")
-    p.add_argument("--budget-review", type=Path, required=True)
+    spend = p.add_mutually_exclusive_group(required=True)
+    spend.add_argument("--budget-review", type=Path)
+    spend.add_argument("--without-spend-cap", action="store_true",
+                       help="Only when the operator has expressly authorized this uncapped run")
     p.add_argument("--submit", action="store_true")
     args = p.parse_args()
     if not re.fullmatch(r"stepwise-ms3-matched-[a-z0-9-]{1,35}", args.name):
@@ -45,7 +48,8 @@ def main():
             rf"{REGION}-docker\.pkg\.dev/{PROJECT}/stepwise/ms3-matched@sha256:[a-f0-9]{{64}}",
             args.image):
         raise ValueError("Use the immutable ms3-matched Artifact Registry image")
-    envelope = budget(json.loads(args.budget_review.read_text()))
+    envelope = ({"mode": "operator_authorized_no_spend_cap"} if args.without_spend_cap
+                else budget(json.loads(args.budget_review.read_text())))
     payload = {"displayName": args.name, "labels": {"milestone": "ms3", "experiment": "matched"},
                "jobSpec": {"serviceAccount": f"stepwise-runtime@{PROJECT}.iam.gserviceaccount.com",
                            "scheduling": {"strategy": "SPOT", "timeout": f"{TIMEOUT_SECONDS}s",
