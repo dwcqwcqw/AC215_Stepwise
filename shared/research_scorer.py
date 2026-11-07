@@ -138,7 +138,10 @@ def load_moe_model():
     from ms3.modernbert_moe import load_base
     numeric_artifact_status()
     folder = Path(os.environ.get('MS3_MODEL_DIR', '/opt/stepwise-ms3-model'))
-    return load_base('cpu', folder / 'model.safetensors', tokenizer_dir=folder / 'modernbert-tokenizer')
+    encoder, head, tokenizer = load_base('cpu', folder / 'model.safetensors',
+                                         tokenizer_dir=folder / 'modernbert-tokenizer')
+    receipt = json.loads((folder / 'receipt.json').read_text())
+    return encoder, head, tokenizer, receipt
 
 
 def moe_score(prompt, essay):
@@ -147,7 +150,7 @@ def moe_score(prompt, essay):
     from ms3.local_baseline import rounded
     from ms3.modernbert_moe import MODEL, REVISION, encode, batch, pool
     start = time.monotonic()
-    encoder, head, tokenizer = load_moe_model()
+    encoder, head, tokenizer, receipt = load_moe_model()
     try:
         tokens = encode(tokenizer, [{'prompt': prompt, 'essay': essay}])
     except ValueError as error:
@@ -157,6 +160,8 @@ def moe_score(prompt, essay):
     return {'mode': 'modernbert_moe_finetuned', 'scores': validate_scores(dict(zip(CRITERIA, result.tolist()))),
             'model': MODEL, 'model_revision': REVISION, 'target_blind': True,
             'actual_encoder_finetune_selected': True,
+            'training_run_id': receipt['wandb_run_id'], 'data_sha256': receipt['training_records_sha256'],
+            'checkpoint_sha256': receipt['checkpoint_sha256'],
             'latency_ms': round((time.monotonic() - start) * 1000), 'notice': NOTICE}
 
 

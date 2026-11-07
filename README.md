@@ -2,9 +2,11 @@
 
 ## Matched Qwen and ModernBERT experiments
 
-The Writing9 evaluation compares Qwen3.5 0.8B LoRA and our original ModernBERT MoE with Gemini 3.8 Flash, with and without RAG. On 70 essays with complete scores, Qwen had the lowest historical four-criterion MAE at **1.227**. The 460-essay MoE scored **1.279** and Gemini + RAG scored **1.400**.
+The new **ModernBERT MoE** achieved the lowest four-criterion mean absolute error on the 70 essays scored by every system. Its MAE was **1.079** band points, compared with **1.227** for Qwen3.5 0.8B LoRA, **1.279** for the original 460-essay MoE, **1.400** for Gemini 3.8 Flash + RAG, and **1.436** for Gemini without RAG.
 
-The next Vertex AI run registers a new ModernBERT MoE on the exact **4,096 training essays**, **256 validation essays** and **72 held-out essays** used for the Qwen comparison. The training, evaluation and serving code is versioned here. The table above describes the historical checkpoints. See the [matched experiment and release guide](docs/ms3/matched-cloud/README.md).
+The new MoE and Qwen share exactly **4,096 Writing9 training essays**, **256 validation essays** and **72 held-out essays**. The Vertex job trained the four-expert scoring head for 12 epochs with ModernBERT-base frozen, then trained the encoder and head together for three epochs. The preselected validation metric picked joint epoch 2. After freezing the checkpoint, a separate Vertex job scored the 72 held-out essays. Both Gemini arms scored 71, and their two missing essays differed.
+
+The new MoE reduced mean error by **0.321 bands** versus Gemini + RAG (95% paired bootstrap interval **[0.173, 0.466]**). Grammar error fell from **1.850** to **1.129**. Gemini + RAG still scored closer to the reference on low bands. See the [training procedure, validation curves, and complete blind results](docs/ms3/matched-cloud/README.md).
 
 ## Milestone 3: integrated and deployed
 

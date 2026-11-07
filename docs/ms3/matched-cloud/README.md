@@ -8,19 +8,26 @@ The task is to estimate the four IELTS Writing Task 2 criterion bands from the q
 | --- | --- | --- | --- |
 | Qwen3.5 0.8B LoRA | Numeric head fitted on 4,096 essays. A 32-step adapter and head run used 256 examples from that split. | 256 essays, selected step 16, validation MAE 1.24707 | The frozen Colab checkpoint scored 72 essays. |
 | ModernBERT MoE 460 | New four-expert head and ModernBERT-base encoder trained on 460 unique essays. | The same 256 essays. Selected the head and joint checkpoints by validation error. | The frozen Colab checkpoint scored the same 72 essays. |
-| ModernBERT MoE 4096 | Registered Vertex training on the **same 4,096 essays** as Qwen. The head is freshly initialized on the pinned ModernBERT base. | The same **256 essays**, with checkpoint selection before test inference. | The Vertex training run finished. The checkpoint goes to the same **72 essays** for blind scoring. |
+| ModernBERT MoE 4096 | Registered Vertex training on the **same 4,096 essays** as Qwen. The head is freshly initialized on the pinned ModernBERT base. | The same **256 essays**, with checkpoint selection before test inference. | The frozen Vertex checkpoint scored all **72 essays**. |
 | Gemini 3.8 Flash | Two fixed baselines, with retrieved rubric excerpts and with the same prompt alone. | Fixed scoring configuration. | Each arm completed 71 of 72 essays. The missing essays differ. |
 
-The historical test locked 72 unique question families with 24 essays in each grammar stratum. The current experiment reuses that cohort as a fixed comparison benchmark. Model training and checkpoint selection use the training and validation splits only. Keep model identities, predictions and reference hashes together. The three trained scorers are compared with both Gemini baselines on the same 70 complete essays. The prior result is an observed Colab result. The new candidate has completed training and is undergoing blind evaluation.
+The historical test locked 72 unique question families with 24 essays in each grammar stratum. The current experiment reuses that cohort as a fixed comparison benchmark. Model training and checkpoint selection use the training and validation splits only. Keep model identities, predictions and reference hashes together. The three trained scorers are compared with both Gemini baselines on the same 70 complete essays. All three trained scorers returned 72 scores. Each Gemini arm returned 71, with different missing essays. The table uses the resulting common set.
 
-| Historical checkpoint or baseline | Four-criterion MAE | TR | CC | LR | GRA | Low band MAE |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.5 0.8B LoRA | **1.227** | 1.179 | 1.014 | 1.300 | **1.414** | 1.530 |
-| ModernBERT MoE 460 | 1.279 | 1.193 | **0.929** | 1.421 | 1.571 | 1.327 |
-| Gemini 3.8 Flash + RAG | 1.400 | 1.236 | 1.107 | 1.407 | 1.850 | **1.054** |
-| Gemini 3.8 Flash without RAG | 1.436 | 1.271 | 1.157 | 1.479 | 1.836 | 1.243 |
+| Scorer | Four-criterion MAE | TR | CC | LR | GRA | Low | Mid | High |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5 0.8B LoRA | 1.227 | 1.179 | 1.014 | 1.300 | 1.414 | 1.530 | 0.702 | 1.793 |
+| ModernBERT MoE (460) | 1.279 | 1.193 | 0.929 | 1.421 | 1.571 | 1.327 | 0.702 | 2.397 |
+| **ModernBERT MoE (4,096)** | 1.079 | 1.086 | 1.100 | 1.000 | 1.129 | 1.203 | 0.682 | 1.690 |
+| Gemini 3.8 Flash + RAG | 1.400 | 1.236 | 1.107 | 1.407 | 1.850 | 1.054 | 0.971 | 2.897 |
+| Gemini 3.8 Flash without RAG | 1.436 | 1.271 | 1.157 | 1.479 | 1.836 | 1.243 | 0.988 | 2.707 |
 
-The observed Qwen advantage over Gemini + RAG was 0.173 bands, with a 95% paired bootstrap interval of [0.014, 0.329]. The MoE 460 grammar advantage over that baseline was 0.279 bands, with a 95% interval of [0.036, 0.521]. The original MoE's overall interval against Gemini + RAG crossed zero. Gemini + RAG led on low reference bands. The full historical table and paired intervals are in the [Colab evidence](historical-colab-results.txt). The aggregate W&B run was verified as finished with 70 matched essays and the new model marked pending. [Historical W&B comparison](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/hist72v1). The recorded Qwen training is in [W&B](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/fej4n179) and its [reproduction notes](../writing9-scale-20261103/README.md).
+The 4,096-essay MoE was closest to Writing9 overall. Its mean error fell by **0.148 bands** versus Qwen (95% paired bootstrap CI **[0.036, 0.263]**), by **0.321** versus Gemini + RAG (**[0.173, 0.466]**), and by **0.357** versus Gemini without RAG (**[0.221, 0.491]**). Its grammar error was 1.129, compared with 1.414 for Qwen and 1.850 for Gemini + RAG. The original 460-essay MoE had the lowest coherence error (0.929), and Gemini + RAG remained best on low-band scores (1.054).
+
+The new MoE and Qwen point estimates use per-essay scores, and both Gemini arms use their archived per-essay results. The historical 460-essay MoE row uses the saved Colab aggregate on these same 70 essays. New paired intervals involving that arm are unavailable. Qwen was replayed from its frozen checkpoint and reproduced the historical aggregates to the reported precision. Bands are grouped by reference criterion score: low ≤5.5, middle 6–7, and high ≥7.5. There are 101 low, 121 middle and 58 high criterion ratings.
+
+![Matched blind MAE by model and criterion](matched-blind-criteria.png)
+
+[Final comparison and bootstrap intervals](final-matched-comparison.json) · [Historical Colab evidence](historical-colab-results.txt) · [Vertex blind inference](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8737207105024425984?project=stepwise-ac215-20261010) · [Qwen reproduction notes](../writing9-scale-20261103/README.md).
 
 ## Reconstruct the same Writing9 records
 
@@ -82,7 +89,7 @@ python -m ms3.matched_compare --qwen "$MATCHED_QWEN_PREDICTIONS" \
   --output "$MATCHED_COMPARISON" --wandb
 ```
 
-Update this report and the root README from the measured comparison before selecting a deployment candidate.
+For this run, the 460-essay row was recovered as an aggregate. Use `python -m ms3.matched_compare_archived --help` to reproduce the published comparison from the Vertex prediction receipt, Qwen replay and historical results.
 
 ## Release and verify the product flow
 
