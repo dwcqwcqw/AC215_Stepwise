@@ -1,0 +1,86 @@
+"""Regenerate the GitHub report charts from the frozen evaluation receipt."""
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+REPORT = Path(__file__).resolve().parents[1] / 'docs/ms3/matched-cloud'
+RECEIPT = json.loads((REPORT / 'final-matched-comparison.json').read_text())
+RESULTS = RECEIPT['results']
+WINNER = 'ModernBERT MoE 4096'
+ORDER = [WINNER, 'Qwen3.5 0.8B LoRA', 'ModernBERT MoE 460', 'Gemini + RAG', 'Gemini no RAG']
+LABELS = ['ModernBERT MoE (4,096)', 'Qwen3.5 0.8B LoRA', 'ModernBERT MoE (460)',
+          'Gemini 3.8 Flash + RAG', 'Gemini 3.8 Flash, no RAG']
+COLORS = ['#126b64', '#5673a3', '#8396b6', '#ae5432', '#bf8655']
+plt.rcParams.update({'font.size': 11, 'axes.spines.top': False, 'axes.spines.right': False,
+                     'axes.labelcolor': '#334155', 'text.color': '#172536'})
+
+
+def save(fig, name):
+    fig.savefig(REPORT / name, dpi=170, bbox_inches='tight', facecolor='white', pad_inches=.18)
+    plt.close(fig)
+
+
+def overall():
+    fig, ax = plt.subplots(figsize=(8.4, 3.4), layout='constrained')
+    values = [RESULTS[k]['macro_mae'] for k in ORDER]
+    bars = ax.barh(LABELS, values, color=COLORS, height=.57)
+    ax.bar_label(bars, fmt='%.3f', padding=6)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1.66)
+    ax.set_xlabel('Mean absolute error (IELTS band points) · lower is better')
+    ax.set_title('Overall scoring error on the same 70 essays', loc='left', weight='bold')
+    ax.xaxis.grid(alpha=.16)
+    ax.set_axisbelow(True)
+    save(fig, 'matched-blind-overall.png')
+
+
+def bands():
+    fig, axes = plt.subplots(1, 3, figsize=(10, 4.4), sharey=True)
+    fig.subplots_adjust(bottom=.25, top=.81, wspace=.18)
+    for ax, key, name in zip(axes, ('low', 'mid', 'high'), ('Low (≤5.5)', 'Middle (6–7)', 'High (≥7.5)')):
+        values = [RESULTS[k]['band_mae'][key] for k in ORDER]
+        bars = ax.bar(range(5), values, color=COLORS, width=.75)
+        ax.bar_label(bars, fmt='%.2f', padding=4, fontsize=9)
+        ax.set_title(f"{name}\nn = {RESULTS[WINNER]['band_n'][key]} criterion ratings", fontsize=11)
+        ax.set_xticks([])
+        ax.yaxis.grid(alpha=.16)
+        ax.set_axisbelow(True)
+        ax.set_ylim(0, 3.27)
+    axes[0].set_ylabel('MAE (band points)')
+    fig.suptitle('Error by Writing9 reference score', weight='bold', x=.08, ha='left')
+    fig.legend(axes[0].containers[0], LABELS, loc='lower center', ncol=3, frameon=False, fontsize=9)
+    save(fig, 'matched-blind-bands.png')
+
+
+def intervals():
+    fig, ax = plt.subplots(figsize=(8.7, 3.7), layout='constrained')
+    comparisons = RECEIPT['paired_bootstrap']
+    for y, k, flip in [(0, f'Qwen3.5 0.8B LoRA vs {WINNER}', True),
+                       (1, f'{WINNER} vs Gemini + RAG', False),
+                       (2, f'{WINNER} vs Gemini no RAG', False)]:
+        for metric, label, offset, color in [('macro', 'Four criteria', -.11, '#126b64'),
+                                               ('grammar', 'Grammar', .11, '#935018')]:
+            effect = comparisons[k][f'{metric}_gain']
+            lo, hi = comparisons[k][f'{metric}_gain_95ci']
+            if flip:
+                effect, lo, hi = -effect, -hi, -lo
+            ax.errorbar(effect, y + offset, xerr=[[effect - lo], [hi - effect]],
+                        fmt='o', capsize=4, color=color, label=label if y == 0 else None)
+    ax.set_yticks(range(3), [LABELS[i] for i in (1, 3, 4)])
+    ax.set_ylim(2.45, -.5)
+    ax.axvline(0, color='#475569', ls='--', lw=1)
+    ax.xaxis.grid(alpha=.16)
+    ax.set_xlim(-.05, 1.05)
+    ax.set_xlabel('Baseline MAE − 4,096-essay MoE MAE (band points)')
+    ax.set_title('Paired error reductions for the 4,096-essay MoE', loc='left', weight='bold')
+    ax.legend(loc='upper right', frameon=False, fontsize=9)
+    save(fig, 'matched-blind-intervals.png')
+
+
+if __name__ == '__main__':
+    overall()
+    bands()
+    intervals()

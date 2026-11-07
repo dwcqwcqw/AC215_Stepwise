@@ -1,158 +1,121 @@
-# Stepwise — IELTS writing feedback and model essays
+# Stepwise: IELTS Writing Task 2 scoring, feedback, and revision
 
-## Matched Qwen and ModernBERT experiments
+Stepwise starts with a learner’s own essay. The MS3 experiment asks whether a small model trained for IELTS can estimate four criterion scores more accurately than Gemini 3.8 Flash, both with and without retrieval from the official IELTS rubric. We first adapted Qwen, then trained two ModernBERT mixture-of-experts (MoE) scorers from the same base encoder, and compared their frozen checkpoints on the same held-out essays. The 4,096-essay MoE had the lowest overall error: **1.079** band points versus **1.400** for Gemini + RAG and **1.436** for Gemini without RAG. Its scores drive the new feedback and revision flow; Gemini writes the feedback and reference essays.
 
-The new **ModernBERT MoE** achieved the lowest four-criterion mean absolute error on the 70 essays scored by every system. Its MAE was **1.079** band points, compared with **1.227** for Qwen3.5 0.8B LoRA, **1.279** for the original 460-essay MoE, **1.400** for Gemini 3.8 Flash + RAG, and **1.436** for Gemini without RAG.
+[Open Stepwise](https://stepwise-one.vercel.app) · [Detailed methods and cloud receipts](docs/ms3/matched-cloud/README.md) · [W&B training](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [W&B evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72)
 
-The new MoE and Qwen share exactly **4,096 Writing9 training essays**, **256 validation essays** and **72 held-out essays**. The Vertex job trained the four-expert scoring head for 12 epochs with ModernBERT-base frozen, then trained the encoder and head together for three epochs. The preselected validation metric picked joint epoch 2. After freezing the checkpoint, a separate Vertex job scored the 72 held-out essays. Both Gemini arms scored 71, and their two missing essays differed.
+## 1. Data and split sizes
 
-The new MoE reduced mean error by **0.321 bands** versus Gemini + RAG (95% paired bootstrap interval **[0.173, 0.466]**). Grammar error fell from **1.850** to **1.129**. Gemini + RAG still scored closer to the reference on low bands. See the [training procedure, validation curves, and complete blind results](docs/ms3/matched-cloud/README.md).
+The source is a [pinned Writing9 snapshot](data/ms3/matched/source-lock.json). Each eligible essay has its question, essay text, and four Writing9 site scores: **TR** (Task Response), **CC** (Coherence and Cohesion), **LR** (Lexical Resource), and **GRA** (Grammatical Range and Accuracy). We exclude the synthetic Band 9 split because it lacks the four criterion labels. Versioned manifests pin record IDs, question families, and hashes. No essay ID or registered question family crosses the training, validation, and held-out splits.
 
-## Milestone 3: integrated and deployed
+| Stage | Number of essays | What the data was used for |
+| --- | ---: | --- |
+| Train Qwen and the larger MoE | 4,096 | Both use the same Writing9 essay IDs. Qwen fits a numeric head over all 4,096 before adapting the last attention layer on a 256-essay subset. The larger MoE uses all 4,096 in both training stages. |
+| Train the first MoE | 460 | The earlier, smaller ModernBERT training run. Its frozen checkpoint is the comparison for the larger run. |
+| Validate checkpoints | 256 | Shared development essays for model selection. The same essays were not counted as test results. |
+| Lock and score the blind set | 72 | One essay per distinct question family; 24 per predefined grammar stratum. Each trained scorer returned all 72 scores. |
+| Compare all five scorers | 70 | Each Gemini arm returned 71 results and missed a different essay. We use only essays with complete scores from all five systems. |
 
-MS3 adds deterministic grouped essay preparation, Qwen3.5-0.8B LoRA training on Vertex AI,
-W&B tracking, an automated Vertex Pipeline, a separate prediction API and Cloud Logging.
-The implementation and evidence are on [`milestone3`](https://github.com/dwcqwcqw/AC215_Stepwise/tree/milestone3).
-The formal run trained on **2,048 score-covered essays for one complete epoch** and evaluated the same 96
-frozen test IDs before and after training. Adapted Qwen MAE is **1.986** band points,
-compared with **1.577** for unadapted Qwen and **1.423** for Gemini/RAG.
-The fine-tuned model performed worse on this test and remains a separate research demo. These measure third-party label agreement; the sample's topic imbalance limits generalization.
+The paired comparison therefore includes **280 criterion scores per model**. The same prompt and essay are used for every system. Reference scores are unavailable to the models during inference. The two Gemini arms use the same fixed scoring configuration; the RAG arm additionally receives retrieved official rubric evidence. Writing9 labels are site ratings and were not independently verified by IELTS examiners.
 
-- [Try the live research scorer](https://stepwise-one.vercel.app/research.html) · `POST /api/research-score`
-- [Training, pipeline and redeployment commands](ms3/README.md) · [API examples and logs](docs/ms3/api.md)
-- [Report and real evidence](docs/ms3/report.md) · [W&B run trskirwz](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/trskirwz)
-- [15-minute English presentation](docs/ms3/slides/Stepwise_MS3_Presentation.pptx) · [TF questions](docs/ms3/tf-prep.md)
+## 2. Training and checkpoint selection
 
-MS3 changes are isolated from the established draft-feedback and target-essay policy below.
-The generated essay is written once and receives qualitative commentary without numeric rescoring.
-Raw training essays, model weights and credentials are excluded from Git. [Execution history](docs/ms3/execution-state.md)
-retains failed and cancelled attempts.
+**Qwen3.5 0.8B LoRA.** We fit a four-score numeric head from pooled essay and final-token features on 4,096 essays. We then adapted the last full-attention query and value projections using rank-8 LoRA (alpha 16), with an effective batch size of 8, adapter learning rate 0.0002, and head learning rate 0.00001. The adapter run was capped at 32 steps on a 256-essay subset of the training data. Step **16** was selected by validation MAE (**1.247**). The frozen checkpoint was replayed for this comparison and reproduced the saved aggregate to the reported precision. [Training recipe and provenance](docs/ms3/writing9-scale-20261103/README.md) · [Qwen training code](ms3/qwen_numeric.py).
 
-**Latest research follow-up (2–3 November):** the new diverse Writing9 pilot produced Qwen MAE **1.32031** versus Gemini/RAG **1.37109** on 32 distinct prompt families. The 3.70% mean reduction did not pass the registered quality gate; its confidence interval crosses zero and CC regressed. This is a separate benchmark from the formal 96-record result above. [Complete pilot results](docs/ms3/writing9-diverse-20261102/results.md) and the [registered 4,096-family data-scale follow-up](docs/ms3/writing9-scale-20261103/README.md) preserve the unsuccessful trials and their evaluation protocols. The 4,096-family follow-up also failed its new independent 16-family comparison: Qwen MAE **1.24219** versus Gemini/RAG **1.21875** (all 16 valid; no superiority established). Its training and evaluation runs are recorded in W&B. The new Qwen-led product flow is staged behind disabled flags and has not replaced the live application.
+**ModernBERT MoE (460).** Starting with pretrained ModernBERT-base, we initialized a fresh four-expert scoring head. The 460-essay run trained the head with the encoder frozen, then trained the head and encoder jointly. The 256 validation essays determined checkpoint selection. The saved 460-essay aggregate is on the same 70 complete blind essays. [Colab training code](ms3/colab) · [Archived results](docs/ms3/matched-cloud/historical-colab-results.txt).
 
-![Completed W&B training](docs/ms3/evidence/formal-wandb-finished.jpg)
+**ModernBERT MoE (4,096).** We trained a fresh head from the pinned `answerdotai/ModernBERT-base`, without importing the 460-essay head or an externally fine-tuned IELTS model. The encoder reads the question and essay as a text pair. We mean-pool the contextual vectors for essay tokens. Each criterion learns its own mixture of four shared experts and predicts one half-band score.
 
-![Actual deployed response](docs/ms3/evidence/public-api-response.jpg)
+| Training phase | Data | Configuration | Selected checkpoint |
+| --- | --- | --- | --- |
+| 1. Freeze encoder and train head | 4,096 training / 256 validation | 12 epochs, AdamW, head learning rate 0.001 | Head epoch 12 |
+| 2. Unfreeze encoder and train jointly | Same 4,096 / 256 | 3 epochs, encoder learning rate 0.00001, head learning rate 0.00008, microbatch 4, effective batch 16, mixed precision | Joint epoch 2 |
 
-AC215 Milestone 2. Type or paste an IELTS Academic Writing Task 2 essay, receive real rubric-grounded Google Gemini scores and specific revisions, then generate an essay from your target and ideas and explore qualitative writing feedback.
+Weighted Smooth L1 loss gives grammar 1.5× weight and increases weights by 1.25× on criterion references below 7.5. At each epoch, we measured validation error overall, by criterion, and by band. The selection metric is the mean of overall, grammar, low-band, and middle-band MAE. We kept the checkpoint with the lowest value of that metric. Joint epoch 3 had slightly lower overall MAE; epoch 2 won on the registered selection metric. The [Vertex training job](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8973786822949732352?project=stepwise-ac215-20261010) completed all 15 epochs in 16 minutes and 6 seconds and verified that the encoder weights changed. A [separate Vertex job](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8737207105024425984?project=stepwise-ac215-20261010) then scored the held-out essays with the frozen checkpoint.
 
-## Current model-essay flow: target writing and commentary
+| Selected checkpoint | Overall MAE | TR | CC | LR | GRA | Low | Middle | High | Selection metric |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Head epoch 12 | 1.249 | 1.160 | 1.285 | 1.203 | 1.348 | 1.161 | **0.705** | 1.926 | 1.115 |
+| Joint epoch 2 | **1.149** | **1.129** | **1.277** | **0.998** | **1.193** | **1.141** | 0.752 | **1.583** | **1.059** |
 
-The user-selected policy supersedes the older calibration releases below: **write once, then comment on the actual essay without re-scoring**. The overall number is the preset **Target band**. Position and ideas are optional and blank by default: empty fields reuse the original essay’s stance and relevant ideas; a newly entered position overrides the original stance. Generated essays have no numeric criterion scores, score average or target-matching loop. Four criterion comments, 20 qualitative skill details, actionable next steps, exact excerpts and revision examples remain linked to official IELTS guidance. Normal submitted-draft scoring retains the full 119-statement checks and four-score average. The progress view has two steps. See [current implementation](docs/model-essay-commentary.md).
+![Validation curves across 12 head epochs and three joint epochs](docs/ms3/matched-cloud/moe-4096-validation-curves.png)
 
-## Live application
+*Figure 1. Validation error across both training phases, measured on the same 256 essays. Fine-tuning improved overall and grammar MAE at the selected checkpoint; middle-band MAE increased.* [Epoch data](docs/ms3/matched-cloud/moe-4096-validation-history.json) · [Training receipt](docs/ms3/matched-cloud/moe-4096-training-receipt.json) · [MoE training code](ms3/modernbert_moe.py).
 
-[Open Stepwise](https://stepwise-one.vercel.app) — fixed public URL; no Vercel login is required. Bei Li's complete implementation is on the default `bei-li` branch. `milestone2` retains the existing course delivery snapshot.
+## 3. Blind evaluation on 72 registered essays
 
-Vercel hosts the UI and a same-origin gateway. A restricted, short-lived OIDC identity invokes the private Cloud Run API, whose service account calls Gemini on Vertex AI. The frozen official RAG index contains 359 points; Google credentials are not embedded in the browser.
+MAE is the mean absolute difference between predicted and Writing9 reference bands. The overall value averages error across all four criteria. Lower is better. Every number in the table uses the same **70 complete essays**.
 
-## Team branches
+| Model | Overall MAE ↓ | TR ↓ | CC ↓ | LR ↓ | GRA ↓ | Low ≤5.5 ↓ | Middle 6–7 ↓ | High ≥7.5 ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **ModernBERT MoE (4,096)** | **1.079** | **1.086** | 1.100 | **1.000** | **1.129** | 1.203 | **0.682** | **1.690** |
+| Qwen3.5 0.8B LoRA | 1.227 | 1.179 | 1.014 | 1.300 | 1.414 | 1.530 | 0.702 | 1.793 |
+| ModernBERT MoE (460) | 1.279 | 1.193 | **0.929** | 1.421 | 1.571 | 1.327 | 0.702 | 2.397 |
+| Gemini 3.8 Flash + RAG | 1.400 | 1.236 | 1.107 | 1.407 | 1.850 | **1.054** | 0.971 | 2.897 |
+| Gemini 3.8 Flash without RAG | 1.436 | 1.271 | 1.157 | 1.479 | 1.836 | 1.243 | 0.988 | 2.707 |
 
-| Branch | Owner / purpose | Starting contents |
-| --- | --- | --- |
-| [`bei-li`](https://github.com/dwcqwcqw/stepwise/tree/bei-li) | Bei Li; default view | Complete implementation, report and evidence |
-| [`ernest-ferdian`](https://github.com/dwcqwcqw/stepwise/tree/ernest-ferdian) | Ernest Ferdian | Empty workspace |
-| [`dimitris-pipinis`](https://github.com/dwcqwcqw/stepwise/tree/dimitris-pipinis) | Dimitris Pipinis | Empty workspace |
-| [`xiahui-huang`](https://github.com/dwcqwcqw/stepwise/tree/xiahui-huang) | Xiahui Huang | Empty workspace |
-| [`main`](https://github.com/dwcqwcqw/stepwise/tree/main) | Shared team integration | Empty workspace |
-| [`milestone2`](https://github.com/dwcqwcqw/stepwise/tree/milestone2) | Existing course delivery snapshot | Preserved implementation and submission artifacts |
+![Overall scoring error on the same 70 essays](docs/ms3/matched-cloud/matched-blind-overall.png)
 
-Member branches provide separate places for development; repository access is managed through GitHub collaborators.
+*Figure 2. The 4,096-essay MoE reduced overall MAE by 23.0% versus Gemini + RAG and 24.9% versus Gemini without RAG.*
 
-## Run
+![Four separate panels for TR, CC, LR, and GRA](docs/ms3/matched-cloud/matched-blind-criteria.png)
 
-See [setup instructions](docs/setup.md) for authorized Google Cloud configuration, runtime token refresh and exact commands. With those prerequisites configured:
+*Figure 3. The new MoE had the lowest error for Task Response, Lexical Resource and Grammar. The 460-essay MoE had the lowest Coherence and Cohesion error. More training data did not improve every criterion.*
 
-```bash
-make run
-```
+![Model errors for low, middle and high reference scores](docs/ms3/matched-cloud/matched-blind-bands.png)
 
-[Official milestone requirements](https://harvard-iacs.github.io/2026-AC215/milestone2/) · [Application design](docs/application.md) · [Sources and coverage](docs/data.md) · [Engineering decisions](docs/decisions.md) · [Evidence](docs/evidence/README.md)
+*Figure 4. The 280 reference ratings comprise 101 low, 121 middle and 58 high ratings. These are criterion counts, not essay counts. The larger MoE led in the middle and high groups, while Gemini + RAG remained best in the low group. High-band errors remain large even for the best model.*
 
-## Pipeline
+| Baseline compared with MoE (4,096) | Overall MAE reduction (95% CI) | Grammar MAE reduction (95% CI) |
+| --- | ---: | ---: |
+| Qwen3.5 0.8B LoRA | 0.148 [0.036, 0.263] | 0.286 [0.100, 0.479] |
+| Gemini 3.8 Flash + RAG | 0.321 [0.173, 0.466] | 0.721 [0.450, 0.986] |
+| Gemini 3.8 Flash without RAG | 0.357 [0.221, 0.491] | 0.707 [0.450, 0.950] |
+
+![Paired MAE reductions with 95% bootstrap confidence intervals](docs/ms3/matched-cloud/matched-blind-intervals.png)
+
+*Figure 5. Positive values favor the larger MoE. Intervals use 20,000 paired bootstrap resamples of the 70 common question families. The earlier MoE has only its saved aggregate for this report, so we show point estimates without a new paired interval.*
+
+The selected MoE beat both Gemini configurations on Writing9 label agreement overall and in grammar on this cohort. The new MoE’s lead over Gemini + RAG is **0.321 bands overall** and **0.721 in grammar**; it trails by **0.149 bands** in the low group. RAG improved Gemini’s overall point estimate by 0.036, but that paired interval crosses zero. The larger MoE is our candidate for numeric scoring because it leads on the registered overall metric and both paired Gemini comparisons clear zero.
+
+These results measure agreement with third-party labels on a stratified sample. The benchmark has 70 complete essays, was reused across development rounds, and cannot establish generalization to independently examiner-rated essays. The 460-to-4,096 comparison measures two training recipes and should not be interpreted as a controlled estimate of data size alone. The results also do not measure the quality of Gemini’s feedback or the improvement in a learner’s next essay. [Complete scores, coverage and interval estimates](docs/ms3/matched-cloud/final-matched-comparison.json).
+
+## 4. From the learner’s essay to the checked reference essay
+
+1. **Score the original essay.** The selected MoE assigns TR, CC, LR and GRA from the prompt and essay. The app displays the four scores and their rounded average as a practice estimate.
+2. **Explain those scores.** Gemini sees the original essay, the four fixed scores and excerpts from the official rubric. It writes feedback, quotes the essay, gives concrete revision examples and cites the rubric. It does not change the MoE scores.
+3. **Write for a target band.** After the learner chooses a target, Gemini writes a reference essay based on their position and ideas. MoE independently scores the new draft from its prompt and text, without seeing the target.
+4. **Revise if needed, then check again.** If any criterion misses its target profile by more than half a band, Gemini can revise once using the score differences and official guidance. MoE scores the revised essay independently. The app presents the final checked text and corresponding feedback and scores. The requested target is shown separately from the final estimate.
 
 ```mermaid
 flowchart LR
-    S[Two official PDFs] --> I[Ingest: hashes and full rubric coverage]
-    I --> C[Chunk: 359 rubric chunks]
-    C --> V[Index: CPU 384d embeddings]
-    V --> Q[(Qdrant)]
-    UI[Typed essay UI] --> W[Web gateway]
-    W --> A[FastAPI]
-    Q --> A
-    A --> G[Google Gemini]
-    G --> E[Validate source IDs, quotes and criteria]
-    E --> UI
+  A[Original essay] --> B[ModernBERT MoE: four criterion scores]
+  A --> C[Gemini: rubric-based feedback]
+  B --> C
+  C --> D[Learner selects target band]
+  D --> E[Gemini: reference essay]
+  E --> F[MoE: independent four-score check]
+  F -->|Gap exceeds half a band| G[Gemini: one revision]
+  G --> H[MoE: independent final check]
+  H --> I[Show final essay, scores and feedback]
+  F -->|Within tolerance| I
 ```
 
-Five custom Dockerfiles, five `pyproject.toml`/`uv.lock` pairs and upstream Qdrant are composed in `compose.yaml`. Source locks, chunk manifests, embedding fingerprints and model-call receipts identify what each stage used.
+### Serving and rollout
 
-## Official assessment knowledge
+The 4,096-essay checkpoint is the selected release candidate. Live status is tracked separately from the benchmark. Before production receives traffic, a private Cloud Run revision must pass real inference on a sample essay: the four numeric scores must match the feedback cards, citations and quotes must match their sources, the reference essay must go through a Gemini rewrite informed by MoE scores, and the final draft must receive the same four scores on a separate request with no target input. After promotion, we repeat the flow through the public gateway and restore the previous revision if verification fails. [Rollout verifier](ms3/verify_moe_release.py).
 
-All nine pages of the official IELTS Writing Band Descriptors are indexed, including bands 0–9 for both tasks. Task 2 scoring retrieves only applicable Task 2/shared rules. The PDF is split into 238 paragraph statements (119 for Task 2), with independent vectors, parent cells and exact page links. Each of the four independent assessment calls checks every official integer band and its bold limiting features. The UI prioritizes current/next-band matches and shows the exact criterion mean before half-up conversion to a 0.5 practice estimate. The official Key Assessment Criteria supplies 20 supplementary skill checks. See [linked sources](docs/data.md).
+Vercel hosts the interface and same-origin gateway. A short-lived, project-scoped identity invokes the private Cloud Run API. The API runs the fixed MoE checkpoint and uses the official IELTS index of 359 chunks and Google Vertex AI for writing. The front end identifies the scorer from the response and distinguishes the independent MoE scores from Gemini’s writing.
 
-Four criterion scores, exact essay evidence, actionable advice and before/after revisions are generated by the model. Source citations and excerpts are checked on the server. Generation uses official target-band guidance, preserves the requested position/ideas and adds qualitative comments, exact excerpts and examples in one feedback call. The preset target is shown as Target band; generated essays are not re-scored.
+## 5. Reproduce the experiment
 
-The 8,049 source essay records are **MS3 fine-tuning data**, excluded from MS2 ingestion and RAG. `data/ms3` contains the pinned source manifest, reviewed quarantine IDs and an original public demonstration request. Raw essays and prepared splits remain in private runtime/project storage; the [MS3 data review](docs/ms3/data-review.md) records deduplication, grouping and label limitations.
+- [Reconstruct the pinned dataset and splits](docs/ms3/matched-cloud/README.md#reconstruct-the-same-writing9-records).
+- [Run Vertex training and inspect W&B validation](docs/ms3/matched-cloud/README.md#google-cloud-training).
+- [Score the frozen holdout and reproduce the paired analysis](docs/ms3/matched-cloud/README.md#evaluate-and-publish).
+- [Prepare the serving manifest and validate the release](docs/ms3/matched-cloud/README.md#release-and-verify-the-product-flow).
+- Rebuild the overall, band and interval figures: `uv run --with matplotlib python -m ms3.plot_matched_report`. Raw Writing9 essays, model weights and credentials are outside Git.
+- Run the local app with `make run` after [configuration](docs/setup.md). Use `make test` to run the repository’s tests. The [official data sources](docs/data.md) and [application design](docs/application.md) explain the rubric index and gateway.
 
-## Validation
+Earlier training and deployment results are preserved in the [original milestone report](docs/ms3/report.md), the [Writing9 follow-up](docs/ms3/writing9-diverse-20261102/results.md), and the [Milestone 2 branch](https://github.com/dwcqwcqw/AC215_Stepwise/tree/milestone2). They used different evaluation cohorts and should not be combined with the paired results above.
 
-`make test` checks contracts and evidence validation without Google calls. `make verify` tests the live containers and model workflow. `make evidence` records existing validated outputs and logs without additional inference. Current receipts identify the exact model and implementation used; successful integration does not establish agreement with examiner scores.
-
-Historical preview evidence is preserved under `docs/evidence/preview-v1/`; it describes the earlier placeholder implementation and must not be used as proof of current model inference.
-
-Team: Bei Li, Ernest Ferdian, Dimitris Pipinis, Xiahui Huang.
-
-## Faster calls and live processing progress
-
-Review and Generate now show real server stages and individual criterion completion events. Compact model transport retains every standard and evidence check, while pooled connections and expiring identity reuse reduce overhead. Identical verified feedback is reused only within the current tab; generation always runs anew.
-
-One real before/after pair measured draft review at 19.7 → 18.6 seconds and generation plus independent scoring at 25.7 → 23.0 seconds. Input tokens fell by 55–58%; these are sample observations, not guaranteed latency. All 119 Task 2 checks remain.
-
-[Performance details and reproduction](docs/performance.md) · [Actual events and model usage](docs/evidence/speed-and-progress.json)
-
-## Complete band-matching release
-
-The 359-point official index includes 238 separately indexed PDF paragraph statements, of which 119 apply to Task 2. Draft review uses four parallel, target-blind criterion calls to check every band from 0 to 9, all paragraph requirements and bold limiting features. Current/next-band matches cite the exact Band Descriptors page; generic skill checks remain supplementary. The backend validates coverage and verbatim essay evidence, derives the supported band and shows exact averaging with Decimal half-up conversion.
-
-Forty-six unit tests pass. The real container integration completes 13 model calls, including a weak draft with scores 3, 4, 3, 3: mean 3.25 → 3.5. Its receipt identifies the exercised v4 source. The deployed v4.1 prompt additionally prevents invented specialist-topic prerequisites. These tests verify execution and evidence contracts; score calibration and generation target overshoot remain MS3 evaluation work.
-
-[Paragraph audit](docs/evidence/band-paragraph-audit.json) · [Real integration receipt](docs/evidence/band-matching-integration.json) · [Current public UI checks](docs/evidence/band-matching-production-ui.json) · [Band matching screenshot](docs/evidence/band-matching-feedback.png)
-
-## Earlier verified delivery
-
-The cloud run on 11 October 2026 used `stepwise-ac215-20261010` and `gemini-3.8-flash`: 131 indexed points, 40 retrieval cases, 12 live workflow checks and 18 local tests passed. Draft scores were 8.0 for the authored sample and 3.0 for a distinct weak draft; a target-7.0 model essay was separately assessed 9.0. These are integration observations; scoring agreement and target deviation still require evaluation.
-
-[MS2 report](docs/report.md) · [Report PDF](docs/Stepwise_MS2_Report.pdf) · [Eight-slide presentation](docs/slides/Stepwise_MS2_Presentation_Final.pptx) · [Google Docs report](https://docs.google.com/document/d/1zz4xZyHuphKdB_hXu1w4R4tl9ldOu46OoDFS8vkZt5Q/edit)
-
-## Earlier public deployment verification
-
-On 11 October 2026, the fixed Vercel URL completed live draft feedback and model-essay generation with separate assessment. The 273-word sample received 8.0 on all four criteria; a target-7.0 essay was generated at 305 words and separately assessed 9.0. This verifies the deployed workflow and records target overshoot; it is not a calibration benchmark. The deployment uses source commit `95b921c8e19d81280bb7c15d173cdf19c4f841c8` and Cloud Run revision `stepwise-api-00001-pk4`. Twenty-one local tests passed.
-
-[Deployment details](deploy/README.md) · [Deployment receipt](docs/evidence/public-deployment.json) · [Live feedback](docs/evidence/public-feedback.png) · [Live generated essay](docs/evidence/public-model-essay.png)
-
-## Historical selected-band generation update
-
-The earlier generation policy returned success only for an exact target match; the current user-selected policy is described in [closest assessed examples](docs/closest-assessed-example.md). Mismatches trigger actual essay rewrites, with the learner's position preserved; scores are never replaced by the target. Real Vertex checks matched requests for 7.0 and 6.5. See [implementation and current evidence](docs/target-bands.md) for candidate histories, timings and limitations. The real Cloud Shell receipts above used source `c1ae9372c42ec2efc9d0cd4bfe0386641f0fefbc` and `gemini-3.5-flash`. Current deployment details and public UI verification are recorded separately in `docs/evidence/target-band-deployment.json`. Focused adjustments now use server-validated exact replacements to preserve unedited text; the production embedding model loads from its frozen cache without network downloads.
-
-## Historical generated-essay assessment — 12 October 2026
-
-Generated essays now use **decision-first scoring**: four small independent criterion requests match all 119 official statements; the server derives scores from those decisions. Candidates that miss the target skip detailed feedback. Only the final matching essay receives criterion advice, all 20 skill checks, examples and assessed/next-band explanations. Failed requests retry only the affected criterion, and feedback cannot change scores. [Current design and verification](docs/decision-first-grading.md).
-
-[Design, measurements and robustness limits](docs/compact-model-grading.md) · [Raw benchmark](docs/evidence/compact-model-grading.json) · [Schema-fixed verification](docs/evidence/compact-schema-verification.json) · [Paired receipts](docs/evidence/compact-paired-verification.json) · [Public rollout status](docs/evidence/compact-public-ui.json) · [Request reliability](docs/model-request-reliability.md)
-
-The earlier source `0af3080` fixed-URL check completed target **5.5 → assessed 5.5**, scores **6/5/5/5**, 292 words, on backend source `0af3080` / revision 00041. The full generation/calibration run displayed 205 s; reduced model output does not guarantee lower end-to-end latency. That release had **139 passing Python tests**. [Completed result](docs/evidence/compact-targeted-result.png).
-
-## Historical decision-first grading — 14 October 2026
-
-The current public check completed a **307-word target-5.5 essay**, independently scored **7/5/4/6 → 5.5**, in **81 seconds** overall on source `4193eae` / Cloud Run revision 00045. All four advice/example panels and all 20 skill checks were inspected. Calibration now returns complete revised essays and preserves the protected stance, removing the brittle exact-span patch protocol from new requests. **138 Python tests pass.** [Current implementation and verified boundaries](docs/decision-first-grading.md) · [Public result](docs/evidence/decision-first-result.png).
-
-## Historical closest assessed example
-
-Generation now allows at most **two adjustments** and retains the closest independently assessed essay. An exact match is preferred; otherwise the app shows the closest example with **requested target and actual score clearly separated**, instead of discarding it after five attempts. Approximate results have `target_met=false`; scores and full official evidence checks are unchanged. [Behavior and regression coverage](docs/closest-assessed-example.md).
-
-The new policy completed the original **target-7.5** public request in **42 seconds**: a 292-word closest example, assessed **8/8/8/9 → 8.5**, with target and actual score displayed separately. This is an approximate result, not a claimed 7.5 match. **142 Python + six JavaScript tests pass.** [Live result evidence](docs/closest-assessed-example.md#real-public-verification).
-
-## Provider request reliability
-
-The production API incrementally consumes Vertex SSE responses and uses Gemini 3.8 Flash with 3.5 Flash as a bounded fallback for transient availability failures. Full official-rubric and exact-evidence checks remain required. [Implementation and measured release verification](docs/provider-streaming.md).
+AC215 · Bei Li, Ernest Ferdian, Dimitris Pipinis, and Xiahui Huang
