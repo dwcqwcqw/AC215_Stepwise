@@ -61,6 +61,28 @@ def test_reference_revision_is_bounded_target_blind_and_returns_last_checked_ess
     assert not result['target_within_half_band_each_criterion']
 
 
+def test_unchanged_revision_is_retried_before_scoring(monkeypatch):
+    context,_=feedback_fixture();monkeypatch.setattr(flow,'assessment_context',lambda _:context)
+    initial='First version argument. '*100
+    changed='A more specific argument. '*75
+    replies=iter((initial,initial.replace('. ','.  '),changed))
+    checks=[];writes=[]
+    def write(system,payload,schema,temperature):
+        writes.append(deepcopy(payload))
+        essay=next(replies)
+        return {'essay':essay,'position_sentence':essay.split('.')[0],'requirement_notes':[]},{}
+    def check(prompt,essay):
+        checks.append(essay)
+        return scoring(dict.fromkeys(flow.CRITERIA,4.))
+    monkeypatch.setattr(flow,'generate',write);monkeypatch.setattr(flow,'research_score',check)
+    monkeypatch.setattr(flow,'explain_scores',lambda *args:{})
+    result=flow.generate_essay({'prompt':'Should transport be public?','target_band':8.,'source_essay':ESSAY})
+    assert checks==[initial,changed]
+    assert len(writes)==3 and writes[-1]['revision']['previous_essay']==initial
+    assert 'validation_repair' in writes[-1]
+    assert result['essay']==changed and len(result['revision_history'])==2
+
+
 def test_quality_gate_rejects_old_generative_or_frozen_models():
     v=scoring();v['mode']='trained_research_scorer'
     with pytest.raises(flow.ResearchModelUnavailable):flow.validate_qwen_result(v)

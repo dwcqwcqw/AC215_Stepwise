@@ -165,11 +165,23 @@ def generate_essay(requirements,progress=None):
                 'criterion_differences':{c:profile[c]-scoring['scores'][c] for c in CRITERIA},
                 'instruction':'Revise concrete weaknesses or excessive complexity using official guidance, preserving requested stance and ideas. A target is guidance, not proof of achievement.'}
         emit(phase='generation',status='running',message='Writing your reference essay' if not iteration else 'Revising the essay after an independent check')
+        system=GENERATION_SYSTEM
+        if iteration:
+            system+=(' This is the revision pass. Revise the supplied previous_essay using the independent '
+                     'criterion differences. Make substantive changes to the text for criteria outside the '
+                     'half-band tolerance. Preserve the requested stance and ideas. Return the complete '
+                     'revised essay; do not repeat the previous essay with formatting changes.')
         for _ in range(2):
-            value,receipt=generate(GENERATION_SYSTEM,payload,GENERATION_SCHEMA,temperature=.4);calls.append(receipt)
-            essay=value.get('essay','');position=value.get('position_sentence','')
-            if isinstance(essay,str) and 250<=len(essay.split())<=450 and isinstance(position,str) and len(position.strip())>=10 and position in essay and isinstance(value.get('requirement_notes'),list):break
-            payload['validation_repair']='Return a complete 280–360 word essay, original requested position, verbatim position_sentence and requirement_notes array.'
+            candidate,receipt=generate(system,payload,GENERATION_SCHEMA,temperature=.4);calls.append(receipt)
+            draft=candidate.get('essay','');position=candidate.get('position_sentence','')
+            if (isinstance(draft,str) and 250<=len(draft.split())<=450
+                    and isinstance(position,str) and len(position.strip())>=10 and position in draft
+                    and isinstance(candidate.get('requirement_notes'),list)
+                    and (not iteration or draft.split()!=essay.split())):
+                value=candidate;essay=draft
+                break
+            payload['validation_repair']=('Return a complete 280–360 word essay, original requested position, '
+                'verbatim position_sentence and requirement_notes array. If revising, change the previous essay text.')
         else:raise ModelUnavailable('The reference essay did not meet content requirements. Please retry.')
         emit(phase='assessment',status='running',message='Checking the essay independently of your target')
         # The scorer API accepts exactly question and essay: no target/profile/history.

@@ -105,6 +105,8 @@ def flow(base, private=False):
             result['requirements']['target_band'] == 9 and result['generation_context_ids'],
             'Missing independent generation result or rubric')
     history = result['revision_history']
+    print('Observed draft checks:', [{k: h[k] for k in ('iteration', 'scores', 'differences',
+          'target_blind', 'essay_sha256')} for h in history], flush=True)
     require(len(history) == 2 and len({h['essay_sha256'] for h in history}) == 2 and
             all(h['iteration'] == i and h['target_blind'] is True and set(h['scores']) == set(CRITERIA)
                 for i, h in enumerate(history)) and
@@ -137,6 +139,7 @@ def main():
     preview = commands.add_parser('preview')
     preview.add_argument('build')
     preview.add_argument('image')
+    preview.add_argument('--reuse-revision')
     commands.add_parser('promote')
     args = parser.parse_args()
     if args.command == 'preview':
@@ -154,12 +157,18 @@ def main():
         image = args.image.rsplit(':', 1)[0] + '@' + build['results']['images'][0]['digest']
         before, iam = traffic(describe()), iam_bindings()
         require(len(before) == 1 and before[0][1] == 100, 'Unexpected current traffic split')
-        cli('run', 'deploy', SERVICE, '--region=' + REGION, '--image=' + image, '--cpu=4', '--memory=8Gi',
-            '--concurrency=1', '--timeout=300', '--min-instances=0', '--max-instances=1',
-            '--no-traffic', '--tag=' + TAG, '--format=json')
+        if not args.reuse_revision:
+            cli('run', 'deploy', SERVICE, '--region=' + REGION, '--image=' + image, '--cpu=4', '--memory=8Gi',
+                '--concurrency=1', '--timeout=300', '--min-instances=0', '--max-instances=1',
+                '--no-traffic', '--tag=' + TAG, '--format=json')
         deployed = describe()
         require(traffic(deployed) == before and iam_bindings() == iam, 'Traffic or IAM changed during preview deploy')
         tagged = next(t for t in deployed['status']['traffic'] if t.get('tag') == TAG)
+        if args.reuse_revision:
+            revision = json.loads(cli('run', 'revisions', 'describe', args.reuse_revision,
+                                     '--region=' + REGION, '--format=json'))
+            require(tagged['revisionName'] == args.reuse_revision and tagged['revisionName'] != before[0][0]
+                    and revision['status']['imageDigest'] == image, 'Reused preview does not match expected digest')
         print('No-traffic preview:', tagged['revisionName'], '; production remains:', before[0][0], flush=True)
         evidence = flow(tagged['url'], private=True)
         require(traffic(describe()) == before and iam_bindings() == iam, 'Traffic or IAM changed during preview check')
