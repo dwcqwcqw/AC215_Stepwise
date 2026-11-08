@@ -4,7 +4,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=stepwise-1" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=stepwise-1" sizes="180x180">
 <meta name="theme-color" content="#6750E8">
-<link rel="stylesheet" href="/static/styles.css?v=annotated-review"></head>
+<link rel="stylesheet" href="/static/styles.css?v=overall-feedback"></head>
 <body>
 <header><a class="brand" href="/" aria-label="Stepwise home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>stepwise</a><span class="nav-label">Writing practice</span><div class="environment"><i id="connection-dot"></i><span id="connection">Connecting to rubric library</span></div></header>
 <main>
@@ -23,6 +23,10 @@
     <p class="lede">Choose a criterion to see examples from your draft and how to improve them.</p>
   </div>
   <p class="notice" id="feedback-notice"></p>
+  <section class="overall-feedback" aria-labelledby="feedback-overall-title">
+    <h2 id="feedback-overall-title">Overall feedback</h2>
+    <p id="feedback-overall"></p>
+  </section>
   <div id="score-summary" class="score-summary"></div>
   <div class="criteria-tabs" id="criteria-tabs" role="group" aria-label="Writing criteria"></div>
   <article class="panel feedback-detail" id="feedback-detail" aria-labelledby="feedback-criterion-title"></article>
@@ -50,7 +54,8 @@
       <div class="essay-prose" id="model-essay-text"></div>
     </article>
     <aside class="panel" id="model-rubric" aria-labelledby="model-feedback-heading">
-      <h2 id="model-feedback-heading">Feedback on this essay</h2>
+      <h2 id="model-feedback-heading">Overall feedback</h2>
+      <p class="model-overall" id="model-overall"></p>
       <p class="feedback-criterion" id="model-estimate"></p>
       <p class="model-criterion-help">Choose a criterion to change the comments and highlights.</p>
       <div class="criteria-tabs" id="model-assessment-tabs" role="group" aria-label="Model essay criteria"></div>
@@ -62,4 +67,4 @@
     <button class="secondary" id="download">Download essay &amp; feedback</button>
   </div>
 </section>
-</main><footer><span>stepwise</span><p>IELTS writing feedback &amp; model essays</p><a href="/research.html">Experimental scores</a><a href="https://ielts.org/cdn/ielts-guides/ielts-writing-band-descriptors.pdf" target="_blank" rel="noopener">Official IELTS descriptors ↗</a></footer><script type="module" src="/static/app.js?v=annotated-review"></script></body></html>
+</main><footer><span>stepwise</span><p>IELTS writing feedback &amp; model essays</p><a href="/research.html">Experimental scores</a><a href="https://ielts.org/cdn/ielts-guides/ielts-writing-band-descriptors.pdf" target="_blank" rel="noopener">Official IELTS descriptors ↗</a></footer><script type="module" src="/static/app.js?v=overall-feedback"></script></body></html>

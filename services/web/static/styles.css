@@ -297,3 +297,34 @@ body.processing .screen{display:none}.processing-panel{max-width:860px;margin:42
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.overall-feedback {
+  margin: 0 0 20px;
+  padding: 17px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.overall-feedback h2 {
+  margin-bottom: 6px;
+}
+.overall-feedback p,
+.model-overall {
+  margin: 0;
+  color: #45435a;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.model-overall {
+  margin-bottom: 14px;
+}
+.feedback-revisions h4,
+.feedback-revision h5 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.feedback-revision + .feedback-revision {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}

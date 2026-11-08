@@ -11,13 +11,17 @@ def scoring(scores=None):
 
 
 def feedback_fixture():
-    _,context=fixture();value={'criteria':{}}
+    _,context=fixture();value={'overall_feedback':'The essay gives a clear position. Explain the benefit of public transport with a concrete example.', 'criteria':{}}
     for code in flow.CRITERIA:
         refs=[c for c in context['chunks'] if c['criterion']==code]
         value['criteria'][code]={'title':'Develop concrete support','rationale':'This passage explains the position, and a concrete example would develop its reasoning.',
             'higher_band_gap':'Develop the reasoning with a relevant concrete example.',
             'next_step':'Add a specific example showing the practical effect.','essay_evidence_id':'E001',
-            'standard_id':refs[0]['chunk_id'],'example':{'before_evidence_id':'E001','after':'A clearer revised sentence.'},
+            'standard_id':refs[0]['chunk_id'],'examples':[
+                {'before_evidence_id':'E001','after':'Public transit connects residents to employers across the city.',
+                 'reason':'The sentence makes the scope of the connection explicit.','kind':'refinement'},
+                {'before_evidence_id':'E002','after':'Reliable buses reduce commuting costs by replacing private car journeys.',
+                 'reason':'The added phrase explains how the savings occur.','kind':'correction'}],
             'subcriteria':{c['subcriterion_id']:{'judgment':'develop','explanation':'Explain this point with concrete support.','essay_evidence_id':'E001'} for c in refs if c['kind']=='subcriterion'}}
     return context,value
 
@@ -28,8 +32,22 @@ def test_fixed_scores_and_verbatim_evidence_survive_materialization():
     assert result['overall_band']==6.5
     assert all(c['essay_quote'] in ESSAY for c in result['criteria'])
     assert sum(len(c['subcriteria']) for c in result['criteria'])==20
+    assert result['overall_feedback']==value['overall_feedback']
+    assert all(len(c['examples'])==2 and len({e['before'] for e in c['examples']})==2 for c in result['criteria'])
+    assert all(e['before'] in ESSAY and e['reason'] for c in result['criteria'] for e in c['examples'])
     value['criteria']['TR']['score']=9
     with pytest.raises(ValueError,match='cannot contain'):flow.materialize_feedback(value,'Question',ESSAY,context,scoring())
+
+
+def test_duplicate_original_is_rejected_and_single_sentence_draft_still_works():
+    context,value=feedback_fixture()
+    value['criteria']['TR']['examples'][1]['before_evidence_id']='E001'
+    with pytest.raises(ValueError,match='distinct originals'):
+        flow.materialize_feedback(value,'Question',ESSAY,context,scoring())
+    for card in value['criteria'].values():
+        card['examples']=card['examples'][:1]
+    result=flow.materialize_feedback(value,'Question',ESSAY.split('.')[0]+'.',context,scoring())
+    assert all(len(c['examples'])==1 for c in result['criteria'])
 
 
 def test_cross_criterion_rubric_reference_is_rejected():

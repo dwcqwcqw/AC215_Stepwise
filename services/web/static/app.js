@@ -51,23 +51,30 @@ function distinctFindings(details, limit, excluded = []) {
   return findings;
 }
 function reviewExamples(c) {
-  const original = normalizeQuote(c.example.before);
+  const revisions = c.examples?.length ? c.examples : [c.example];
+  const originalQuotes = revisions.map(example => normalizeQuote(example.before));
   const strengths = c.subcriteria.filter(detail => detail.judgment === 'strength');
   const gaps = c.subcriteria.filter(detail => detail.judgment !== 'strength');
-  const preferredStrengths = distinctFindings(strengths, 2, [original]);
+  const preferredStrengths = distinctFindings(strengths, 2, originalQuotes);
   const visibleStrengths = preferredStrengths.length ? preferredStrengths : distinctFindings(strengths, 1);
-  const otherGaps = distinctFindings(gaps, 1, [original, ...visibleStrengths.map(detail => normalizeQuote(detail.essay_quote))]);
+  const usedQuotes = [...originalQuotes, ...visibleStrengths.map(detail => normalizeQuote(detail.essay_quote))];
   return {
     strengths: visibleStrengths,
-    otherGaps,
-    revisionFinding: gaps.find(detail => normalizeQuote(detail.essay_quote) === original)
+    otherGaps: distinctFindings(gaps, 1, usedQuotes),
+    revisions: revisions.map(example => ({...example,
+      finding: gaps.find(detail => normalizeQuote(detail.essay_quote) === normalizeQuote(example.before))}))
   };
+}
+function overallText(result) {
+  if (result.overall_feedback) return result.overall_feedback;
+  const criteria = [...result.criteria].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  return [...new Set([criteria[0]?.rationale, criteria.at(-1)?.next_step])].filter(Boolean).join(' ');
 }
 function detailHtml(c, examples, modelTarget) {
   const model = modelTarget != null;
   const scored = Number.isFinite(c.score);
   const nextBand = scored ? Math.min(9, Math.floor(c.score) + 1) : Math.ceil(modelTarget);
-  const {strengths, otherGaps, revisionFinding} = examples;
+  const {strengths, otherGaps, revisions} = examples;
   const descriptor = c.rubric.find(row => row.band === nextBand) || (!scored && c.standard_references?.refinement?.source);
   const heading = !scored ? 'How to strengthen this criterion' : c.score === 9 ? 'How to sustain Band 9' : `What to improve for Band ${nextBand}`;
   const anchor = key => model ? ` id="model-note-${key}" tabindex="-1"` : '';
@@ -88,14 +95,17 @@ function detailHtml(c, examples, modelTarget) {
         <h4>What to change</h4>
         <p>${escapeHtml(c.next_step)}</p>
       </div>
-      <div class="feedback-revision"${anchor('revision')}>
-        <h4>Try this revision</h4>
-        ${officialFocusHtml(revisionFinding)}
-        <div class="example">
-          <div><small>${model ? 'From the model essay' : 'Your original'}</small>${escapeHtml(c.example.before)}</div>
-          <div><small>Suggested revision</small>${escapeHtml(c.example.after)}</div>
-        </div>
-        ${revisionFinding ? `<p class="feedback-revision-note"><strong>Why revise it?</strong> ${escapeHtml(revisionFinding.explanation)}</p>` : ''}
+      <div class="feedback-revisions">
+        <h4>Sentences to improve</h4>
+        ${revisions.map((revision, index) => `<div class="feedback-revision"${anchor(`revision-${index}`)}>
+          <h5>${revision.kind === 'refinement' ? 'Optional refinement' : 'Revision'} ${index + 1}</h5>
+          ${officialFocusHtml(revision.finding)}
+          <div class="example">
+            <div><small>${model ? 'From the model essay' : 'Your original'}</small>${escapeHtml(revision.before)}</div>
+            <div><small>Suggested revision</small>${escapeHtml(revision.after)}</div>
+          </div>
+          ${revision.reason || revision.finding ? `<p class="feedback-revision-note"><strong>Why this change?</strong> ${escapeHtml(revision.reason || revision.finding.explanation)}</p>` : ''}
+        </div>`).join('')}
       </div>
     </section>`;
 }
@@ -124,7 +134,7 @@ function renderCriteria(criteria, tabsId, detailId, modelTarget) {
     }
     const examples = reviewExamples(c);
     detail.innerHTML = detailHtml(c, examples, modelTarget);
-    if (modelTarget != null) annotateModelEssay(brief.essay, c, examples);
+    if (modelTarget != null) annotateModelEssay(brief.essay, examples);
   };
   tabs.onclick = event => {
     const button = event.target.closest('button[data-criterion]');
@@ -132,7 +142,7 @@ function renderCriteria(criteria, tabsId, detailId, modelTarget) {
   };
   select(0);
 }
-$('essay-form').addEventListener('submit',async e=>{e.preventDefault();const progress=startProgress('feedback');const button=$('review');button.textContent='Reviewing your writing…';error('');try{report=await streamedRequest('/api/feedback/stream',{prompt:$('prompt').value,essay:$('essay').value},progress.update);feedbackInput={prompt:$('prompt').value.trim(),essay:$('essay').value.trim()};$('feedback-notice').textContent=(isMoE(report.scoring)?'These are practice estimates. Gemini uses the four scores and official IELTS guidance to explain your next steps.':report.summary)+(report.session_reused?' Showing your verified review from this tab.':'');$('score-summary').innerHTML=`<div><span>Estimated Task 2 band</span><strong>${report.overall_band.toFixed(1)}</strong></div><p>${report.word_count} words · Four equally weighted criteria<br>${feedbackCredit(report)}</p>`+calculationHtml(report);renderCriteria(report.criteria, 'criteria-tabs', 'feedback-detail');screen('feedback')}catch(e){error(e.message)}finally{progress.stop();button.textContent='Review my writing →'}});
+$('essay-form').addEventListener('submit',async e=>{e.preventDefault();const progress=startProgress('feedback');const button=$('review');button.textContent='Reviewing your writing…';error('');try{report=await streamedRequest('/api/feedback/stream',{prompt:$('prompt').value,essay:$('essay').value},progress.update);feedbackInput={prompt:$('prompt').value.trim(),essay:$('essay').value.trim()};$('feedback-notice').textContent=(isMoE(report.scoring)?'These are practice estimates. Gemini uses the four scores and official IELTS guidance to explain your next steps.':report.summary)+(report.session_reused?' Showing your verified review from this tab.':'');$('feedback-overall').textContent=overallText(report);$('score-summary').innerHTML=`<div><span>Estimated Task 2 band</span><strong>${report.overall_band.toFixed(1)}</strong></div><p>${report.word_count} words · Four equally weighted criteria<br>${feedbackCredit(report)}</p>`+calculationHtml(report);renderCriteria(report.criteria, 'criteria-tabs', 'feedback-detail');screen('feedback')}catch(e){error(e.message)}finally{progress.stop();button.textContent='Review my writing →'}});
 function annotatedParagraph(paragraph, notes) {
   const matches = [];
   for (const note of notes) {
@@ -153,9 +163,9 @@ function annotatedParagraph(paragraph, notes) {
   }
   return `<p>${html}${escapeHtml(paragraph.slice(offset))}</p>`;
 }
-function annotateModelEssay(essay, c, {strengths, otherGaps}) {
+function annotateModelEssay(essay, {strengths, otherGaps, revisions}) {
   const notes = [
-    {quote:c.example.before, tone:'gap', key:'revision'},
+    ...revisions.map((revision, index) => ({quote:revision.before, tone:'gap', key:`revision-${index}`})),
     ...strengths.map((detail, index) => ({quote:detail.essay_quote, tone:'strength', key:`strength-${index}`})),
     ...otherGaps.map((detail, index) => ({quote:detail.essay_quote, tone:'gap', key:`gap-${index}`}))
   ];
@@ -173,6 +183,7 @@ $('model-essay-text').addEventListener('click', event => {
 function showModelEssay() {
   const target = brief.requirements.target_band;
   $('model-notice').textContent = essayCredit(brief) || brief.notice;
+  $('model-overall').textContent = overallText(brief.commentary);
   $('model-meta').textContent = `${brief.word_count} words · Target Band ${target.toFixed(1)}`;
   $('model-title').textContent = brief.title;
   const estimate = brief.commentary.overall_band;
@@ -215,5 +226,5 @@ $('goals-form').addEventListener('submit', async event => {
     button.textContent = 'Generate my model essay →';
   }
 });
-$('download').addEventListener('click',()=>{if(!brief)return;const text=`${brief.title}\n\n${brief.essay}\n\nTarget band: ${brief.requirements.target_band}\n\n${essayCredit(brief)||brief.commentary.summary}\n\n${brief.commentary.criteria.map(c=>`${c.name}\n${c.rationale}\nNext step: ${c.next_step}\nExample: ${c.example.before} → ${c.example.after}\nSources: ${c.rubric.map(r=>r.source_url+'#page='+r.page).join(' ')}\n`).join('\n')}`;const blob=new Blob([text],{type:'text/plain'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='stepwise-model-essay.txt';link.click();URL.revokeObjectURL(url)});
+$('download').addEventListener('click',()=>{if(!brief)return;const text=`${brief.title}\n\n${brief.essay}\n\nTarget band: ${brief.requirements.target_band}\n\n${essayCredit(brief)||brief.commentary.summary}\n\nOverall feedback: ${overallText(brief.commentary)}\n\n${brief.commentary.criteria.map(c=>`${c.name}\n${c.rationale}\nNext step: ${c.next_step}\n${(c.examples?.length ? c.examples : [c.example]).map(e => `${e.before} → ${e.after}${e.reason ? ` (${e.reason})` : ''}`).join('\n')}\nSources: ${c.rubric.map(r=>r.source_url+'#page='+r.page).join(' ')}\n`).join('\n')}`;const blob=new Blob([text],{type:'text/plain'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='stepwise-model-essay.txt';link.click();URL.revokeObjectURL(url)});
 fetch('/api/ready').then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{flowMode=r.scoring_flow||'gemini-rag';$('connection').textContent='Official IELTS rubric connected';$('connection-dot').classList.add('ready');if(isMoE(r.scorer)){const roles=$('model-roles');roles.textContent='Fine-tuned ModernBERT MoE scores your essay. Gemini writes your feedback and a reference essay. MoE checks the draft independently and its scores guide any Gemini revision.';roles.classList.remove('hidden')}}).catch(()=>{$('connection').textContent='Cloud connection unavailable — please retry shortly'});
