@@ -11,7 +11,7 @@ Milestone 2 shipped an essay coach backed by Gemini and an official rubric index
 | Course requirement | Implementation and evidence |
 | --- | --- |
 | Experiment tracking and cloud training | [Vertex job and W&B training run](docs/ms3/matched-cloud/README.md#google-cloud-training), [training configuration and commands](docs/ms3/matched-cloud/operations.md#train-on-vertex-ai) |
-| Serverless deployment | [Cloud Run configuration, verification, and redeploy commands](docs/ms3/matched-cloud/operations.md#redeploy-the-verified-scorer), [production release receipt](docs/ms3/matched-cloud/serving-release.json) |
+| Serverless deployment | [Cloud Run configuration, verification, and redeploy commands](docs/ms3/matched-cloud/operations.md#redeploy-the-current-range-enabled-product), [production release receipt](docs/ms3/matched-cloud/serving-release.json) |
 | Automated ML workflow | [Run the Vertex AI Pipeline](#automated-vertex-ai-pipeline), [successful Pipeline execution](docs/ms3/evidence/formal-pipeline-succeeded-detail.jpg) |
 | Production monitoring | [What is monitored and how to access it](#production-monitoring) |
 | Working and tested API | [Public API and example requests](#public-api), [test commands](#verification) |
@@ -169,7 +169,13 @@ curl --fail-with-body --show-error --include \
 
 A scoring response returns `mode: modernbert_moe_finetuned`, `training_run_id: z6r59g8o`, and `X-Request-ID`. The request ID also appears in Cloud Logging. [Successful public request](docs/ms3/matched-cloud/evidence/production-scoring-smoke.json). Invalid JSON fields or an input that exceeds the scorer's 1,024-token limit return 422. Service and model failures can return 503. The first request after scale-to-zero may take longer while the runtime loads the model. The two November 8 scoring checks took about 37 and 32 seconds and returned the same four scores. [Product route examples and response contracts](docs/ms3/matched-cloud/operations.md#product-api-examples).
 
-![Production essay feedback displaying the four ModernBERT MoE scores](docs/ms3/matched-cloud/evidence/production-feedback.png)
+![Cloud Shell curl request and live scoring API response](docs/ms3/matched-cloud/evidence/api-request-response.jpg)
+
+*Current public API check from Cloud Shell: the repository demo essay produced HTTP 200, four MoE scores, the training run ID and a request ID. The JSON shown is a selected subset of the response, formatted with `jq`.*
+
+![Earlier production essay feedback displaying the four ModernBERT MoE scores](docs/ms3/matched-cloud/evidence/production-feedback.png)
+
+*Earlier production feedback screenshot, before the current interface redesign.*
 
 ## Production monitoring
 

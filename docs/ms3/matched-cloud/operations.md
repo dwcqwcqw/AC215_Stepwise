@@ -30,48 +30,120 @@ gcloud ai custom-jobs list --project "$PROJECT" --region "$REGION" --filter="dis
 
 The job uses one T4 GPU, one worker, a 60-minute timeout, and no automatic retries. Training results go to `gs://stepwise-ms3-output-238092527041/<run>/attempt-<id>/`. Check job status in Vertex AI and compare its W&B run with the registered metrics. Use the separate evaluation steps after freezing the checkpoint. [Training run](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [Training configuration, split reconstruction and blind evaluation](README.md) · [Automated Qwen Vertex Pipeline](../../../README.md#automated-vertex-ai-pipeline).
 
-## Redeploy the verified scorer
+## Redeploy the current range-enabled product
 
-The API runs on Cloud Run service `stepwise-api` in `us-central1`. The release verifier deploys a tagged private preview with 4 vCPUs, 8 GiB memory, concurrency 1, a 300-second request timeout, and an instance range of 0–1. Vercel's same-origin gateway uses its federated service identity to invoke Cloud Run. An authorized operator can recreate a preview of the recorded release using the original immutable build. [Cloud Run release receipt](serving-release.json) · [Release verifier](../../../ms3/verify_moe_release.py) · [Gateway](../../../api/gateway.mjs).
+These commands rebuild the current API flow on top of the immutable, evaluated MoE serving image. Run from the repository root in an authenticated Cloud Shell with access to Cloud Build, Artifact Registry and Cloud Run. The existing `stepwise-api` service supplies its runtime identity, secrets, environment, memory, concurrency, timeout and private IAM. Inspect those settings and traffic before deploying; do not alter IAM or overwrite another operator's traffic changes. The backend rollout and the Vercel frontend are separate.
 
-```sh
-SERVE_BUILD=0cfcd96e-50bb-41d8-aa10-5c3fa05a2f61
-SERVE_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-matched-serving:moe-redeploy
-python3 -m ms3.verify_moe_release preview "$SERVE_BUILD" "$SERVE_IMAGE"
-# After the private preview prints PREVIEW PASSED, promote and retest the public API.
-python3 -m ms3.verify_moe_release promote
-```
-
-The commands above reproduce the earlier MoE release and do not include later UI or range logic. The current range-enabled API is `stepwise-api-range-8914089`; build its patch with `ms3/cloudbuild-moe-flow-patch.yaml` using the immutable MoE serving base, deploy a no-traffic preview and verify the range flow before promotion.
-
-The earlier verifier resolves the build's immutable image digest and checks the official rubric index, checkpoint SHA-256, original scores, Gemini feedback, revised essay, and target-blind rescoring. Promotion verifies the public flow and rolls back to the prior revision if it fails.
-
-To rebuild from repository sources, stage the exact evaluated artifact and model card assets in the repository root. Download the model from the pinned Hugging Face release or copy the same checkpoint from the completed private Vertex attempt. The following download requires the Hugging Face CLI and Python 3.12.
+### 1. Record the active revision and build the API patch
 
 ```sh
-MODEL_DIR=.ms3-matched-serving-model
-mkdir -p "$MODEL_DIR/modernbert-tokenizer"
-hf download Baileyy/stepwise-ielts-modernbert-moe \
-  --revision a717d7902963f5f6a38a724e2decd629f7181b23 \
-  model.safetensors config.json tokenizer.json tokenizer_config.json special_tokens_map.json \
-  --local-dir "$MODEL_DIR"
-mv "$MODEL_DIR/config.json" "$MODEL_DIR/tokenizer.json" "$MODEL_DIR/tokenizer_config.json" \
-  "$MODEL_DIR/special_tokens_map.json" "$MODEL_DIR/modernbert-tokenizer/"
-cp docs/ms3/matched-cloud/moe-4096-training-receipt.json "$MODEL_DIR/receipt.json"
-cp docs/ms3/matched-cloud/final-matched-comparison.json "$MODEL_DIR/quality-comparison.json"
-python3 -c 'from pathlib import Path; from ms3.matched_release import write_manifest; print(write_manifest(Path(".ms3-matched-serving-model")))'
-
 PROJECT=stepwise-ac215-20261010
 REGION=us-central1
-SERVE_IMAGE="${REGION}-docker.pkg.dev/${PROJECT}/stepwise/ms3-matched-serving:$(git rev-parse --short HEAD)"
-SERVE_BUILD=$(gcloud builds submit . --async --project "$PROJECT" --region "$REGION" \
-  --config ms3/cloudbuild-matched-serving.yaml --substitutions "_FORMAT=modernbert-moe-v1,_IMAGE=$SERVE_IMAGE" \
+SERVICE=stepwise-api
+REPO="${REGION}-docker.pkg.dev/${PROJECT}/stepwise/ms3-matched-serving"
+BASE_IMAGE="${REPO}@sha256:0f2af53467ba82e0c8061879ea929427beb3dc2f267d4d2fbf36e7ea83446188"
+SUFFIX="ms3-$(date -u +%Y%m%d%H%M%S)"
+IMAGE="${REPO}:${SUFFIX}"
+
+# This procedure expects one revision to have all production traffic.
+gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format=json > /tmp/stepwise-before.json
+LIVE_REV=$(jq -r '[.status.traffic[] | select(.percent == 100) | .revisionName] | if length == 1 then .[0] else empty end' /tmp/stepwise-before.json)
+test -n "$LIVE_REV" || { echo 'Record and review the existing traffic split first.'; exit 1; }
+printf 'Current production revision: %s\n' "$LIVE_REV"
+gcloud run revisions describe "$LIVE_REV" --project "$PROJECT" --region "$REGION" --format=json > /tmp/stepwise-live-revision.json
+
+BUILD=$(gcloud builds submit . --async --project "$PROJECT" --region "$REGION" \
+  --config ms3/cloudbuild-moe-flow-patch.yaml \
+  --substitutions "_BASE_IMAGE=${BASE_IMAGE},_IMAGE=${IMAGE}" \
   --service-account "projects/${PROJECT}/serviceAccounts/stepwise-build@${PROJECT}.iam.gserviceaccount.com" \
   --gcs-source-staging-dir "gs://${PROJECT}_cloudbuild/source" --format='value(id)')
-python3 -m ms3.verify_moe_release preview "$SERVE_BUILD" "$SERVE_IMAGE"
+gcloud builds describe "$BUILD" --project "$PROJECT" --region "$REGION" \
+  --format='value(status,results.images[0].digest)'
 ```
 
-The manifest and image build reject a checkpoint whose SHA-256 differs from the evaluated release. After a successful preview, use the same promotion command as above. Keep staged weights outside Git.
+Wait for `SUCCESS` before continuing. Stop on any other terminal status. Capture the completed digest rather than relying on the mutable image tag.
+
+```sh
+DIGEST=$(gcloud builds describe "$BUILD" --project "$PROJECT" --region "$REGION" --format='value(results.images[0].digest)')
+test -n "$DIGEST" || { echo 'Build digest is unavailable.'; exit 1; }
+gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" \
+  --image "${REPO}@${DIGEST}" --no-traffic --tag ms3-preview \
+  --revision-suffix "$SUFFIX" --quiet
+CANDIDATE="${SERVICE}-${SUFFIX}"
+PREVIEW_URL=$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format=json | jq -r '.status.traffic[] | select(.tag == "ms3-preview") | .url')
+test -n "$PREVIEW_URL" && test "$PREVIEW_URL" != null || { echo 'Preview URL is unavailable.'; exit 1; }
+printf 'Candidate: %s\nPreview URL: %s\n' "$CANDIDATE" "$PREVIEW_URL"
+```
+
+### 2. Verify the private preview before promotion
+
+The caller needs the existing Cloud Run invoker role. The identity token is passed at runtime; do not save it to the repository or print it. The demo essay is a repository fixture. Confirm `ready` reports `modernbert-moe-v1`, `target_blind: true`, and 359 rubric points. Confirm scoring returns four scores and the expected run ID.
+
+```sh
+curl --fail-with-body --show-error --max-time 120 \
+  -H "Authorization: Bearer $(gcloud auth print-identity-token)" "$PREVIEW_URL/ready" | jq '{status, scorer, points}'
+curl --fail-with-body --show-error --max-time 120 \
+  -H "Authorization: Bearer $(gcloud auth print-identity-token)" -H 'Content-Type: application/json' \
+  --data-binary @data/ms3/demo-request.json "$PREVIEW_URL/api/research-score" | \
+  jq '{mode, scores, target_blind, training_run_id, checkpoint_sha256}'
+```
+
+Then verify a real reference generation. A successful result must include `within_target_range: true`, an estimated overall band within the selected inclusive range and independent checks in `revision_history`. A 503 or a terminal `type: error` means the preview has **not** passed; inspect the error and retry or fix the service before proceeding. A single successful generation does not establish success rates for every essay or band range.
+
+```sh
+jq '{prompt, source_essay: .essay, target_band: 7, target_range: "6.5-7.5"}' data/ms3/demo-request.json > /tmp/stepwise-model-request.json
+curl --fail-with-body --show-error --max-time 300 \
+  -H "Authorization: Bearer $(gcloud auth print-identity-token)" -H 'Content-Type: application/json' \
+  --data-binary @/tmp/stepwise-model-request.json "$PREVIEW_URL/api/model-essay" > /tmp/stepwise-model-result.json
+jq '{status, target_range, within_target_range, notice, revision_history}' /tmp/stepwise-model-result.json
+jq -e '.target_range == "6.5-7.5" and .within_target_range == true and (.revision_history | length > 0) and ([.revision_history[].target_blind] | all)' /tmp/stepwise-model-result.json >/dev/null
+```
+
+Verify the feedback stream too. NDJSON `type: error` is a failure even if the HTTP status was 200. The final event must be a result with four criterion cards, scores and rubric evidence.
+
+```sh
+curl --fail-with-body --show-error -N --max-time 300 \
+  -H "Authorization: Bearer $(gcloud auth print-identity-token)" -H 'Content-Type: application/json' \
+  --data-binary @data/ms3/demo-request.json "$PREVIEW_URL/api/feedback/stream" > /tmp/stepwise-feedback.ndjson
+jq -s -e 'last | .type == "result" and (.result.criteria | length == 4) and (.result.scoring.scores | keys | sort == ["CC", "GRA", "LR", "TR"])' /tmp/stepwise-feedback.ndjson >/dev/null
+jq -s 'last | {type, scores: .result.scoring.scores, criteria: [.result.criteria[] | {name, score, rubric}]}' /tmp/stepwise-feedback.ndjson
+```
+
+Inspect the rubric evidence and the selected candidate's configuration, then check current traffic again. Stop if any check fails or if another operator has changed the service.
+
+### 3. Promote and verify; roll back on failure
+
+```sh
+gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format=json | jq '.status.traffic'
+gcloud run services update-traffic "$SERVICE" --project "$PROJECT" --region "$REGION" \
+  --to-revisions "${CANDIDATE}=100" --quiet
+curl --fail-with-body --show-error --max-time 120 https://stepwise-one.vercel.app/api/ready | jq '{status, scorer, points}'
+curl --fail-with-body --show-error --max-time 120 https://stepwise-one.vercel.app/api/research-score \
+  -H 'Content-Type: application/json' --data-binary @data/ms3/demo-request.json | jq '{mode, scores, training_run_id}'
+```
+
+If the public checks fail, restore the recorded production revision and investigate:
+
+```sh
+gcloud run services update-traffic "$SERVICE" --project "$PROJECT" --region "$REGION" \
+  --to-revisions "${LIVE_REV}=100" --quiet
+```
+
+### 4. Deploy the matching frontend
+
+From the repository linked to the existing Vercel `stepwise` project, build and run the frontend tests. Deploy a production candidate without assigning the production domain, verify the returned candidate URL and the four-step flow, then promote that exact candidate. `--skip-domain` is essential to avoid changing the public site before verification.
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run build
+npx vercel deploy --prod --skip-domain --yes
+# Copy the candidate URL printed by Vercel after the build succeeds.
+CANDIDATE_URL='https://REPLACE-WITH-VERCEL-CANDIDATE.vercel.app'
+npx vercel promote "$CANDIDATE_URL" --yes
+```
+
+After promotion, open [the production site](https://stepwise-one.vercel.app), check the target range choices and exercise the feedback and model-essay flows. Use Vercel's deployment history to restore the previous frontend if needed. [Backend release evidence](serving-release.json) · [Range verification](range-verification.json) · [Cloud Run and gateway configuration](../../../README.md#production-monitoring).
 
 ## Product API examples
 
