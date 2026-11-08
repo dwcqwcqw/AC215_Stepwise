@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
-  "installCommand": "npm ci --ignore-scripts",
+  "installCommand": "npm ci --include=dev --ignore-scripts",
   "outputDirectory": "public",
   "functions": {"api/gateway.mjs": {"maxDuration": 300}},
   "rewrites": [{"source": "/api/:path*", "destination": "/api/gateway?path=:path*"}],

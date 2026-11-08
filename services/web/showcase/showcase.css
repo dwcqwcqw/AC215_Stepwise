@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+#stepwise-showcase {
+  --background: 270 80% 3%;
+  --foreground: 0 0% 100%;
+  font-family: Inter, sans-serif;
+}
+:where(#stepwise-showcase) :is(h1, p) {
+  margin: 0;
+}
+:where(#stepwise-showcase, #stepwise-showcase *) {
+  border-style: solid;
+  border-width: 0;
+}
+:where(#stepwise-showcase) button {
+  padding: 0;
+  color: inherit;
+  background-color: transparent;
+  cursor: pointer;
+}
+#stepwise-showcase .material-symbols-rounded {
+  display: inline-block;
+  direction: ltr;
+  font-family: 'Material Symbols Rounded';
+  font-feature-settings: 'liga';
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  -webkit-font-smoothing: antialiased;
+}
+#stepwise-showcase .showcase-arrow {
+  @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-foreground/80 transition-colors hover:bg-white/[0.08] hover:text-foreground;
+}

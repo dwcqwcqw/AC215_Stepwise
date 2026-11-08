@@ -1,5 +1,7 @@
-import { mkdir, copyFile } from 'node:fs/promises';
+import { mkdir, copyFile, cp, rm } from 'node:fs/promises';
 await mkdir('public/static', { recursive: true });
+await rm('public/static/feature', { recursive: true, force: true });
+await cp('services/web/static/feature', 'public/static/feature', { recursive: true });
 await copyFile('services/web/static/index.html', 'public/index.html');
 await copyFile('services/web/static/research.html', 'public/research.html');
 await copyFile('services/web/static/research-example.json', 'public/research-example.json');
