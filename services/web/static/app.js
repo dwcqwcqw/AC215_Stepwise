@@ -199,7 +199,7 @@ function showModelEssay() {
   $('model-meta').textContent = `${brief.word_count} words · Target ${rangeLabel ? `Band ${rangeLabel}` : `Band ${target.toFixed(1)}`}`;
   $('model-title').textContent = brief.title;
   const estimate = brief.commentary.overall_band;
-  $('model-estimate').textContent = Number.isFinite(estimate) ? `Estimated Task 2 band · ${estimate.toFixed(1)}` : '';
+  $('model-estimate-value').textContent = Number.isFinite(estimate) ? estimate.toFixed(1) : '';
   $('model-estimate').classList.toggle('hidden', !Number.isFinite(estimate));
   renderCriteria(brief.commentary.criteria, 'model-assessment-tabs', 'model-assessment-detail', target);
   screen('model');

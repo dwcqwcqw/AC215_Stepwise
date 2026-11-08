@@ -42,7 +42,9 @@ python3 -m ms3.verify_moe_release preview "$SERVE_BUILD" "$SERVE_IMAGE"
 python3 -m ms3.verify_moe_release promote
 ```
 
-The verifier resolves the build's immutable image digest and checks the official rubric index, checkpoint SHA-256, original scores, Gemini feedback, revised essay, and target-blind rescoring. Promotion verifies the public flow and rolls back to the prior revision if it fails.
+The commands above reproduce the earlier MoE release and do not include later UI or range logic. The current range-enabled API is `stepwise-api-range-8914089`; build its patch with `ms3/cloudbuild-moe-flow-patch.yaml` using the immutable MoE serving base, deploy a no-traffic preview and verify the range flow before promotion.
+
+The earlier verifier resolves the build's immutable image digest and checks the official rubric index, checkpoint SHA-256, original scores, Gemini feedback, revised essay, and target-blind rescoring. Promotion verifies the public flow and rolls back to the prior revision if it fails.
 
 To rebuild from repository sources, stage the exact evaluated artifact and model card assets in the repository root. Download the model from the pinned Hugging Face release or copy the same checkpoint from the completed private Vertex attempt. The following download requires the Hugging Face CLI and Python 3.12.
 
@@ -80,9 +82,9 @@ BASE=https://stepwise-one.vercel.app
 curl --fail-with-body "$BASE/api/ready"
 curl --fail-with-body -N "$BASE/api/feedback/stream" \\
   -H 'Content-Type: application/json' --data-binary @data/ms3/demo-request.json
-jq '{prompt, source_essay: .essay, target_band: 9}' data/ms3/demo-request.json | \\
+jq '{prompt, source_essay: .essay, target_band: 7, target_range: "6.5-7.5"}' data/ms3/demo-request.json | \\
   curl --fail-with-body -N "$BASE/api/model-essay/stream" \\
     -H 'Content-Type: application/json' --data-binary @-
 ```
 
-`target_band` accepts half-band values from 4.0 to 9.0 and directs the writer. MoE receives only question and essay. The `revision_history` and final scoring fields let an integration verify the returned draft and scores together. [Request and response implementation](../../../services/api/main.py) · [Monitoring and request ID lookup](../../../README.md#production-monitoring).
+`target_range` accepts `5.5-6.5`, `6.5-7.5` or `7.5+`. Send the corresponding representative `target_band` (6.0, 7.0 or 8.0). MoE receives only question and essay. The `revision_history` and final scoring fields let an integration verify the returned draft and scores together. If the independent overall estimate remains outside the range after one revision, the stream ends with an error and asks the user to retry. The legacy single-band request is retained for older clients. [Request and response implementation](../../../services/api/main.py) · [Monitoring and request ID lookup](../../../README.md#production-monitoring).

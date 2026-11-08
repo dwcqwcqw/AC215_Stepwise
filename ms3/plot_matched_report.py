@@ -127,9 +127,34 @@ def validation_focus():
     save(fig, 'moe-validation-focus.png')
 
 
+def joint_training():
+    history = json.loads((REPORT / 'moe-4096-validation-history.json').read_text())
+    rows = [row for row in history if row['stage'] == 'joint']
+    epochs = [row['epoch'] for row in rows]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3), layout='constrained')
+    for ax, key, title, ylabel, color in (
+        (axes[0], 'training_loss', 'Training loss', 'Weighted Smooth L1 loss', '#5673a3'),
+        (axes[1], 'objective', 'Validation selection metric', 'Mean MAE (band points)', '#126b64'),
+    ):
+        values = [row[key] for row in rows]
+        ax.plot(epochs, values, 'o-', color=color, linewidth=2)
+        ax.axvline(2, color='#64748b', ls='--', lw=1, label='Selected epoch')
+        for epoch, value in zip(epochs, values):
+            ax.annotate(f'{value:.3f}', (epoch, value), xytext=(0, 7), textcoords='offset points', ha='center', fontsize=9)
+        ax.set_xticks(epochs)
+        ax.set_xlabel('Joint training epoch')
+        ax.set_ylabel(ylabel)
+        ax.set_title(title)
+        ax.grid(alpha=.15)
+    axes[1].legend(frameon=False, fontsize=9)
+    fig.suptitle('ModernBERT MoE joint fine-tuning', weight='bold')
+    save(fig, 'moe-joint-training.png')
+
+
 if __name__ == '__main__':
     overall()
     criteria()
     bands()
     intervals()
     validation_focus()
+    joint_training()

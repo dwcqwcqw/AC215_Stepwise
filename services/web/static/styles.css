@@ -495,3 +495,31 @@ body.stepwise-app { --ink: #242138; --muted: #615c72; --accent: #5941b5; --tint:
   .integrated-heading h1 { animation: heading-arrive .8s cubic-bezier(.22,1,.36,1) both; }
   .integrated-heading h1 span { display: inline-block; animation: heading-arrive .8s .16s cubic-bezier(.22,1,.36,1) both; }
 }
+
+/* Give the final independently checked overall band a clear visual hierarchy. */
+#model-estimate:not(.hidden) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0 16px;
+  padding: 17px 20px;
+  color: #413565;
+  background: linear-gradient(120deg, rgba(237,231,250,.96), rgba(250,247,255,.88));
+  border: 1px solid rgba(100,75,165,.25);
+  border-radius: 12px;
+}
+#model-estimate span { font-size: 13px; font-weight: 650; }
+#model-estimate strong { color: #5941b5; font-size: 38px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+
+/* Hover shine and tactile feedback for the review action. */
+#review { position: relative; overflow: hidden; isolation: isolate; transition: background .2s ease, transform .18s ease; }
+#review::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 50px; pointer-events: none; transform: translateX(-120px) skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #review:not(:disabled):hover { transform: scale(1.02); }
+  #review:not(:disabled):hover::after { animation: review-shine 1.85s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #review:not(:disabled):active { transform: scale(.96); }
+}
+@keyframes review-shine { 0%, 15% { transform: translateX(-120px) skewX(-20deg); } 60%, 100% { transform: translateX(320px) skewX(-20deg); } }

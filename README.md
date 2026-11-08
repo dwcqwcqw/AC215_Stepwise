@@ -35,6 +35,18 @@ The paired comparison therefore includes **280 criterion scores per model**. The
 
 **Qwen3.5 0.8B LoRA.** We fit a four-score numeric head from pooled essay and final-token features on 4,096 essays. We then adapted the last full-attention query and value projections using rank-8 LoRA (alpha 16), with an effective batch size of 8, adapter learning rate 0.0002, and head learning rate 0.00001. The adapter run was capped at 32 steps on a 256-essay subset of the training data. Step **16** was selected by validation MAE (**1.247**). The frozen checkpoint was replayed for this comparison and reproduced the saved aggregate to the reported precision. [Training recipe and provenance](docs/ms3/writing9-scale-20261103/README.md) · [Qwen training code](ms3/qwen_numeric.py).
 
+### Qwen training in W&B
+
+![W&B training loss and gradient norm for the Qwen adapter](docs/ms3/writing9-scale-20261103/wandb-training-monitoring.png)
+
+*Saved W&B screenshot: 32 logged adapter steps. Training loss is the optimization objective, not an accuracy percentage; gradient norm helps monitor update stability.*
+
+![W&B development MAE at steps 0, 16, and 32](docs/ms3/writing9-scale-20261103/wandb-validation-monitoring.png)
+
+*Saved W&B screenshot: development MAE was 1.256 at step 0, 1.247 at step 16 and 1.275 at step 32. Step 16 was selected before evaluation on the held-out essays.* [W&B Qwen run](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/fej4n179) · [Recorded history](docs/ms3/writing9-scale-20261103/wandb-fej4n179-history-check.json).
+
+### ModernBERT MoE training
+
 **ModernBERT MoE.** We trained a fresh head from the pinned `answerdotai/ModernBERT-base`, without importing an existing IELTS scoring head. The encoder reads the question and essay as a text pair. We mean-pool the contextual vectors for essay tokens. Each criterion learns its own mixture of four shared experts and predicts one half-band score.
 
 | Training phase | Data | Configuration | Selected checkpoint |
@@ -49,9 +61,18 @@ Weighted Smooth L1 loss gives grammar 1.5× weight and increases weights by 1.25
 | Head epoch 12 | 1.249 | 1.160 | 1.285 | 1.203 | 1.348 | 1.161 | **0.705** | 1.926 | 1.115 |
 | Joint epoch 2 | **1.149** | **1.129** | **1.277** | **0.998** | **1.193** | **1.141** | 0.752 | **1.583** | **1.059** |
 
+![Joint fine-tuning loss and validation selection metric](docs/ms3/matched-cloud/moe-joint-training.png)
+
+*The three joint epochs logged training loss of 0.757, 0.656 and 0.574. The validation selection metric reached its lowest value, 1.059, at epoch 2; that checkpoint was selected even though training loss continued to fall. Reproduced from the recorded epoch history and checked against the W&B run.*
+
 ![Validation curves across 12 head epochs and three joint epochs](docs/ms3/matched-cloud/moe-4096-validation-curves.png)
 
 *Figure 1. Validation error across both training phases, measured on the same 256 essays. Fine-tuning improved overall and grammar MAE at the selected checkpoint; middle-band MAE increased.* [Epoch data](docs/ms3/matched-cloud/moe-4096-validation-history.json) · [Training receipt](docs/ms3/matched-cloud/moe-4096-training-receipt.json) · [MoE training code](ms3/modernbert_moe.py).
+
+![MoE validation error for grammar and reference band groups](docs/ms3/matched-cloud/moe-validation-focus.png)
+
+*MoE epoch metrics reconstructed from the recorded training history: the dashed lines mark selected checkpoints. These are validation curves, not W&B screenshots.* [W&B MoE run](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [Epoch history](docs/ms3/matched-cloud/moe-4096-validation-history.json).
+
 
 [Grammar, low-band and middle-band validation curves](docs/ms3/matched-cloud/moe-validation-focus.png) · [Qwen loss and gradient screenshot](docs/ms3/writing9-scale-20261103/wandb-training-monitoring.png) · [Qwen validation screenshot](docs/ms3/writing9-scale-20261103/wandb-validation-monitoring.png).
 
@@ -92,42 +113,39 @@ The selected MoE beat both Gemini configurations on Writing9 label agreement ove
 
 These results measure agreement with third-party labels on a stratified sample. The benchmark has 70 complete essays, was reused across development rounds, and cannot establish generalization to independently examiner-rated essays. The two fine-tuned scorers share a data split, but the adaptation schedules differ, so this is a comparison of the trained systems. The results also do not measure the quality of Gemini’s feedback or the improvement in a learner’s next essay. [Complete scores, coverage and interval estimates](docs/ms3/matched-cloud/final-matched-comparison.json).
 
-## 4. From the learner’s essay to the checked reference essay
+## 4. Product experience: from draft to checked reference essay
 
-1. **Score the original essay.** The selected MoE assigns TR, CC, LR and GRA from the prompt and essay. The app displays the four scores and their rounded average as a practice estimate.
-2. **Explain those scores.** Gemini sees the original essay, the four fixed scores and excerpts from the official rubric. It writes feedback, quotes the essay, gives concrete revision examples and cites the rubric. It does not change the MoE scores.
-3. **Write for a target band.** After the learner chooses a target, Gemini writes a reference essay based on their position and ideas. MoE independently scores the new draft from its prompt and text, without seeing the target.
-4. **Revise if needed, then check again.** If any criterion misses its target profile by more than half a band, Gemini can revise once using the score differences and official guidance. MoE scores the revised essay independently. The app presents the final checked text and corresponding feedback and scores. The requested target is shown separately from the final estimate.
+The four tabs share one writing workspace. The learner can move between them while keeping their essay and feedback in context.
+
+1. **Your Draft.** Enter the Task 2 question and essay. The review action sends them to the scoring and feedback pipeline.
+2. **Feedback.** ModernBERT MoE assigns the four criterion scores and an estimated overall band. Gemini explains those fixed scores against official IELTS guidance, with an overall assessment, evidence from the essay, and concrete revision examples for each criterion.
+3. **Your Goals.** Choose **5.5–6.5**, **6.5–7.5**, or **7.5+**, and optionally specify a position or ideas. Both endpoints are inclusive; 7.5+ covers 7.5–9.0. The midpoint (6.0, 7.0 or 8.0) is used as the criterion profile for writing guidance.
+4. **Model Essay.** Gemini writes a reference essay based on the learner's ideas. MoE scores the question and new essay independently without seeing the target. If the rounded overall estimate is outside the chosen range, Gemini revises once using the four scores and rubric evidence, and MoE checks again. If the second estimate is still outside the range, the app asks the learner to retry rather than presenting it as in-range. The final checked overall band is highlighted above the four criterion scores. The essay and its commentary appear side by side; selecting an underlined strength or improvement links to its corresponding comment.
+
+The range is checked against the **model's estimated overall band**, not an official examiner's mark; generation cannot guarantee an official result.
 
 ```mermaid
 flowchart LR
-  A[Original essay] --> B[ModernBERT MoE: four criterion scores]
-  A --> C[Gemini: rubric-based feedback]
+  A[Question and learner essay] --> B[MoE scores four criteria]
+  A --> C[Gemini explains scores with rubric]
   B --> C
-  C --> D[Learner selects target band]
-  D --> E[Gemini: reference essay]
-  E --> F[MoE: independent four-score check]
-  F -->|Gap exceeds half a band| G[Gemini: one revision]
-  G --> H[MoE: independent final check]
-  H --> I[Show final essay, scores and feedback]
-  F -->|Within tolerance| I
+  C --> D[Select target range and ideas]
+  D --> E[Gemini writes reference essay]
+  E --> F[MoE scores without seeing target]
+  F -->|Outside range| G[Gemini revises once]
+  G --> H[MoE checks revision]
+  F -->|In range| I[Show final essay and scores]
+  H -->|In range| I
+  H -->|Outside range| J[Show estimate and ask to retry]
 ```
 
-### Serving and rollout
+### Serving and verification
 
-**Live as of 07 November 2026 at 23:06 UTC+8.** Cloud Run revision `stepwise-api-00066-qih` receives **100%** of production traffic. The image contains the exact checkpoint used for the blind benchmark. The previous revision, `stepwise-api-00063-hay`, is retained for rollback.
+The current product uses Cloud Run revision `stepwise-api-range-8914089`, with the same evaluated MoE checkpoint, behind the Vercel gateway. The preceding MoE release passed the complete original-essay, feedback, reference-essay and target-blind rescoring flow; its [historical release receipt](docs/ms3/matched-cloud/serving-release.json) describes that earlier revision.
 
-The revision passed the complete flow on its private preview before promotion. We repeated the check from the public gateway with the [repository’s demonstration essay](data/ms3/demo-request.json) and a requested Band 9.0. Gemini used the official rubric and preserved the original four MoE scores in feedback. It wrote and revised the reference essay using the gaps from the first MoE check. The final 315-word essay had a different text fingerprint from the first draft. A separate request containing only the question and final essay reproduced all four final scores.
+For the range update, a real private-preview request for **5.5–6.5** produced a first independent estimate of **7.0**. After one revision, the independent estimate was **6.5**, within the selected range. This is one integration check, not a study of success rates across all ranges. [Range verification receipt](docs/ms3/matched-cloud/range-verification.json) · [Range and failure-path tests](tests/unit/test_qwen_flow.py).
 
-| Production smoke test | TR | CC | LR | GRA |
-| --- | ---: | ---: | ---: | ---: |
-| Learner’s original essay | 5.0 | 6.0 | 7.5 | 7.0 |
-| Gemini’s first draft, checked by MoE | 7.5 | 8.5 | 7.5 | 7.0 |
-| Gemini’s revision, independently checked by MoE | 7.0 | 8.5 | 8.0 | 7.0 |
-
-Gemini 3.8 Flash wrote both reference drafts and explained the final draft. The original essay feedback used the configured Gemini 3.5 Flash fallback. The smoke test verifies the workflow and score provenance. It does not show that the revision met Band 9.0 or improved every criterion. [Production evidence, including request IDs and checkpoint fingerprint](docs/ms3/matched-cloud/serving-release.json) · [Rollout verifier](ms3/verify_moe_release.py).
-
-Vercel hosts the interface and same-origin gateway. A short-lived, project-scoped identity invokes the private Cloud Run API. The API runs the fixed MoE checkpoint and uses the official IELTS index of 359 chunks and Google Vertex AI for writing. The front end identifies the scorer from the response and distinguishes the independent MoE scores from Gemini’s writing.
+Vercel hosts the interface and same-origin gateway. A short-lived project-scoped identity invokes the private Cloud Run API. The API runs the MoE checkpoint and uses the official IELTS index of 359 chunks and Google Vertex AI for writing.
 
 ## Public API
 
@@ -138,7 +156,7 @@ The public gateway is `https://stepwise-one.vercel.app`. It forwards the public 
 | `GET /api/ready` | No body | Service readiness, scorer format, and official rubric index details |
 | `POST /api/research-score` | JSON with `prompt` and `essay` strings | Four half-band scores under `scores.TR`, `scores.CC`, `scores.LR`, and `scores.GRA`, plus model revision, checkpoint hash, training run, and scoring latency |
 | `POST /api/feedback/stream` | The same `prompt` and `essay` | NDJSON progress events followed by fixed MoE scores and Gemini feedback grounded in the rubric |
-| `POST /api/model-essay/stream` | `prompt`, `source_essay`, and `target_band` with optional `position` and `ideas` | NDJSON progress events followed by the final checked essay, MoE scores, and revision history |
+| `POST /api/model-essay/stream` | `prompt`, `source_essay`, `target_band`, and `target_range` with optional `position` and `ideas` | NDJSON progress events followed by the final checked essay, MoE scores, and revision history |
 
 Use the original demo essay shipped with the repository.
 
@@ -198,13 +216,13 @@ python3 -m ms3.launch_pipeline \
   --machine-type a2-highgpu-1g --accelerator-type NVIDIA_TESLA_A100 --hours 1.5 --max-pending-seconds 1800
 ```
 
-[Pipeline source](ms3/pipeline.py) · [Full prerequisites and monitoring commands](ms3/README.md#run-the-vertex-workflow) · [Successful Pipeline execution](docs/ms3/evidence/formal-pipeline-succeeded-detail.jpg).
+[Pipeline source](ms3/pipeline.py) · [Full prerequisites and monitoring commands](ms3/README.md#automated-qwen-pipeline) · [Successful Pipeline execution](docs/ms3/evidence/formal-pipeline-succeeded-detail.jpg).
 
 ## Verification
 
 - Reproduce model training and redeployment with the [operations runbook](docs/ms3/matched-cloud/operations.md). Rebuild and compare the dataset and held-out metrics using the [experiment instructions](docs/ms3/matched-cloud/README.md).
 - Run `make test` after [local setup](docs/setup.md) and `npm ci && npm test` for the gateway and stream client. The scoring API, score attribution, and release checks have focused tests in [`tests/unit/test_research_scorer.py`](tests/unit/test_research_scorer.py), [`tests/unit/test_qwen_flow.py`](tests/unit/test_qwen_flow.py), and [`tests/unit/test_deployment.py`](tests/unit/test_deployment.py).
-- Open the [W&B training run](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) for MoE training. The [saved Qwen W&B screenshot](docs/ms3/writing9-scale-20261103/wandb-validation-monitoring.png) shows step selection for the Qwen adapter. The [production release receipt](docs/ms3/matched-cloud/serving-release.json) records pre-traffic and public endpoint verification for the current model.
+- Open the [W&B training run](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) for MoE training. The [saved Qwen W&B screenshot](docs/ms3/writing9-scale-20261103/wandb-validation-monitoring.png) shows step selection for the Qwen adapter. The [production release receipt](docs/ms3/matched-cloud/serving-release.json) records the earlier MoE release, and the [range verification receipt](docs/ms3/matched-cloud/range-verification.json) records the newer range check.
 
 Earlier training and deployment results are preserved in the [original milestone report](docs/ms3/report.md), the [Writing9 follow-up](docs/ms3/writing9-diverse-20261102/results.md), and the [Milestone 2 branch](https://github.com/dwcqwcqw/AC215_Stepwise/tree/milestone2). They used different evaluation cohorts and should not be combined with the paired results above.
 
