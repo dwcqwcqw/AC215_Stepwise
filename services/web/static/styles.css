@@ -462,3 +462,32 @@ body.stepwise-app {
   background: rgba(5, 5, 10, .55);
   border-color: rgba(255, 255, 255, .19);
 }
+
+
+/* Light translucent surfaces keep the moving background visible and the text readable. */
+body.stepwise-app { --ink: #242138; --muted: #615c72; --accent: #5941b5; --tint: #ede7fa; --line: rgba(62, 49, 82, .16); --surface: #f9f7fc; --bg: #f6f5fa; }
+.page-background-overlay { background: rgba(255, 255, 255, .30); }
+.page-brand { color: #242138; }
+.integrated-heading h1 span, .integrated-heading > p { color: #554e64; }
+.integrated-pill { color: #3b3449; background: rgba(255,255,255,.72); border-color: rgba(60,50,70,.14); }
+.integrated-tabs { background: rgba(255,255,255,.66); border-color: rgba(70,55,85,.14); box-shadow: 0 12px 36px rgba(65,50,80,.10); }
+.integrated-tabs button { color: #554e64; }
+.integrated-tabs button.active { color: #32254c; background: rgba(237,231,250,.94); border-color: rgba(90,65,150,.22); }
+.integrated-stage { background: rgba(255,255,255,.48); border-color: rgba(255,255,255,.75); box-shadow: 0 24px 80px rgba(70,55,85,.16); }
+.integrated-dashboard { background: rgba(250,248,253,.88); border-color: rgba(255,255,255,.9); box-shadow: 0 20px 55px rgba(70,55,85,.12); }
+.integrated-content { background: rgba(255,255,255,.68); border-color: rgba(110,95,130,.12); }
+.integrated-status { color: #615c72; }
+#writing-workspace .panel, #writing-workspace .overall-feedback { background: rgba(255,255,255,.84); border-color: rgba(90,75,110,.14); box-shadow: 0 12px 30px rgba(70,55,85,.08); }
+#writing-workspace textarea, #writing-workspace select { color-scheme: light; color: #242138; background: rgba(255,255,255,.9); border-color: rgba(80,65,95,.22); }
+.stepwise-app textarea::placeholder { color: #777082; }
+.stepwise-app .secondary:hover, .stepwise-app :is(#criteria-tabs, #model-assessment-tabs) button:hover { background: #f0ebf8; }
+.stepwise-app .notice { color: #4d4266; }
+.stepwise-app .error { background: #fff0f2; color: #8b303d; }
+.stepwise-app :is(#feedback-detail, #model-assessment-detail) .rationale, .stepwise-app :is(.feedback-section p, .overall-feedback p, .model-overall) { color: #403b4e; }
+.stepwise-app :is(.feedback-finding, #feedback-detail .example > div + div, #model-assessment-detail .example > div + div) { background: #f6f3fa; }
+.stepwise-app .essay-mark-strength { background: #e2f4e9; text-decoration-color: #287954; }
+.stepwise-app .essay-mark-gap { background: #fff0dc; text-decoration-color: #a35a12; }
+.stepwise-app .processing-steps li[data-state=running], .stepwise-app .criterion-progress :is([data-state=running], [data-state=repair]), .stepwise-app .processing-message { color: #4d4266; border-color: #d8cff0; }
+.stepwise-app .processing-steps [data-state=done] .step-indicator, .stepwise-app .criterion-progress [data-state=done] { background: #e2f4e9; color: #246b49; border-color: #c9e7d4; }
+.stepwise-app .processing-steps [data-state=done] .step-state, .stepwise-app .criterion-progress [data-state=done] i { color: #246b49; }
+@media (prefers-reduced-motion: reduce) { body.stepwise-app { background: #f6f5fa; } }
