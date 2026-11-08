@@ -173,9 +173,9 @@ A scoring response returns `mode: modernbert_moe_finetuned`, `training_run_id: z
 
 *Current public API check from Cloud Shell: the repository demo essay produced HTTP 200, four MoE scores, the training run ID and a request ID. The JSON shown is a selected subset of the response, formatted with `jq`.*
 
-![Earlier production essay feedback displaying the four ModernBERT MoE scores](docs/ms3/matched-cloud/evidence/production-feedback.png)
+![Current production feedback showing the overall band, four criterion scores, and detailed feedback](docs/ms3/matched-cloud/evidence/production-feedback-current.jpg)
 
-*Earlier production feedback screenshot, before the current interface redesign.*
+*Current Stepwise feedback screen showing the overall estimate, four MoE criterion scores, and rubric-grounded feedback.*
 
 ## Production monitoring
 
