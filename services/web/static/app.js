@@ -1,4 +1,14 @@
 import {streamedRequest,generatedRequest,startProgress} from './progress.js';
+const backgroundVideo = document.querySelector('.page-background-video');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (backgroundVideo && !reducedMotion.matches) {
+  const playBackground = () => backgroundVideo.play().catch(() => {});
+  backgroundVideo.addEventListener('canplay', playBackground, { once: true });
+  if (backgroundVideo.readyState >= 3) playBackground();
+  document.addEventListener('pointerdown', () => {
+    if (backgroundVideo.paused) playBackground();
+  }, { once: true });
+}
 const $=id=>document.getElementById(id);
 const isMoE=scorer=>scorer?.mode==='modernbert_moe_finetuned'||scorer?.scorer_format==='modernbert-moe-v1';
 const scorerName=scorer=>isMoE(scorer)?'Fine-tuned ModernBERT MoE':scorer?.mode==='qwen_numeric_finetuned'?'Fine-tuned Qwen':'Trained scorer';
