@@ -23,7 +23,7 @@ function essayCredit(result){
 let report=null,brief=null,feedbackInput=null,flowMode='gemini-rag';
 const hasCurrentReview=()=>report&&feedbackInput?.prompt===$('prompt').value.trim()&&feedbackInput?.essay===$('essay').value.trim();
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-for(const id of ['goal-band'])for(let n=4;n<=9;n+=.5){let option=new Option(`Band ${n.toFixed(1)}`,n);option.selected=n===7;$(id).add(option)}
+for (const [value,label] of [['5.5-6.5','Band 5.5–6.5'],['6.5-7.5','Band 6.5–7.5'],['7.5+','Band 7.5+']]) $('goal-band').add(new Option(label,value,false,value==='6.5-7.5'));
 function error(text){$('error').textContent=text;$('error').classList.toggle('hidden',!text)}
 function screen(name){if(name==='goals'&&flowMode==='qwen-gemini-v1'&&!hasCurrentReview()){error('Review your current essay first, then choose your writing target.');return}if(name==='feedback'&&!report){error('Review your draft first to see feedback.');return}if(name==='model'&&!brief){error('Generate your model essay first.');return}error('');document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('hidden',e.id!==name));document.querySelectorAll('.steps button').forEach(e=>e.classList.toggle('active',e.dataset.step===name));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.step)));
@@ -192,9 +192,11 @@ $('model-essay-text').addEventListener('click', event => {
 });
 function showModelEssay() {
   const target = brief.requirements.target_band;
-  $('model-notice').textContent = essayCredit(brief) || brief.notice;
+  const range = brief.target_range || brief.requirements.target_range;
+  const rangeLabel = range === '7.5+' ? '7.5+' : range?.replace('-', '–');
+  $('model-notice').textContent = [essayCredit(brief), brief.notice].filter(Boolean).join(' ');
   $('model-overall').textContent = overallText(brief.commentary);
-  $('model-meta').textContent = `${brief.word_count} words · Target Band ${target.toFixed(1)}`;
+  $('model-meta').textContent = `${brief.word_count} words · Target ${rangeLabel ? `Band ${rangeLabel}` : `Band ${target.toFixed(1)}`}`;
   $('model-title').textContent = brief.title;
   const estimate = brief.commentary.overall_band;
   $('model-estimate').textContent = Number.isFinite(estimate) ? `Estimated Task 2 band · ${estimate.toFixed(1)}` : '';
@@ -224,7 +226,8 @@ $('goals-form').addEventListener('submit', async event => {
     brief = await generatedRequest({
       prompt: $('prompt').value,
       source_essay: $('essay').value,
-      target_band: Number($('goal-band').value),
+      target_band: {'5.5-6.5':6,'6.5-7.5':7,'7.5+':8}[$('goal-band').value],
+      target_range: $('goal-band').value,
       position: $('position').value,
       ideas: $('ideas').value
     }, progress.update);
@@ -236,5 +239,5 @@ $('goals-form').addEventListener('submit', async event => {
     button.textContent = 'Generate my model essay →';
   }
 });
-$('download').addEventListener('click',()=>{if(!brief)return;const text=`${brief.title}\n\n${brief.essay}\n\nTarget band: ${brief.requirements.target_band}\n\n${essayCredit(brief)||brief.commentary.summary}\n\nOverall feedback: ${overallText(brief.commentary)}\n\n${brief.commentary.criteria.map(c=>`${c.name}\n${c.rationale}\nNext step: ${c.next_step}\n${(c.examples?.length ? c.examples : [c.example]).map(e => `${e.before} → ${e.after}${e.reason ? ` (${e.reason})` : ''}`).join('\n')}\nSources: ${c.rubric.map(r=>r.source_url+'#page='+r.page).join(' ')}\n`).join('\n')}`;const blob=new Blob([text],{type:'text/plain'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='stepwise-model-essay.txt';link.click();URL.revokeObjectURL(url)});
+$('download').addEventListener('click',()=>{if(!brief)return;const text=`${brief.title}\n\n${brief.essay}\n\nTarget band range: ${brief.target_range || brief.requirements.target_range || brief.requirements.target_band}\n\n${essayCredit(brief)||brief.commentary.summary}\n\nOverall feedback: ${overallText(brief.commentary)}\n\n${brief.commentary.criteria.map(c=>`${c.name}\n${c.rationale}\nNext step: ${c.next_step}\n${(c.examples?.length ? c.examples : [c.example]).map(e => `${e.before} → ${e.after}${e.reason ? ` (${e.reason})` : ''}`).join('\n')}\nSources: ${c.rubric.map(r=>r.source_url+'#page='+r.page).join(' ')}\n`).join('\n')}`;const blob=new Blob([text],{type:'text/plain'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='stepwise-model-essay.txt';link.click();URL.revokeObjectURL(url)});
 fetch('/api/ready').then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{flowMode=r.scoring_flow||'gemini-rag';$('connection').textContent='Official IELTS rubric connected';$('connection-dot').classList.add('ready');if(isMoE(r.scorer)){const roles=$('model-roles');roles.textContent='Fine-tuned ModernBERT MoE scores your essay. Gemini writes your feedback and a reference essay. MoE checks the draft independently and its scores guide any Gemini revision.';roles.classList.remove('hidden')}}).catch(()=>{$('connection').textContent='Cloud connection unavailable — please retry shortly'});

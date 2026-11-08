@@ -135,3 +135,30 @@ def test_context_limit_is_a_clear_input_error_in_both_api_modes(monkeypatch):
     assert 'shorten' in response.json()['detail']
     messages=[json.loads(line) for line in events(too_long)]
     assert messages[-1]['type']=='error' and 'shorten' in messages[-1]['detail']
+
+@pytest.mark.parametrize(('selected','scores','expected'), [
+    ('5.5-6.5', 5.5, True), ('5.5-6.5', 7.0, False),
+    ('6.5-7.5', 7.5, True), ('7.5+', 7.0, False), ('7.5+', 8.0, True),
+])
+def test_range_checks_independent_overall_and_retries_when_needed(monkeypatch, selected, scores, expected):
+    context,_=feedback_fixture()
+    monkeypatch.setattr(flow,'assessment_context',lambda _:context)
+    written=[]
+    def write(system,payload,schema,temperature):
+        essay=f'Version {len(written)} presents an argument. ' * 80
+        written.append((system,deepcopy(payload)))
+        return {'essay':essay,'position_sentence':f'Version {len(written)-1} presents an argument.', 'requirement_notes':[]},{}
+    monkeypatch.setattr(flow,'generate',write)
+    monkeypatch.setattr(flow,'research_score',lambda prompt,essay:scoring(dict.fromkeys(flow.CRITERIA,scores)))
+    monkeypatch.setattr(flow,'explain_scores',lambda *args:{})
+    request={'prompt':'Should transport be public?','target_band':7.,'target_range':selected,'source_essay':ESSAY}
+    if not expected:
+        with pytest.raises(flow.ModelUnavailable,match='outside your selected range'):
+            flow.generate_essay(request)
+        assert len(written)==2
+        return
+    result=flow.generate_essay(request)
+    assert result['within_target_range'] is expected
+    assert len(written)==(1 if expected else 2)
+    assert result['revision_history'][-1]['overall_band']==scores
+    assert 'inclusive range' in written[0][0]

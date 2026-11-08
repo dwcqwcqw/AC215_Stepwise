@@ -192,6 +192,13 @@ def assess(prompt,essay,progress=None):
 def generate_essay(requirements,progress=None):
     emit=progress or (lambda **event:None)
     target=requirements['target_band'];profile=target_profile(target)
+    ranges={'5.5-6.5':(5.5,6.5),'6.5-7.5':(6.5,7.5),'7.5+':(7.5,9.0)}
+    selected_range=requirements.get('target_range')
+    bounds=ranges.get(selected_range)
+    if selected_range and not bounds:raise ValueError('Unsupported target range')
+    if bounds:
+        target={'5.5-6.5':6.0,'6.5-7.5':7.0,'7.5+':8.0}[selected_range]
+        profile=target_profile(target)
     context=assessment_context(requirements['prompt']+' '+requirements.get('ideas',''))
     relevant=[c for c in context['chunks'] if c['kind']!='band_descriptor' or
               c['criterion'] in profile and abs(c['band']-profile[c['criterion']])<=1]
@@ -206,9 +213,11 @@ def generate_essay(requirements,progress=None):
         if iteration:
             payload['revision']={'previous_essay':essay,'independent_scores':scoring['scores'],
                 'criterion_differences':{c:profile[c]-scoring['scores'][c] for c in CRITERIA},
-                'instruction':'Revise concrete weaknesses or excessive complexity using official guidance, preserving requested stance and ideas. A target is guidance, not proof of achievement.'}
+                'instruction':('Revise the essay toward the selected overall band range using the independent criterion scores and official guidance. Preserve the requested stance and ideas. Do not invent errors or change the scores.' if bounds else 'Revise concrete weaknesses or excessive complexity using official guidance, preserving requested stance and ideas. A target is guidance, not proof of achievement.')}
         emit(phase='generation',status='running',message='Writing your reference essay' if not iteration else 'Revising the essay after an independent check')
         system=GENERATION_SYSTEM
+        if bounds:
+            system+=f' Write a natural IELTS essay aiming for an estimated overall Task 2 band in the inclusive range {bounds[0]:.1f} to {bounds[1]:.1f}. Match the requested level without deliberately adding errors.'
         if iteration:
             system+=(' This is the revision pass. Revise the supplied previous_essay using the independent '
                      'criterion differences. Make substantive changes to the text for criteria outside the '
@@ -232,7 +241,12 @@ def generate_essay(requirements,progress=None):
         differences={c:profile[c]-scoring['scores'][c] for c in CRITERIA}
         history.append({'iteration':iteration,'essay_sha256':digest(essay.encode()),'scores':deepcopy(scoring['scores']),
                         'differences':differences,'target_blind':True})
-        if all(abs(d)<=.5 for d in differences.values()):break
+        overall=score_summary([scoring['scores'][c] for c in CRITERIA])['overall_band']
+        within_range=bounds[0]<=overall<=bounds[1] if bounds else None
+        history[-1].update(overall_band=overall,within_target_range=within_range)
+        if (bounds and within_range) or (not bounds and all(abs(d)<=.5 for d in differences.values())):break
+    if bounds and not history[-1]['within_target_range']:
+        raise ModelUnavailable(f"The independently estimated band was {history[-1]['overall_band']:.1f}, outside your selected range {selected_range} after revision. Please try again.")
     # Explain the LAST checked version; never return a stale earlier draft or scores.
     commentary=explain_scores(requirements['prompt'],essay,scoring,context,emit)
     emit(phase='generation',status='done',message='Final checked essay ready')
@@ -241,5 +255,6 @@ def generate_essay(requirements,progress=None):
         'requirements':requirements,'requirement_notes':value['requirement_notes'],'commentary':commentary,
         'evaluation':scoring,'revision_history':history,'generation_calls':calls,
         'generation_context_ids':[c['chunk_id'] for c in relevant],
+        'target_range':selected_range,'within_target_range':history[-1]['within_target_range'],
         'target_within_half_band_each_criterion':all(abs(v)<=.5 for v in history[-1]['differences'].values()),
-        'notice':f'Written for your Band {target:.1f} target and independently checked. The final scorer estimates are shown below; the requested target does not guarantee achievement.'}
+        'notice':(f"Target range {selected_range}: estimated overall {history[-1]['overall_band']:.1f}. " + ('Within target range.' if history[-1]['within_target_range'] else 'Outside target range after revision.') if bounds else f'Written for your Band {target:.1f} target and independently checked.')}

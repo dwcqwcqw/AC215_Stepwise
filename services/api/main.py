@@ -29,6 +29,7 @@ class EssayRequest(BaseModel):
         if not value.strip(): raise ValueError('Please enter meaningful text')
         return value.strip()
 class ModelEssayRequest(BaseModel):
+    target_range: Literal['5.5-6.5','6.5-7.5','7.5+'] | None = None
     prompt: str=Field(min_length=10,max_length=2000)
     target_band: float=Field(ge=4,le=9,multiple_of=0.5)
     source_essay: str=Field(default='',max_length=15000)
