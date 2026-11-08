@@ -414,3 +414,21 @@ body.stepwise-app {
   .integrated-stage { padding: 10px; background-attachment: scroll; }
   #writing-workspace { padding: 16px; }
 }
+
+.page-background-video, .page-background-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.page-background-video { object-fit: cover; z-index: 0; }
+.page-background-overlay { background: rgba(0, 0, 0, .62); z-index: 0; }
+.integrated-shell { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .page-background-video { display: none; }
+  body.stepwise-app { background: #090710 url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260521_222821_06fd2e74-16a5-4e7f-90ed-14e6760e7edb.png&w=1280&q=85') center / cover fixed; }
+}
+
+.page-brand { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 38px; color: #fff; font-size: 19px; font-weight: 700; text-decoration: none; }
+.page-brand span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #9e67fa, #fe6abb 50%, #ff9c65); font-size: 16px; }
