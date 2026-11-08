@@ -432,3 +432,41 @@ body.stepwise-app {
 
 .page-brand { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 38px; color: #fff; font-size: 19px; font-weight: 700; text-decoration: none; }
 .page-brand span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #9e67fa, #fe6abb 50%, #ff9c65); font-size: 16px; }
+
+/* Translucent surfaces reveal the moving background while keeping text legible. */
+.integrated-tabs {
+  background: rgba(25, 20, 32, .46);
+  border-color: rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 12px 36px rgba(0, 0, 0, .2);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+.integrated-stage {
+  background: linear-gradient(145deg, rgba(255, 255, 255, .09), rgba(10, 8, 18, .35));
+  border-color: rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 24px 80px rgba(0, 0, 0, .36);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+.integrated-dashboard {
+  background: linear-gradient(145deg, rgba(31, 27, 39, .78), rgba(8, 8, 14, .72));
+  border-color: rgba(255, 255, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 20px 55px rgba(0, 0, 0, .3);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+.integrated-content {
+  background: rgba(8, 8, 13, .48);
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+#writing-workspace .panel, #writing-workspace .overall-feedback {
+  background: linear-gradient(145deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .045));
+  border-color: rgba(255, 255, 255, .17);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 12px 30px rgba(0, 0, 0, .14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+#writing-workspace textarea, #writing-workspace select {
+  background: rgba(5, 5, 10, .55);
+  border-color: rgba(255, 255, 255, .19);
+}
