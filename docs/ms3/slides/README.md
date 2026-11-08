@@ -1,9 +1,9 @@
-# MS3 presentation
+# MS3 team presentation
 
-[Download the 11-slide English deck](Stepwise_MS3_Presentation.pptx) and read the [speaker notes](speaker-notes.md). Target duration: 15 minutes, then TF Q&A.
+The 11-slide English deck is designed for a 15-minute team walkthrough before questions. It covers the learner flow, disjoint data splits, both fine-tuning runs, the paired blind benchmark, the automated Vertex AI workflow, Cloud Run inference, and monitoring.
 
-The deck uses actual formal receipts, test metrics and screenshots. Slides 3, 5 and 6 contain editable native charts with embedded Excel data. Chart data are rounded to six decimals for portability; full-precision results remain in the source JSON. Screenshots are actual captures, with detail crops for legibility.
+- [PowerPoint deck](Stepwise_MS3_Presentation.pptx)
+- [Speaker notes and timings](speaker-notes.md)
+- [Current release and reproducibility instructions](../../../README.md)
 
-All 11 full-slide renders were reviewed. Package, font, layout, chart/workbook and first-party reimport checks passed; [validation receipt](validation.json). The file was not opened in Microsoft PowerPoint as part of validation.
-
-The negative model result is explicit: fine-tuning did not improve held-out agreement, and LR/GRA were constant at 4 in the 96-example test. The main Gemini feedback flow is retained.
+The three charts in the deck are editable. Full precision stays in the linked training history and evaluation receipts. The completed Pipeline screenshot identifies the earlier Qwen workflow. The deployed feedback screenshot shows the selected ModernBERT MoE and its separate Gemini feedback.

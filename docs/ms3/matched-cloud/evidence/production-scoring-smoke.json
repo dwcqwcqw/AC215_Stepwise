@@ -1,0 +1,35 @@
+{
+  "recorded_at": "2026-11-08T04:28:08Z",
+  "endpoint": "https://stepwise-one.vercel.app/api/research-score",
+  "input": "data/ms3/demo-request.json",
+  "http_status": 200,
+  "request_id": "9aac39cbc14941b0a2fbb5feeb44a551",
+  "response": {
+    "mode": "modernbert_moe_finetuned",
+    "scores": {
+      "TR": 5,
+      "CC": 6,
+      "LR": 7.5,
+      "GRA": 7
+    },
+    "model": "answerdotai/ModernBERT-base",
+    "model_revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+    "target_blind": true,
+    "training_run_id": "z6r59g8o",
+    "checkpoint_sha256": "9a0348f147fe4fce580bcbb38bafc282f820c11affbf24e27da520a17582b77f",
+    "latency_ms": 37483
+  },
+  "repeat": {
+    "recorded_at": "2026-11-08T04:53:10Z",
+    "http_status": 200,
+    "request_id": "c9e483071d744657974f202ffe71dd7c",
+    "training_run_id": "z6r59g8o",
+    "scores": {
+      "TR": 5,
+      "CC": 6,
+      "LR": 7.5,
+      "GRA": 7
+    },
+    "latency_ms": 31976
+  }
+}

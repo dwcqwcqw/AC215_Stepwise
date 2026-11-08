@@ -101,8 +101,35 @@ def intervals():
     save(fig, 'matched-blind-intervals.png')
 
 
+def validation_focus():
+    history = json.loads((REPORT / 'moe-4096-validation-history.json').read_text())
+    fig, axes = plt.subplots(1, 2, sharey=True, figsize=(9, 3.5),
+                             gridspec_kw={'width_ratios': [3, 1]}, layout='constrained')
+    for ax, phase, title, selected in zip(
+        axes, ('head', 'joint'), ('Frozen encoder', 'Encoder and head'), (12, 2)
+    ):
+        rows = [row for row in history if row['stage'] == phase]
+        epochs = [row['epoch'] for row in rows]
+        for group, key, label, color in (
+            ('criterion_mae', 'GRA', 'Grammar', '#126b64'),
+            ('band_mae', 'low', 'Low band', '#ae5432'),
+            ('band_mae', 'mid', 'Middle band', '#5673a3'),
+        ):
+            ax.plot(epochs, [row[group][key] for row in rows], 'o-', label=label, color=color)
+        ax.axvline(selected, color='#64748b', ls='--', lw=1)
+        ax.set_title(title)
+        ax.set_xticks(epochs)
+        ax.set_xlabel('Epoch within phase')
+        ax.grid(alpha=.15)
+    axes[0].set_ylabel('Validation MAE (band points)')
+    axes[0].legend(loc='best', frameon=False)
+    fig.suptitle('ModernBERT MoE validation by grammar and reference band', weight='bold')
+    save(fig, 'moe-validation-focus.png')
+
+
 if __name__ == '__main__':
     overall()
     criteria()
     bands()
     intervals()
+    validation_focus()

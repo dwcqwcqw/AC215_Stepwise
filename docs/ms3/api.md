@@ -1,6 +1,6 @@
-# MS3 trained research scorer API
+# Historical MS3 Qwen research scorer API
 
-Implementation is on `milestone3`. **Live deployment and public API checks passed.**
+This page records the earlier Qwen release at revision `stepwise-api-00063-hay`. For the live ModernBERT MoE routes, see the [current API contract](../../README.md#public-api) and [production monitoring](../../README.md#production-monitoring).
 
 Entry: [research scorer](https://stepwise-one.vercel.app/research.html). [Actual response and validation](public-verification.json).
 
