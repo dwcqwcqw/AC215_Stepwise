@@ -10,20 +10,20 @@ REGION=us-central1
 BUILD_ACCOUNT="projects/${PROJECT}/serviceAccounts/stepwise-build@${PROJECT}.iam.gserviceaccount.com"
 STAGE="gs://${PROJECT}_cloudbuild/source"
 TRAIN_REPO="${REGION}-docker.pkg.dev/${PROJECT}/stepwise/ms3-matched"
-TRAIN_BUILD=$(gcloud builds submit . --async --project "$PROJECT" --region "$REGION" \\
-  --config ms3/cloudbuild-matched.yaml --substitutions "_IMAGE=${TRAIN_REPO}:$(git rev-parse --short HEAD)" \\
+TRAIN_BUILD=$(gcloud builds submit . --async --project "$PROJECT" --region "$REGION" \
+  --config ms3/cloudbuild-matched.yaml --substitutions "_IMAGE=${TRAIN_REPO}:$(git rev-parse --short HEAD)" \
   --service-account "$BUILD_ACCOUNT" --gcs-source-staging-dir "$STAGE" --format='value(id)')
-gcloud builds describe "$TRAIN_BUILD" --project "$PROJECT" --region "$REGION" \\
+gcloud builds describe "$TRAIN_BUILD" --project "$PROJECT" --region "$REGION" \
   --format='value(status,results.images[0].digest)'
 ```
 
 Wait for the build status to be `SUCCESS`, then resolve its digest and submit one Custom Job. Give each intentional run a unique name. The command below uses the launcher mode for an operator-authorized run.
 
 ```sh
-TRAIN_DIGEST=$(gcloud builds describe "$TRAIN_BUILD" --project "$PROJECT" --region "$REGION" \\
+TRAIN_DIGEST=$(gcloud builds describe "$TRAIN_BUILD" --project "$PROJECT" --region "$REGION" \
   --format='value(results.images[0].digest)')
 RUN="stepwise-ms3-matched-repro-$(date -u +%Y%m%d%H%M)"
-python3 -m ms3.launch_matched --name "$RUN" --image "${TRAIN_REPO}@${TRAIN_DIGEST}" \\
+python3 -m ms3.launch_matched --name "$RUN" --image "${TRAIN_REPO}@${TRAIN_DIGEST}" \
   --without-spend-cap --submit
 gcloud ai custom-jobs list --project "$PROJECT" --region "$REGION" --filter="displayName=$RUN"
 ```
@@ -51,11 +51,11 @@ To rebuild from repository sources, stage the exact evaluated artifact and model
 ```sh
 MODEL_DIR=.ms3-matched-serving-model
 mkdir -p "$MODEL_DIR/modernbert-tokenizer"
-hf download Baileyy/stepwise-ielts-modernbert-moe \\
-  --revision a717d7902963f5f6a38a724e2decd629f7181b23 \\
-  model.safetensors config.json tokenizer.json tokenizer_config.json special_tokens_map.json \\
+hf download Baileyy/stepwise-ielts-modernbert-moe \
+  --revision a717d7902963f5f6a38a724e2decd629f7181b23 \
+  model.safetensors config.json tokenizer.json tokenizer_config.json special_tokens_map.json \
   --local-dir "$MODEL_DIR"
-mv "$MODEL_DIR/config.json" "$MODEL_DIR/tokenizer.json" "$MODEL_DIR/tokenizer_config.json" \\
+mv "$MODEL_DIR/config.json" "$MODEL_DIR/tokenizer.json" "$MODEL_DIR/tokenizer_config.json" \
   "$MODEL_DIR/special_tokens_map.json" "$MODEL_DIR/modernbert-tokenizer/"
 cp docs/ms3/matched-cloud/moe-4096-training-receipt.json "$MODEL_DIR/receipt.json"
 cp docs/ms3/matched-cloud/final-matched-comparison.json "$MODEL_DIR/quality-comparison.json"
@@ -64,9 +64,9 @@ python3 -c 'from pathlib import Path; from ms3.matched_release import write_mani
 PROJECT=stepwise-ac215-20261010
 REGION=us-central1
 SERVE_IMAGE="${REGION}-docker.pkg.dev/${PROJECT}/stepwise/ms3-matched-serving:$(git rev-parse --short HEAD)"
-SERVE_BUILD=$(gcloud builds submit . --async --project "$PROJECT" --region "$REGION" \\
-  --config ms3/cloudbuild-matched-serving.yaml --substitutions "_FORMAT=modernbert-moe-v1,_IMAGE=$SERVE_IMAGE" \\
-  --service-account "projects/${PROJECT}/serviceAccounts/stepwise-build@${PROJECT}.iam.gserviceaccount.com" \\
+SERVE_BUILD=$(gcloud builds submit . --async --project "$PROJECT" --region "$REGION" \
+  --config ms3/cloudbuild-matched-serving.yaml --substitutions "_FORMAT=modernbert-moe-v1,_IMAGE=$SERVE_IMAGE" \
+  --service-account "projects/${PROJECT}/serviceAccounts/stepwise-build@${PROJECT}.iam.gserviceaccount.com" \
   --gcs-source-staging-dir "gs://${PROJECT}_cloudbuild/source" --format='value(id)')
 python3 -m ms3.verify_moe_release preview "$SERVE_BUILD" "$SERVE_IMAGE"
 ```
@@ -80,10 +80,10 @@ Numeric scoring and readiness use JSON. The feedback and reference routes use ND
 ```sh
 BASE=https://stepwise-one.vercel.app
 curl --fail-with-body "$BASE/api/ready"
-curl --fail-with-body -N "$BASE/api/feedback/stream" \\
+curl --fail-with-body -N "$BASE/api/feedback/stream" \
   -H 'Content-Type: application/json' --data-binary @data/ms3/demo-request.json
-jq '{prompt, source_essay: .essay, target_band: 7, target_range: "6.5-7.5"}' data/ms3/demo-request.json | \\
-  curl --fail-with-body -N "$BASE/api/model-essay/stream" \\
+jq '{prompt, source_essay: .essay, target_band: 7, target_range: "6.5-7.5"}' data/ms3/demo-request.json | \
+  curl --fail-with-body -N "$BASE/api/model-essay/stream" \
     -H 'Content-Type: application/json' --data-binary @-
 ```
 
