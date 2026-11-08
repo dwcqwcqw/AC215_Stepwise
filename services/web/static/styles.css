@@ -379,3 +379,47 @@ body.stepwise-app {
 .stepwise-app .criterion-progress [data-state=done] { background: #173125; color: #96e2b6; border-color: #335d46; }
 .stepwise-app .processing-steps [data-state=done] .step-state,
 .stepwise-app .criterion-progress [data-state=done] i { color: #96e2b6; }
+
+/* The four live steps share the template's dashboard, rather than a separate preview. */
+.integrated-shell { max-width: 1250px; margin: auto; padding: 56px 24px; }
+.integrated-heading { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 52px; }
+.integrated-heading > div { max-width: 680px; }
+.integrated-heading h1 { margin: 16px 0 0; font-size: clamp(30px, 3vw, 38px); font-weight: 400; line-height: 1.12; letter-spacing: -.02em; }
+.integrated-heading h1 span { color: #aaa4b2; }
+.integrated-heading > p { max-width: 345px; color: #aaa4b2; font-size: 14px; line-height: 1.6; margin: 0; }
+.integrated-pill { display: inline-block; padding: 5px 13px; margin: 0; border: 1px solid #ffffff1a; border-radius: 999px; background: #ffffff1a; font-size: 12px; }
+.integrated-tabs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); max-width: none; gap: 4px; padding: 6px; border: 1px solid #ffffff1a; border-radius: 99px; margin: 0 0 24px; }
+.integrated-tabs button { display: block; min-width: 0; padding: 12px 8px; border: 1px solid transparent; border-radius: 99px; color: #bcb5c4; white-space: normal; text-align: center; font-size: 14px; }
+.integrated-tabs button.active { background: #ffffff10; border-color: #ffffff26; color: white; }
+.integrated-stage { padding: clamp(12px,4vw,48px); border: 1px solid #ffffff25; border-radius: 20px; background: #0e0e0e url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260521_222821_06fd2e74-16a5-4e7f-90ed-14e6760e7edb.png&w=1280&q=85') center / cover fixed; }
+.integrated-dashboard { display: grid; grid-template-columns: 190px minmax(0,1fr); min-height: 620px; padding: 12px; border: 1px solid #ffffff1a; border-radius: 20px; background: #0b0b0eea; backdrop-filter: blur(18px); }
+.integrated-sidebar { display: flex; flex-direction: column; padding: 12px 10px; }
+.integrated-brand { display: flex; align-items: center; gap: 9px; margin: 0 0 28px; color: white; font-weight: 700; text-decoration: none; }
+.integrated-brand span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg,#9e67fa,#fe6abb 50%,#ff9c65); }
+.integrated-nav { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; }
+.integrated-nav button { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; text-align: left; color: #bcb5c4; font-size: 13px; }
+.integrated-nav button.active { background: #ffffff14; color: white; }
+.integrated-nav button span { width: auto; height: auto; border: 0; background: none !important; color: inherit; font-family: 'Material Symbols Rounded'; font-size: 18px; }
+.integrated-research { margin-top: auto; padding: 12px 10px; color: #bbb5c6; font-size: 12px; }
+.integrated-content { min-width: 0; border-radius: 15px; background: #070709dd; }
+.integrated-status { display: flex; justify-content: space-between; gap: 12px; padding: 20px 24px 0; color: #bbb5c6; font-size: 12px; }
+.integrated-status i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #888; }
+.integrated-status i.ready { background: #75d6a3; }
+#writing-workspace { max-width: none; margin: 0; padding: 24px; }
+#writing-workspace .intro, #writing-workspace .section-intro { margin-bottom: 20px; }
+#writing-workspace h1 { font-size: clamp(26px,3vw,36px); }
+#writing-workspace .workspace, #writing-workspace #draft .intro { max-width: none; }
+#writing-workspace .panel { background: #ffffff08; }
+#writing-workspace #feedback { max-width: none; }
+#writing-workspace .processing-panel { margin: 0; }
+.integrated-shell footer { margin-top: 34px; }
+@media (max-width: 850px) {
+  .integrated-shell { padding: 32px 16px; }
+  .integrated-heading { flex-direction: column; align-items: start; gap: 20px; margin-bottom: 28px; }
+  .integrated-dashboard { grid-template-columns: minmax(0,1fr); }
+  .integrated-sidebar { display: none; }
+  .integrated-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-radius: 18px; }
+  .integrated-tabs button { flex-direction: row; font-size: 12px; }
+  .integrated-stage { padding: 10px; background-attachment: scroll; }
+  #writing-workspace { padding: 16px; }
+}
