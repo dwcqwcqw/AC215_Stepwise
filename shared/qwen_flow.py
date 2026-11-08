@@ -59,17 +59,16 @@ def validate_qwen_result(result):
 
 
 def feedback_schema(context,evidence,scores):
-    ref={'type':'STRING','enum':[e['evidence_id'] for e in evidence]}
-    example_count=revision_count(item['text'] for item in evidence)
+    # The server validates IDs and counts after generation. Repeating long ID enums
+    # inside every criterion and revision makes the provider schema too complex.
+    ref=STRING
     revision=arr(obj({'before_evidence_id':ref,'after':STRING,'reason':STRING,
         'kind':{'type':'STRING','enum':['correction','refinement']}}))
-    revision.update(minItems=example_count,maxItems=example_count)
     cards={}
     for code in CRITERIA:
-        standards=[c['chunk_id'] for c in context['chunks'] if c['criterion']==code]
         details=[c['subcriterion_id'] for c in context['chunks'] if c['criterion']==code and c['kind']=='subcriterion']
         cards[code]=obj({'title':STRING,'rationale':STRING,'higher_band_gap':STRING,'next_step':STRING,
-            'essay_evidence_id':ref,'standard_id':{'type':'STRING','enum':standards},
+            'essay_evidence_id':ref,'standard_id':STRING,
             'examples':revision,
             'subcriteria':obj({sid:obj({'judgment':{'type':'STRING','enum':['strength','develop','limited']},
                 'explanation':STRING,'essay_evidence_id':ref}) for sid in details})})
