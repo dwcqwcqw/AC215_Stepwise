@@ -45,6 +45,8 @@ The Qwen fitting and adapter code lives in [qwen_numeric.py](../../../ms3/qwen_n
 
 ## Google Cloud training
 
+[Complete Vertex AI launch and W&B setup commands](operations.md#train-on-vertex-ai).
+
 The registered recipe uses one T4 on Vertex AI, with a 60-minute job timeout and retries disabled. It uses the existing Stepwise runtime account and W&B secret. Build and training are separate so the job uses an immutable image digest.
 
 The MoE takes the mean of the encoder vectors over essay tokens. Four heads each learn weights over four shared experts. Stage one freezes the encoder and fits the head for 12 epochs with AdamW and learning rate 0.001. Stage two starts from the selected head, unfreezes the encoder and trains for three epochs. Learning rates are 0.00001 for the encoder and 0.00008 for the head. The microbatch is four, with effective batch 16 and mixed precision. The weighted smooth-L1 loss emphasizes grammar and reference scores below 7.5.

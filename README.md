@@ -4,6 +4,20 @@ Stepwise starts with a learner’s own essay. The MS3 experiment asks whether a 
 
 [Open Stepwise](https://stepwise-one.vercel.app) · [Detailed methods and cloud receipts](docs/ms3/matched-cloud/README.md) · [W&B training](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [W&B evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72)
 
+## Milestone 3 changes
+
+Milestone 2 shipped an essay coach backed by Gemini and an official rubric index. This submission adds a fine-tuned numeric scorer, paired model evaluation, automated Vertex AI training, and a production release with request logging. The application uses ModernBERT MoE for numeric scores and Gemini for rubric-grounded feedback and reference writing.
+
+| Course requirement | Implementation and evidence |
+| --- | --- |
+| Experiment tracking and cloud training | [Vertex job and W&B training run](docs/ms3/matched-cloud/README.md#google-cloud-training), [training configuration and commands](docs/ms3/matched-cloud/operations.md#train-on-vertex-ai) |
+| Serverless deployment | [Cloud Run configuration, verification, and redeploy commands](docs/ms3/matched-cloud/operations.md#redeploy-the-verified-scorer), [production release receipt](docs/ms3/matched-cloud/serving-release.json) |
+| Automated ML workflow | [Run the Vertex AI Pipeline](#automated-vertex-ai-pipeline), [successful Pipeline execution](docs/ms3/evidence/formal-pipeline-succeeded-detail.jpg) |
+| Production monitoring | [What is monitored and how to access it](#production-monitoring) |
+| Working and tested API | [Public API and example requests](#public-api), [test commands](#verification) |
+
+[Public MoE checkpoint](https://huggingface.co/Baileyy/stepwise-ielts-modernbert-moe) · [Public Qwen adapter and numeric head](https://huggingface.co/Baileyy/stepwise-ielts-qwen3.5-0.8b-lora) · [Presentation](docs/ms3/slides/Stepwise_MS3_Presentation.pptx)
+
 ## 1. Data and split sizes
 
 The source is a [pinned Writing9 snapshot](data/ms3/matched/source-lock.json). Each eligible essay has its question, essay text, and four Writing9 site scores: **TR** (Task Response), **CC** (Coherence and Cohesion), **LR** (Lexical Resource), and **GRA** (Grammatical Range and Accuracy). We exclude the synthetic Band 9 split because it lacks the four criterion labels. Versioned manifests pin record IDs, question families, and hashes. No essay ID or registered question family crosses the training, validation, and held-out splits.
@@ -28,7 +42,7 @@ The paired comparison therefore includes **280 criterion scores per model**. The
 | 1. Freeze encoder and train head | 4,096 training / 256 validation | 12 epochs, AdamW, head learning rate 0.001 | Head epoch 12 |
 | 2. Unfreeze encoder and train jointly | Same 4,096 / 256 | 3 epochs, encoder learning rate 0.00001, head learning rate 0.00008, microbatch 4, effective batch 16, mixed precision | Joint epoch 2 |
 
-Weighted Smooth L1 loss gives grammar 1.5× weight and increases weights by 1.25× on criterion references below 7.5. At each epoch, we measured validation error overall, by criterion, and by band. The selection metric is the mean of overall, grammar, low-band, and middle-band MAE. We kept the checkpoint with the lowest value of that metric. Joint epoch 3 had slightly lower overall MAE; epoch 2 won on the registered selection metric. The [Vertex training job](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8973786822949732352?project=stepwise-ac215-20261010) completed all 15 epochs in 16 minutes and 6 seconds and verified that the encoder weights changed. A [separate Vertex job](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8737207105024425984?project=stepwise-ac215-20261010) then scored the held-out essays with the frozen checkpoint.
+Weighted Smooth L1 loss gives grammar 1.5× weight and increases weights by 1.25× on criterion references below 7.5. At each epoch, we measured validation error overall, by criterion, and by band. The selection metric is the mean of overall, grammar, low-band, and middle-band MAE. We kept the checkpoint with the lowest value of that metric. Joint epoch 3 had slightly lower overall MAE. Epoch 2 won on the registered selection metric. The [Vertex training job](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8973786822949732352?project=stepwise-ac215-20261010) completed all 15 epochs in 16 minutes and 6 seconds and verified that the encoder weights changed. A [separate Vertex job](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8737207105024425984?project=stepwise-ac215-20261010) then scored the held-out essays with the frozen checkpoint.
 
 | Selected checkpoint | Overall MAE | TR | CC | LR | GRA | Low | Middle | High | Selection metric |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -38,6 +52,8 @@ Weighted Smooth L1 loss gives grammar 1.5× weight and increases weights by 1.25
 ![Validation curves across 12 head epochs and three joint epochs](docs/ms3/matched-cloud/moe-4096-validation-curves.png)
 
 *Figure 1. Validation error across both training phases, measured on the same 256 essays. Fine-tuning improved overall and grammar MAE at the selected checkpoint; middle-band MAE increased.* [Epoch data](docs/ms3/matched-cloud/moe-4096-validation-history.json) · [Training receipt](docs/ms3/matched-cloud/moe-4096-training-receipt.json) · [MoE training code](ms3/modernbert_moe.py).
+
+[Grammar, low-band and middle-band validation curves](docs/ms3/matched-cloud/moe-validation-focus.png) · [Qwen loss and gradient screenshot](docs/ms3/writing9-scale-20261103/wandb-training-monitoring.png) · [Qwen validation screenshot](docs/ms3/writing9-scale-20261103/wandb-validation-monitoring.png).
 
 ## 3. Blind evaluation on 72 registered essays
 
@@ -113,14 +129,82 @@ Gemini 3.8 Flash wrote both reference drafts and explained the final draft. The 
 
 Vercel hosts the interface and same-origin gateway. A short-lived, project-scoped identity invokes the private Cloud Run API. The API runs the fixed MoE checkpoint and uses the official IELTS index of 359 chunks and Google Vertex AI for writing. The front end identifies the scorer from the response and distinguishes the independent MoE scores from Gemini’s writing.
 
-## 5. Reproduce the experiment
+## Public API
 
-- [Reconstruct the pinned dataset and splits](docs/ms3/matched-cloud/README.md#reconstruct-the-same-writing9-records).
-- [Run Vertex training and inspect W&B validation](docs/ms3/matched-cloud/README.md#google-cloud-training).
-- [Score the frozen holdout and reproduce the paired analysis](docs/ms3/matched-cloud/README.md#evaluate-and-publish).
-- [Prepare the serving manifest and validate the release](docs/ms3/matched-cloud/README.md#release-and-verify-the-product-flow).
-- Rebuild the overall, criterion, band and interval figures: `uv run --with matplotlib python -m ms3.plot_matched_report`. Raw Writing9 essays, model weights and credentials are outside Git.
-- Run the local app with `make run` after [configuration](docs/setup.md). Use `make test` to run the repository’s tests. The [official data sources](docs/data.md) and [application design](docs/application.md) explain the rubric index and gateway.
+The public gateway is `https://stepwise-one.vercel.app`. It forwards the public routes to the private Cloud Run service. The scoring and readiness endpoints work without a Google Cloud login.
+
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `GET /api/ready` | No body | Service readiness, scorer format, and official rubric index details |
+| `POST /api/research-score` | JSON with `prompt` and `essay` strings | Four half-band scores under `scores.TR`, `scores.CC`, `scores.LR`, and `scores.GRA`, plus model revision, checkpoint hash, training run, and scoring latency |
+| `POST /api/feedback/stream` | The same `prompt` and `essay` | NDJSON progress events followed by fixed MoE scores and Gemini feedback grounded in the rubric |
+| `POST /api/model-essay/stream` | `prompt`, `source_essay`, and `target_band` with optional `position` and `ideas` | NDJSON progress events followed by the final checked essay, MoE scores, and revision history |
+
+Use the original demo essay shipped with the repository.
+
+```sh
+curl --fail-with-body --show-error --include \
+  --max-time 120 https://stepwise-one.vercel.app/api/research-score \
+  -H 'Content-Type: application/json' \
+  --data-binary @data/ms3/demo-request.json
+```
+
+A scoring response returns `mode: modernbert_moe_finetuned`, `training_run_id: z6r59g8o`, and `X-Request-ID`. The request ID also appears in Cloud Logging. [Successful public request](docs/ms3/matched-cloud/evidence/production-scoring-smoke.json). Invalid JSON fields or an input that exceeds the scorer's 1,024-token limit return 422. Service and model failures can return 503. The first request after scale-to-zero may take longer while the runtime loads the model. The two November 8 scoring checks took about 37 and 32 seconds and returned the same four scores. [Product route examples and response contracts](docs/ms3/matched-cloud/operations.md#product-api-examples).
+
+![Production essay feedback displaying the four ModernBERT MoE scores](docs/ms3/matched-cloud/evidence/production-feedback.png)
+
+## Production monitoring
+
+Cloud Run sends structured request completion logs to **Cloud Logging**. The FastAPI middleware emits an `http_request_completed` event with the route template, method, HTTP status, request ID, response completion, and elapsed milliseconds. The log marks HTTP errors and uses ERROR severity for application responses at 500 or above. The duration includes backend request processing and covers the full response for streaming routes. The API's `latency_ms` reports scoring time from the scorer. Logs omit essay content, request bodies, authorization headers, and query strings. [Request middleware](shared/monitoring.py).
+
+| What to check | Where to look |
+| --- | --- |
+| Request volume, HTTP error rate, and latency | Cloud Run service **Metrics**, filtered to `stepwise-api` in `us-central1` |
+| An individual response | Cloud Logging **Logs Explorer**, filtered by `jsonPayload.request_id` from the response's `X-Request-ID` |
+| A platform error before FastAPI responds | Cloud Run request or system logs for the same time and revision, filtered by `httpRequest.status >= 500` or severity |
+| A public gateway error | Vercel **Runtime Logs**, filtered by `/api/research-score`, timestamp, and the response's `X-Vercel-ID` if present |
+| A failed streamed assessment | The terminal NDJSON event has `type: error`. Check backend error logs and the associated request ID. HTTP 200 only confirms the stream opened. |
+| Training progress and model selection | W&B records epoch metrics and the selected checkpoint. Vertex AI shows job state and worker logs. |
+
+Open the Stepwise project in [Cloud Logging](https://console.cloud.google.com/logs/query?project=stepwise-ac215-20261010) and select the `_Default` bucket view in `us-east4` if the project-wide scope is unavailable. The region of the log bucket differs from the Cloud Run service region. Paste this filter and set a time range that includes the request.
+
+```text
+resource.type="cloud_run_revision"
+resource.labels.service_name="stepwise-api"
+jsonPayload.event="http_request_completed"
+```
+
+Add `jsonPayload.request_id="YOUR_REQUEST_ID"` to trace a response. From an authorized Google Cloud session, use the same filter with gcloud.
+
+```sh
+REQUEST_ID=replace-with-the-X-Request-ID-value
+gcloud logging read \
+  "resource.type=cloud_run_revision AND resource.labels.service_name=stepwise-api AND jsonPayload.event=http_request_completed AND jsonPayload.request_id=$REQUEST_ID" \
+  --project=stepwise-ac215-20261010 --location=us-east4 \
+  --bucket=_Default --view=_AllLogs --freshness=1d --limit=10 --format=json
+```
+
+The team uses the service's built-in request, error, and latency metrics and investigates failed requests by ID. Access to private Cloud Logs follows the project's existing IAM roles. The public API and repository evidence are available to the teaching staff through the links above. [Cloud Run Metrics](https://console.cloud.google.com/run/detail/us-central1/stepwise-api/metrics?project=stepwise-ac215-20261010) · [Cloud Run logging documentation](https://cloud.google.com/run/docs/logging) · [Recorded request log from the earlier Qwen release](docs/ms3/public-request-log.json).
+
+## Automated Vertex AI Pipeline
+
+The completed course workflow is the Qwen experiment `stepwise-ms3-formal-20261031-f-subset`. The Vertex Pipeline launches one Custom Training task. Its container checks the pinned source, prepares disjoint splits, trains the LoRA model, evaluates the same frozen test IDs before and after adaptation, logs to W&B, and stores artifacts in Cloud Storage. The current MoE and matched blind evaluation ran as separate Vertex Custom Jobs.
+
+```sh
+MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d
+python3 -m ms3.launch_pipeline \
+  --run stepwise-ms3-reproduce-1 --image "$MS3_TRAIN_IMAGE" \
+  --config ms3/config-subset.json --batch-size 4 --strategy SPOT --region us-central1 \
+  --machine-type a2-highgpu-1g --accelerator-type NVIDIA_TESLA_A100 --hours 1.5 --max-pending-seconds 1800
+```
+
+[Pipeline source](ms3/pipeline.py) · [Full prerequisites and monitoring commands](ms3/README.md#run-the-vertex-workflow) · [Successful Pipeline execution](docs/ms3/evidence/formal-pipeline-succeeded-detail.jpg).
+
+## Verification
+
+- Reproduce model training and redeployment with the [operations runbook](docs/ms3/matched-cloud/operations.md). Rebuild and compare the dataset and held-out metrics using the [experiment instructions](docs/ms3/matched-cloud/README.md).
+- Run `make test` after [local setup](docs/setup.md) and `npm ci && npm test` for the gateway and stream client. The scoring API, score attribution, and release checks have focused tests in [`tests/unit/test_research_scorer.py`](tests/unit/test_research_scorer.py), [`tests/unit/test_qwen_flow.py`](tests/unit/test_qwen_flow.py), and [`tests/unit/test_deployment.py`](tests/unit/test_deployment.py).
+- Open the [W&B training run](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) for MoE training. The [saved Qwen W&B screenshot](docs/ms3/writing9-scale-20261103/wandb-validation-monitoring.png) shows step selection for the Qwen adapter. The [production release receipt](docs/ms3/matched-cloud/serving-release.json) records pre-traffic and public endpoint verification for the current model.
 
 Earlier training and deployment results are preserved in the [original milestone report](docs/ms3/report.md), the [Writing9 follow-up](docs/ms3/writing9-diverse-20261102/results.md), and the [Milestone 2 branch](https://github.com/dwcqwcqw/AC215_Stepwise/tree/milestone2). They used different evaluation cohorts and should not be combined with the paired results above.
 
