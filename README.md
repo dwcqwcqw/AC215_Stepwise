@@ -29,6 +29,8 @@ The source is a [pinned Writing9 snapshot](data/ms3/matched/source-lock.json). E
 | Lock and score the blind set | 72 | One essay per distinct question family; 24 per predefined grammar stratum. Each trained scorer returned all 72 scores. |
 | Compare all four scorers | 70 | Each Gemini arm returned 71 results and missed a different essay. We use only essays with complete scores from all four systems. |
 
+[Original blind-set selection scripts and provenance](ms3/blind_selection/README.md) · [Locked 72-essay registry](data/ms3/matched/blind-registry.json) · [Selection lock and criteria](data/ms3/matched/blind-lock.json).
+
 The paired comparison therefore includes **280 criterion scores per model**. The same prompt and essay are used for every system. Reference scores are unavailable to the models during inference. The two Gemini arms use the same fixed scoring configuration; the RAG arm additionally receives retrieved official rubric evidence. Writing9 labels are site ratings and were not independently verified by IELTS examiners.
 
 ## 2. Training and checkpoint selection

@@ -33,6 +33,8 @@ The new MoE and Qwen point estimates use per-essay scores, and both Gemini arms 
 
 [Final comparison and bootstrap intervals](final-matched-comparison.json) · [W&B final evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72) · [Vertex blind inference](https://console.cloud.google.com/vertex-ai/locations/us-central1/training/8737207105024425984?project=stepwise-ac215-20261010) · [Qwen reproduction notes](../writing9-scale-20261103/README.md).
 
+[Original blind-set selection scripts and provenance](../../../ms3/blind_selection/README.md).
+
 ## Reconstruct the same Writing9 records
 
 The [manifests](../../../data/ms3/matched) store ordered IDs, question-family assignments and SHA-256 fingerprints. `ms3.matched_data` downloads the pinned Writing9 revision or reads a supplied local source snapshot. It checks the snapshot hash, reconstructs the original record format and verifies each split digest. It also rejects overlapping training, development and holdout IDs or family keys. Raw essays and trained weights live outside Git.
