@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stepwise | AC215 Milestone 4</title>
+<style>
+  :root{font-family:Arial,Helvetica,sans-serif;color:#15172a;background:#15172a}
+  *{box-sizing:border-box}
+  body{margin:0}
+  .slide{width:100vw;min-height:100svh;padding:7vh 7vw 9vh;background:#f8f6ff;display:flex;flex-direction:column;justify-content:center;gap:3vh;overflow:hidden}
+  .slide[hidden]{display:none}
+  .cover,.closing{background:#201944;color:#fff}
+  h1,h2,p,figure{margin:0}
+  h1{font-size:clamp(56px,10vw,160px);line-height:.92;letter-spacing:-.07em}
+  h2{font-size:clamp(30px,4.6vw,76px);line-height:1.02;letter-spacing:-.045em;max-width:22ch}
+  p,li,td,th,blockquote{font-size:clamp(15px,1.9vw,31px);line-height:1.36}
+  .eyebrow{font-weight:bold;text-transform:uppercase;letter-spacing:.13em;font-size:clamp(12px,1.15vw,18px);color:#7754d1}
+  .cover .eyebrow,.closing .eyebrow{color:#c9b8ff}
+  .lead{font-size:clamp(22px,3.05vw,47px);line-height:1.22;max-width:34ch}
+  .sub{color:#534664;max-width:56ch}
+  .cover .sub,.closing .sub{color:#ded1ff}
+  .cover .rule{width:min(32vw,350px);height:6px;background:#c6a6ff;margin:1.5vh 0}
+  ul{padding-left:1.18em;margin:0}
+  li+li{margin-top:.6em}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+  .split img{display:block;width:100%;max-height:62vh;object-fit:contain;object-position:left center;background:#e7ddff;border:1px solid #cdbfe7}
+  .caption{font-size:clamp(11px,1.15vw,17px);margin-top:1vh;color:#534664}
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:1.4vw}
+  .flow p{padding:2.1vh 1.3vw;border-top:3px solid #7858ca;background:#ede5ff}
+  .flow b{display:block;margin-bottom:.35em}
+  .flow span{align-self:center;font-weight:bold;font-size:2.2vw;color:#7858ca}
+  .support{display:grid;grid-template-columns:1fr 1fr;gap:3vw;margin-top:2vh}
+  .support p{border-top:1px solid #b2a1cf;padding-top:1vh}
+  table{width:100%;border-collapse:collapse}
+  th,td{border-bottom:1px solid #b2a1cf;padding:1.15vh .8vw;text-align:left;vertical-align:top}
+  th{font-weight:bold;color:#6747b2}
+  code{font-size:.85em}
+  .command{font-size:clamp(26px,3.75vw,55px);color:#e2d4ff;font-weight:bold}
+  nav{position:fixed;right:2vw;bottom:1.5vh;background:#fff;padding:.35rem .55rem;border:1px solid #ad99ce;border-radius:.4rem;font:14px Arial,sans-serif;display:flex;gap:.5rem;align-items:center}
+  nav button{font:inherit;color:#201944;background:#eee7ff;border:1px solid #ad99ce;border-radius:.25rem;padding:.3rem .55rem;cursor:pointer}
+  @media(max-width:720px){.slide{padding:5vh 5vw 11vh}.split{gap:3vw}.flow{gap:1vw}.flow p{padding:1vh .6vw}}
+  @page{size:13.333in 7.5in;margin:0}
+  @media print{.slide,.slide[hidden]{display:flex;width:13.333in;height:7.5in;min-height:0;break-after:page;print-color-adjust:exact}nav{display:none}.slide:last-of-type{break-after:auto}}
+</style>
+<main>
+  <section class="slide cover">
+    <p class="eyebrow">AC215 Milestone 4</p>
+    <h1>Stepwise</h1>
+    <div class="rule"></div>
+    <p class="lead">From an IELTS draft to feedback and an independently checked reference essay</p>
+    <p class="sub">Local application, container packaging and automated verification</p>
+  </section>
+  <section class="slide">
+    <div class="split">
+      <div>
+        <p class="eyebrow">Learner workflow</p>
+        <h2>Start with the learner’s own draft</h2>
+        <ul>
+          <li>Paste the question and essay, or load a sample.</li>
+          <li>Inspect four criterion scores, exact quotes and official guidance.</li>
+          <li>Pick a target range and download the checked reference essay.</li>
+        </ul>
+      </div>
+      <figure>
+        <img src="evidence/feedback.jpg" alt="Stepwise feedback with overall estimate and four criterion tabs">
+        <figcaption class="caption">Local browser and API walkthrough with deterministic provider responses.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="slide">
+    <h2>One command brings up the local application</h2>
+    <div class="flow" aria-label="Browser to gateway to API to a separate CPU scorer">
+      <p><b>Browser</b>Editor and results</p><span aria-hidden="true">→</span>
+      <p><b>Web gateway</b>Same-origin HTTP</p><span aria-hidden="true">→</span>
+      <p><b>FastAPI</b>Validation and streaming</p><span aria-hidden="true">→</span>
+      <p><b>MoE worker</b>CPU inference</p>
+    </div>
+    <div class="support">
+      <p><b>Official IELTS PDFs</b><br>Ingest, chunk and embed into Qdrant before the API becomes ready.</p>
+      <p><b>Vertex AI when configured</b><br>Gemini writes evidence-based comments and reference essays.</p>
+    </div>
+  </section>
+  <section class="slide">
+    <h2>The scorer sees only the question and essay</h2>
+    <table>
+      <thead><tr><th scope="col">Step</th><th scope="col">Inputs and outputs</th></tr></thead>
+      <tbody>
+        <tr><td>Estimate</td><td>The pinned ModernBERT MoE returns four half-band values.</td></tr>
+        <tr><td>Explain</td><td>Gemini receives fixed scores and rubric records. The API links evidence IDs to exact essay passages.</td></tr>
+        <tr><td>Generate</td><td>Gemini writes from the user’s ideas and target. MoE checks the result without the target.</td></tr>
+        <tr><td>Revise and check</td><td>Stepwise permits one revision and checks the final text again.</td></tr>
+      </tbody>
+    </table>
+    <p class="sub">The displayed band is a Task 2 practice estimate.</p>
+  </section>
+  <section class="slide">
+    <h2>GitHub Actions checks every push</h2>
+    <table>
+      <thead><tr><th scope="col">Check</th><th scope="col">What the run verifies</th></tr></thead>
+      <tbody>
+        <tr><td>Build and lint</td><td>Frontend bundle, Python checks, JavaScript syntax and Docker images.</td></tr>
+        <tr><td>Unit and HTTP integration</td><td>Contract validation, stream events, score attribution and citation checks. Backend coverage gate is 50%.</td></tr>
+        <tr><td>Chromium system test</td><td>Draft, feedback, target, download and retry through the web gateway and API.</td></tr>
+        <tr><td>Real container smoke</td><td>Full rubric index, pinned checkpoint and four browser-visible MoE scores with no Google credentials.</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="slide">
+    <div class="split">
+      <div>
+        <h2>Demo the draft and its checked result</h2>
+        <ul>
+          <li>Open localhost and load the bundled sample.</li>
+          <li>Show the four scores and criterion feedback with Vertex enabled.</li>
+          <li>Choose a band range, then compare it with the model’s independent estimate.</li>
+          <li>Open a CI run and inspect the coverage and score receipts.</li>
+        </ul>
+      </div>
+      <figure>
+        <img src="evidence/model.jpg" alt="Stepwise model essay and independent score">
+        <figcaption class="caption">Local browser walkthrough with deterministic provider responses.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="slide closing">
+    <p class="eyebrow">From MS4 to MS5</p>
+    <h2>The same service boundaries carry into cloud deployment</h2>
+    <p class="lead">Next, deploy the packaged stack, select scaling signals and automate deployment after merge.</p>
+    <p class="command"><code>make run</code></p>
+    <p class="sub">Browse localhost:8080. See the repository’s design and test guides for the contracts and verification commands.</p>
+  </section>
+</main>
+<nav aria-label="Slide navigation">
+  <button type="button" id="previous">Previous</button>
+  <output id="counter" aria-live="polite"></output>
+  <button type="button" id="next">Next</button>
+</nav>
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const previous = document.getElementById('previous');
+  const next = document.getElementById('next');
+  const counter = document.getElementById('counter');
+  function show(index) {
+    const visible = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, i) => { slide.hidden = i !== visible; });
+    previous.disabled = visible === 0;
+    next.disabled = visible === slides.length - 1;
+    counter.value = `${visible + 1} / ${slides.length}`;
+    return visible;
+  }
+  let current = show(0);
+  previous.onclick = () => { current = show(current - 1); };
+  next.onclick = () => { current = show(current + 1); };
+  document.addEventListener('keydown', event => {
+    if (['ArrowRight', 'ArrowLeft', 'PageUp', 'PageDown'].includes(event.key)) {
+      event.preventDefault();
+      current = show(current + (['ArrowRight', 'PageDown'].includes(event.key) ? 1 : -1));
+    }
+  });
+</script>
+</html>

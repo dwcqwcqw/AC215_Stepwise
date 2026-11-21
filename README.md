@@ -4,6 +4,17 @@ Stepwise starts with a learner’s own essay. The MS3 experiment asks whether a 
 
 [Open Stepwise](https://stepwise-one.vercel.app) · [Detailed methods and cloud receipts](docs/ms3/matched-cloud/README.md) · [W&B training](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [W&B evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72)
 
+## Milestone 4
+
+Run the containerized app from the repository root with `make run`, then open [localhost:8080](http://localhost:8080). A fresh clone can score a draft locally using the pinned [ModernBERT MoE checkpoint](https://huggingface.co/Baileyy/stepwise-ielts-modernbert-moe). Configure an authorized Vertex AI project to enable written feedback and reference essays. The local API docs are available at [localhost:8000/docs](http://localhost:8000/docs).
+
+| Deliverable | Link |
+| --- | --- |
+| Local startup and Vertex AI setup | [Setup guide](docs/setup.md) |
+| Application design, UI, data flow and contracts | [Design document](docs/ms4/design.md) |
+| Automated CI, tests and verification | [Test guide](docs/ms4/testing.md) · [GitHub Actions workflow](.github/workflows/ms4-ci.yml) |
+| TF presentation and walkthrough | [Presentation](docs/ms4/presentation.md) · [Browser walkthrough](docs/ms4/evidence/README.md) |
+
 ## Milestone 3 changes
 
 Milestone 2 shipped an essay coach backed by Gemini and an official rubric index. This submission adds a fine-tuned numeric scorer, paired model evaluation, automated Vertex AI training, and a production release with request logging. The application uses ModernBERT MoE for numeric scores and Gemini for rubric-grounded feedback and reference writing.

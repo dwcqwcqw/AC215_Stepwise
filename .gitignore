@@ -31,3 +31,6 @@ public/
 
 services/web/static/feature/
 .ms3-matched-serving-model/
+
+test-results/
+playwright-report/
