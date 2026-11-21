@@ -24,7 +24,7 @@ export GEMINI_MODEL=gemini-3.8-flash
 make run
 ```
 
-The ports and non-secret settings can be placed in an untracked `.env` file. Select a Gemini model supported by your project and location. Reopen the local browser page and choose **Review my writing**. After feedback, select **Create a model essay**, choose a range and generate an example. The API sends the question and relevant essay text to Vertex AI for Gemini inference. It sends only question and essay to the local scorer, including for independent checks of generated drafts.
+Non-secret Vertex settings can also be placed in an untracked Compose `.env` file. Select a Gemini model supported by your project and location. Reopen the local browser page and choose **Review my writing**. After feedback, select **Create a model essay**, choose a range and generate an example. The API sends the question and relevant essay text to Vertex AI for Gemini inference. It sends only question and essay to the local scorer, including for independent checks of generated drafts.
 
 The launcher refreshes a short-lived token using the active gcloud account and keeps it up to date in a private, gitignored `runtime/auth` directory. Only the API container mounts the directory, read-only. The launcher and API never print the token. Stop the stack with `make stop` to remove the token and stop its refresher. Use the same project settings or Compose `.env` when stopping.
 
