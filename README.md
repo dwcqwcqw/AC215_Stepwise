@@ -77,7 +77,9 @@ The [MS4 GitHub Actions workflow](.github/workflows/ms4-ci.yml) runs on every pu
 | System | Playwright and Chromium | The learner can submit a draft, see feedback, choose a range, view and download the checked essay, and retry after a streamed error without losing the draft |
 | Real inference smoke test | Docker Compose, a Python smoke client, and Playwright | The browser and web gateway round-trip to the real MoE model and display all four scores from the pinned checkpoint. The rubric contains 359 indexed points. |
 
-The verified run reported **88.76% backend line coverage** across the API, web gateway, and shared backend modules. CI fails below **50%**, and the Cobertura XML report is available in the `coverage-and-browser-evidence` artifact. The full writing browser tests use deterministic responses. The scoring smoke test uses the real checkpoint. Live Gemini feedback and reference generation require a separate verification with an authorized Vertex AI account. [Verified run](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309) · [Coverage and browser evidence](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309/artifacts/14705207632)
+The verified run reported **88.76% backend line coverage** across the API, web gateway, and shared backend modules. CI fails below **50%**, and the Cobertura XML report is available in the `coverage-and-browser-evidence` artifact. The full writing browser tests use deterministic responses. The scoring smoke test uses the real checkpoint. [Verified run](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309) · [Coverage and browser evidence](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309/artifacts/14705207632)
+
+**Live Vertex AI verification.** On November 21, 2026, `make verify` passed through the local Compose gateway with Gemini 3.8 Flash. The check validated feedback scores and citations against the bundled sample, generated and checked two reference drafts, and reproduced all four final scores in a separate local MoE request. [Live verification receipt](docs/ms4/evidence/live-vertex-verification.json)
 
 ### 5. Reproduce the tests
 

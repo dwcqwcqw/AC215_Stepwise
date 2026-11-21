@@ -29,7 +29,7 @@ make test-system-local
 
 `make coverage` includes the API, web gateway and shared backend modules. It fails below 50% and saves Cobertura XML in `runtime/coverage.xml`. Playwright writes failure traces and screenshots to `test-results/`. Use `STEPWISE_EVIDENCE_DIR=runtime/browser-evidence make test-system` to capture the passing workflow. In Linux CI, install Chromium system requirements via `npx playwright install --with-deps chromium`.
 
-For the real full product smoke, first follow [Vertex setup](../setup.md#enable-written-feedback-and-reference-essays), then run `make verify`. The score-only receipt is `runtime/artifacts/score-verification.json`. The live receipt is `runtime/artifacts/verification.json`. Both include request IDs so the underlying calls can be matched to API logs.
+For the real full product smoke, first follow [Vertex setup](../setup.md#enable-written-feedback-and-reference-essays), then run `make verify`. The score-only receipt is `runtime/artifacts/score-verification.json`. The live receipt is `runtime/artifacts/verification.json`. Both include request IDs so the underlying calls can be matched to API logs. The November 21, 2026 local run passed with Gemini 3.8 Flash for draft feedback, reference generation, and feedback on the reference essay. A separate MoE request reproduced all four final scores. [Live Vertex verification receipt](evidence/live-vertex-verification.json)
 
 ## GitHub Actions
 
