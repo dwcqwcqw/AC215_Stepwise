@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 async function sample(page) {
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#connection')).toHaveText('Official IELTS rubric connected');
   await page.getByRole('button', { name: 'Try a sample draft' }).click();
   await expect(page.locator('#essay')).not.toHaveValue('');
@@ -19,6 +19,9 @@ async function capture(page, name) {
 
 test('a learner reviews a draft and downloads an independently checked model essay', async ({ page }) => {
   await sample(page);
+  const request = JSON.parse(await readFile(new URL('../../data/ms3/demo-request.json', import.meta.url), 'utf8'));
+  await page.locator('#prompt').fill(request.prompt);
+  await page.locator('#essay').fill(request.essay);
   await capture(page, 'draft.png');
 
   const response = page.waitForResponse(r => r.url().endsWith('/api/feedback/stream'));

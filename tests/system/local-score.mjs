@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 test('the Docker app shows all four real MoE scores without Google credentials', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Try a sample draft' }).click();
   const scored = page.waitForResponse(response => response.url().endsWith('/api/research-score'));
   await page.getByRole('button', { name: 'Score my writing' }).click();

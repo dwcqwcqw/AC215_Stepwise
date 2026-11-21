@@ -3,7 +3,7 @@
 | Level | Tools and boundary | Cases |
 | --- | --- | --- |
 | Unit | pytest and Node's test runner | Contracts, rounding, target blindness, evidence and citation validation, revision limits, Vertex transport, event parsing and failure recovery |
-| Integration | FastAPI TestClient and deterministic model/index responses | Real JSON and streamed endpoints, terminal result/error handling, fixed scores, 20 official-check fields, range selection and independent final rescore |
+| Integration | FastAPI TestClient and deterministic model/index responses | Real API and web gateway contracts, gateway outages, terminal result/error handling, fixed scores, 20 official-check fields, range selection and independent final rescore |
 | System | Chromium with Playwright, the real web gateway and API | Sample draft, streamed feedback, four criteria, goals, final checked essay, download, and a provider error that preserves the draft |
 | Container smoke | Docker Compose and Python smoke client | Build production images, ingest and index both official sources, validate the pinned checkpoint, score a real sample through the local gateway and verify real results in Chromium without Google authorization |
 | Live provider smoke | Optional Vertex credentials | Live feedback provenance, Gemini reference generation, consistent final target-blind scores and checked quotes/citations |
