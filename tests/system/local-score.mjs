@@ -17,6 +17,9 @@ test('the Docker app shows all four real MoE scores without Google credentials',
   for (const [index, criterion] of ['TR', 'CC', 'LR', 'GRA'].entries()) {
     await expect(cards.nth(index)).toHaveText(result.scores[criterion].toFixed(1));
   }
+  await expect(page.locator('.steps [data-step="goals"]')).toBeHidden();
+  await expect(page.locator('.steps [data-step="model"]')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
   const directory = process.env.STEPWISE_EVIDENCE_DIR;
   if (directory) {
     await mkdir(directory, { recursive: true });

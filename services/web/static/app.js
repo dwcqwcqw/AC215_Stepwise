@@ -336,9 +336,11 @@ fetch('/api/ready').then(response => {
   if (scoreOnly) {
     $('review').textContent = 'Score my writing →';
     $('privacy-note').textContent = 'This score is computed locally. Stepwise does not save your draft.';
-    document.querySelector('[data-step="feedback"]').textContent = 'Your Scores';
-    document.querySelectorAll('.steps [data-step="goals"], .steps [data-step="model"]')
-      .forEach(button => { button.classList.add('hidden'); });
+    const steps = document.querySelector('.steps');
+    steps.classList.add('scores-only');
+    steps.querySelector('[data-step="feedback"]').textContent = 'Your Scores';
+    steps.querySelectorAll('[data-step="goals"], [data-step="model"]')
+      .forEach(button => { button.hidden = true; });
   }
 }).catch(() => {
   $('connection').textContent = 'Stepwise connection unavailable. Please retry shortly.';

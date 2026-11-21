@@ -523,3 +523,24 @@ body.stepwise-app { --ink: #242138; --muted: #615c72; --accent: #5941b5; --tint:
   #review:not(:disabled):active { transform: scale(.96); }
 }
 @keyframes review-shine { 0%, 15% { transform: translateX(-120px) skewX(-20deg); } 60%, 100% { transform: translateX(320px) skewX(-20deg); } }
+
+/* The unauthenticated flow has two steps and shows the local estimates together. */
+.integrated-tabs.scores-only { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.integrated-tabs button[hidden] { display: none; }
+#local-score-summary { flex-wrap: wrap; }
+#local-score-criteria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+#local-score-criteria > div {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+#local-score-criteria span { max-width: none; }
+#local-score-criteria strong { font-size: 36px; }
