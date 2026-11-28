@@ -2,8 +2,8 @@
 
 | Level | Tools and boundary | Cases |
 | --- | --- | --- |
-| Unit | pytest and Node's test runner | Contracts, rounding, target blindness, evidence and citation validation, revision limits, Vertex transport, event parsing and failure recovery |
-| Integration | FastAPI TestClient and deterministic model/index responses | Real API and web gateway contracts, gateway outages, terminal result/error handling, fixed scores, 20 official-check fields, range selection and independent final rescore |
+| Unit | pytest and Node's test runner | Contracts, the readable-English check, rounding, target blindness, evidence and citation validation, revision limits, Vertex transport, event parsing and failure recovery |
+| Integration | FastAPI TestClient and deterministic model/index responses | Real API and web gateway contracts, gateway outages, terminal result/error handling, unreadable input rejected before scoring, fixed scores, 20 official-check fields, range selection and independent final rescore |
 | System | Chromium with Playwright, the real web gateway and API | Sample draft, streamed feedback, four criteria, goals, final checked essay, download, and a provider error that preserves the draft |
 | Container smoke | Docker Compose and Python smoke client | Build production images, ingest and index both official sources, validate the pinned checkpoint, score a real sample through the local gateway and verify real results in Chromium without Google authorization |
 | Live provider smoke | Optional Vertex credentials | Live feedback provenance, Gemini reference generation, consistent final target-blind scores and checked quotes/citations |
@@ -26,6 +26,10 @@ make run
 make verify-score
 make test-system-local
 ```
+
+On Windows without `make`, start and stop the stack with `scripts\run.cmd` and `scripts\stop.cmd`, and run `python -m scripts.verify --score-only` for the score check.
+
+`make lint` applies the full Pyflakes rules (`ruff check --select E9,F`) to `services`, `shared`, `scripts` and `tests`, and the narrower syntax and undefined-name rules to `ms3`.
 
 `make coverage` includes the API, web gateway and shared backend modules. It fails below 50% and saves Cobertura XML in `runtime/coverage.xml`. Playwright writes failure traces and screenshots to `test-results/`. Use `STEPWISE_EVIDENCE_DIR=runtime/browser-evidence make test-system` to capture the passing workflow. In Linux CI, install Chromium system requirements via `npx playwright install --with-deps chromium`.
 

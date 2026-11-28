@@ -8,6 +8,8 @@ cd AC215_Stepwise
 make run
 ```
 
+On Windows without `make`, run `scripts\run.cmd` from PowerShell or Command Prompt in the repository root instead. It needs only Docker Desktop. `scripts\stop.cmd` replaces `make stop`. To enable Gemini there, set the variables below with `$env:GOOGLE_CLOUD_PROJECT = "..."` (and the same for the others) before `scripts\run.cmd`.
+
 Open [Stepwise](http://localhost:8080) and choose **Try a sample draft**, then **Score my writing**. The local MoE produces four Task 2 estimates and their rounded average. API docs are at [localhost:8000/docs](http://localhost:8000/docs).
 
 On a fresh start, Compose builds the application images. The pipeline fetches the two pinned IELTS PDFs, parses and indexes the rubric, and downloads the approximately 600 MB [ModernBERT MoE checkpoint](https://huggingface.co/Baileyy/stepwise-ielts-modernbert-moe). The web service starts when the pipeline and API are ready. The first score request also loads the model into memory. No Google login, training corpus, GPU, or personal Hugging Face account is needed for local scoring.
