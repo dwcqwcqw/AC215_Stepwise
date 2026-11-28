@@ -130,7 +130,7 @@ def test_context_limit_is_a_clear_input_error_in_both_api_modes(monkeypatch):
     def too_long(*args,**kwargs):raise ResearchInputTooLong('Please shorten this essay to fit the scoring context.')
     monkeypatch.setattr(main,'assess_request',too_long)
     with TestClient(main.app) as client:
-        response=client.post('/api/feedback',json={'prompt':'Should transport be public?','essay':'Long text'})
+        response=client.post('/api/feedback',json={'prompt':'Should transport be public?','essay':'This is a long essay about the topic.'})
     assert response.status_code==422
     assert 'shorten' in response.json()['detail']
     messages=[json.loads(line) for line in events(too_long)]

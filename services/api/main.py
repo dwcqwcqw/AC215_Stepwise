@@ -11,6 +11,7 @@ from shared.assessment import assess, generate_essay
 from shared.gemini import ModelUnavailable, configuration
 from shared.monitoring import RequestMetricsMiddleware
 from shared.research_scorer import score as research_score, ResearchModelUnavailable, ResearchInputTooLong
+from shared.input_checks import UnreadableText, require_readable
 
 app=FastAPI(title='Stepwise',version='0.3.0',description='Live rubric-grounded IELTS essay feedback and targeted model essays with qualitative commentary.')
 app.add_middleware(RequestMetricsMiddleware)
@@ -52,6 +53,10 @@ class ModelEssayRequest(BaseModel):
             raise ValueError('Add your original essay in step 1 or enter a position.')
         return self
 
+def readable(prompt,essay=''):
+    """Return HTTP 422 with a plain message, which the browser shows as is."""
+    try:require_readable(prompt,essay)
+    except UnreadableText as error:raise HTTPException(422,str(error)) from error
 @app.get('/health')
 def health(): return {'status':'ok','milestone':'MS2','input_mode':'typed_or_pasted_text'}
 @app.get('/ready')
@@ -71,6 +76,7 @@ def retrieve_context(request:RetrievalRequest):
     except Exception as error:raise HTTPException(503,'Official rubric retrieval unavailable.') from error
 @app.post('/api/research-score')
 def research_scoring(request:EssayRequest):
+    readable(request.prompt,request.essay)
     try:
         result = research_score(request.prompt,request.essay)
         if result.get('mode') == 'modernbert_moe_finetuned':
@@ -96,6 +102,7 @@ def generate_request(requirements,progress=None):
 
 @app.post('/api/feedback')
 def feedback(request:EssayRequest):
+    readable(request.prompt,request.essay)
     started=time.monotonic()
     try:
         result=assess_request(request.prompt,request.essay)
@@ -105,6 +112,7 @@ def feedback(request:EssayRequest):
     except Exception as error:raise HTTPException(503,'Assessment evidence could not be validated; inspect the official rubric pipeline.') from error
 @app.post('/api/model-essay')
 def model_essay(request:ModelEssayRequest):
+    readable(request.prompt,request.source_essay)
     try:return generate_request(request.model_dump())
     except ResearchInputTooLong as error:raise HTTPException(422,str(error)) from error
     except (ModelUnavailable,ResearchModelUnavailable) as error:raise HTTPException(503,str(error)) from error
@@ -114,6 +122,7 @@ STREAM_HEADERS={'Cache-Control':'no-store, no-transform','X-Accel-Buffering':'no
 
 @app.post('/api/feedback/stream')
 def feedback_stream(request:EssayRequest):
+    readable(request.prompt,request.essay)
     def operation(progress):
         started=time.monotonic()
         result=assess_request(request.prompt,request.essay,progress=progress)
@@ -122,5 +131,6 @@ def feedback_stream(request:EssayRequest):
 
 @app.post('/api/model-essay/stream')
 def model_essay_stream(request:ModelEssayRequest):
+    readable(request.prompt,request.source_essay)
     requirements=request.model_dump()
     return StreamingResponse(events(lambda progress:generate_request(requirements,progress)),media_type='application/x-ndjson',headers=STREAM_HEADERS)

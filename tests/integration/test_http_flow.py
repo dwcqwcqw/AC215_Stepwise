@@ -65,3 +65,23 @@ def test_failure_and_invalid_draft_have_distinct_http_contracts(client, sample):
     invalid = client.post("/api/feedback/stream", json={**sample, "essay": "  "})
     assert invalid.status_code == 422
     assert "detail" in invalid.json()
+
+
+GIBBERISH = "fdgfhjgujk jkfchgmn bvgyjfjkxzdf hasdfdtyhgjn vghdyjugmf cgtdefghj hygtfrds dfghjm gfdfg fdfgh"
+
+
+@pytest.mark.parametrize("path", ["/api/research-score", "/api/feedback", "/api/feedback/stream"])
+def test_unreadable_essay_is_rejected_before_scoring(client, sample, path, monkeypatch):
+    calls = []
+    monkeypatch.setattr("services.api.main.research_score", lambda *args: calls.append(args))
+    response = client.post(path, json={**sample, "essay": GIBBERISH})
+    assert response.status_code == 422
+    assert "readable English" in response.json()["detail"]
+    assert calls == []
+
+
+@pytest.mark.parametrize("path", ["/api/model-essay", "/api/model-essay/stream"])
+def test_unreadable_question_is_rejected_before_generation(client, sample, path):
+    response = client.post(path, json={"prompt": GIBBERISH, "source_essay": sample["essay"], "target_band": 7})
+    assert response.status_code == 422
+    assert "question" in response.json()["detail"]
