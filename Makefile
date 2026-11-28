@@ -9,7 +9,8 @@ stop:
 logs:
 	docker compose logs --no-color
 lint:
-	$(PYTHON) ruff check --exclude ms3/colab --select E9,F63,F7,F82 services shared scripts ms3 tests
+	$(PYTHON) ruff check --select E9,F services shared scripts tests
+	$(PYTHON) ruff check --exclude ms3/colab --select E9,F63,F7,F82 ms3
 	npm run lint
 test: test-unit test-integration
 test-unit:

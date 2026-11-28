@@ -1,13 +1,8 @@
 """Regression: a generated 9 is not a successful request for a 5/6/7."""
 from copy import deepcopy
 import pytest
-from shared import assessment
-from shared.targeting import target_profile, adjust_writer_profile, nearest_score_profile, MAX_TARGET_ATTEMPTS, apply_focus_edits
+from shared.targeting import target_profile, adjust_writer_profile, nearest_score_profile, apply_focus_edits
 from shared.band_matching import score_summary
-from shared.gemini import ModelUnavailable
-from shared.progress import events
-from test_assessment import referenced_fixture
-import json
 
 @pytest.mark.parametrize('target',[4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9])
 def test_half_band_profile_has_exact_mean_and_published_integer_rows(target):

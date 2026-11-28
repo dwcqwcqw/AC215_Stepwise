@@ -3,7 +3,6 @@ from copy import deepcopy
 from collections import Counter
 import pytest
 from shared import model_assessment as fast
-from shared.assessment import validate_assessment
 from test_assessment import fixture, ESSAY
 
 
