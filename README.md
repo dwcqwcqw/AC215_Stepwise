@@ -78,7 +78,7 @@ The [MS4 GitHub Actions workflow](.github/workflows/ms4-ci.yml) runs on every pu
 
 | Job | Automated checks and evidence |
 | --- | --- |
-| Lint, unit, integration, and browser tests | Runs Ruff and JavaScript syntax checks, checks that the Windows launcher parses, builds the frontend, runs pytest and Node tests, enforces the backend coverage gate, and runs the Chromium workflow. Uploads coverage, browser screenshots, and failure traces. |
+| Lint, unit, integration, and browser tests | Runs Ruff and JavaScript syntax checks, checks the Windows launcher for syntax errors, builds the frontend, runs pytest and Node tests, enforces the backend coverage gate, and runs the Chromium workflow. Uploads coverage, browser screenshots, and failure traces. |
 | Compose build and real local MoE | Builds and starts the stack from a clean checkout, verifies the rubric index and real local scorer, and checks that the results page shows the four actual scores. Uploads container logs, the scoring receipt, and a real browser screenshot. |
 
 ### 4. Automated testing and coverage
