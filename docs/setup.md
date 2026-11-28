@@ -2,8 +2,8 @@
 
 You need Docker with the Compose v2 plugin (Docker Desktop on macOS and Windows).
 
-- **macOS and Linux:** `make run` also uses make, Bash, and Python 3, which most systems already have.
-- **Windows:** `scripts\run.cmd` uses PowerShell, which comes with Windows. The score check (`python -m scripts.verify --score-only`) also needs Python 3.
+- **macOS and Linux:** `make run` also uses make, Bash, and Python 3.
+- **Windows:** `scripts\run.cmd` uses PowerShell. The score check (`python -m scripts.verify --score-only`) also needs Python 3.
 
 Allow at least 6 GB of RAM for Docker, several GB of disk space, and outbound HTTPS access to the public sources in the [design](ms4/design.md). The images and CPU model work without a GPU.
 
