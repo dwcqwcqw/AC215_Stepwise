@@ -35,19 +35,19 @@ The ingestion pipeline checks the SHA-256 of two official IELTS PDFs, extracts b
 
 ### 2. Local setup, frontend, and API
 
-Install Docker with Compose v2, Bash, Python 3, and make. Allocate at least 6 GB of RAM to Docker and allow outbound HTTPS for the initial downloads. From the repository root, run one command.
+On macOS and Linux, install Docker with Compose v2, Bash, Python 3, and make. On Windows, Docker Desktop is enough (see below). Allocate at least 6 GB of RAM to Docker and allow outbound HTTPS for the initial downloads. From the repository root, run one command.
 
 ```bash
 make run
 ```
 
-**On Windows**, `make` is usually not installed, and `bash` in PowerShell opens WSL rather than Git Bash. Run the same start-up from PowerShell or Command Prompt in the repository root. It needs only Docker Desktop.
+**On Windows**, run the same start-up without make or Bash, from PowerShell or Command Prompt in the repository root.
 
 ```powershell
 scripts\run.cmd
 ```
 
-`scripts\stop.cmd` replaces `make stop`, and `python -m scripts.verify --score-only` replaces `make verify-score`.
+`scripts\stop.cmd` replaces `make stop`, and `python -m scripts.verify --score-only` replaces `make verify-score` (this check needs Python 3).
 
 [Docker Compose](compose.yaml) builds the images, starts Qdrant, and runs the ingest, chunk, and index jobs in order. The API starts after indexing succeeds and prepares the pinned MoE release in its model volume. The browser service waits for API readiness. The first launch downloads about 600 MB of model weights, and subsequent launches reuse the cached checkpoint.
 
