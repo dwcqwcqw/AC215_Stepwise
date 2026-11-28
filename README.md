@@ -41,6 +41,14 @@ Install Docker with Compose v2, Bash, Python 3, and make. Allocate at least 6 GB
 make run
 ```
 
+**On Windows**, `make` is usually not installed, and `bash` in PowerShell opens WSL rather than Git Bash. Run the same start-up from PowerShell or Command Prompt in the repository root. It needs only Docker Desktop.
+
+```powershell
+scripts\run.cmd
+```
+
+`scripts\stop.cmd` replaces `make stop`, and `python -m scripts.verify --score-only` replaces `make verify-score`.
+
 [Docker Compose](compose.yaml) builds the images, starts Qdrant, and runs the ingest, chunk, and index jobs in order. The API starts after indexing succeeds and prepares the pinned MoE release in its model volume. The browser service waits for API readiness. The first launch downloads about 600 MB of model weights, and subsequent launches reuse the cached checkpoint.
 
 - **Frontend at [localhost:8080](http://localhost:8080).** Choose **Try a sample draft**, then **Score my writing**. The browser displays Task Response, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy, and the rounded overall Task 2 estimate. Local scoring requires neither Google credentials nor a GPU.

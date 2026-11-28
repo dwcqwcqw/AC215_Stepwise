@@ -30,6 +30,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: make lint
+      - name: Check that the Windows launcher parses
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/scripts/run.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | ForEach-Object { $_.ToString() }; exit 1 }
       - run: npm run build
       - run: make coverage
       - run: npm test
