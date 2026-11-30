@@ -3,7 +3,7 @@
 You need Docker with the Compose v2 plugin (Docker Desktop on macOS and Windows).
 
 - **macOS and Linux:** `make run` also uses make, Bash, and Python 3.
-- **Windows:** `scripts\run.cmd` uses PowerShell. The score check (`python -m scripts.verify --score-only`) also needs Python 3.
+- **Windows:** `.\scripts\run.cmd` uses PowerShell. The score check (`python -m scripts.verify --score-only`) also needs Python 3.
 
 Allow at least 6 GB of RAM for Docker, several GB of disk space, and outbound HTTPS access to the public sources in the [design](ms4/design.md). The images and CPU model work without a GPU.
 
@@ -13,7 +13,7 @@ cd AC215_Stepwise
 make run
 ```
 
-On Windows, run `scripts\run.cmd` from PowerShell or Command Prompt in the repository root instead. `scripts\stop.cmd` replaces `make stop`. To enable Gemini there, set the variables below with `$env:GOOGLE_CLOUD_PROJECT = "..."` (and the same for the others) before `scripts\run.cmd`.
+On Windows, run `.\scripts\run.cmd` from PowerShell or Command Prompt in the repository root instead. `.\scripts\stop.cmd` replaces `make stop`. To enable Gemini there, set the variables below with `$env:GOOGLE_CLOUD_PROJECT = "..."` (and the same for the others) before `.\scripts\run.cmd`.
 
 Open [Stepwise](http://localhost:8080) and choose **Try a sample draft**, then **Score my writing**. The local MoE produces four Task 2 estimates and their rounded average. API docs are at [localhost:8000/docs](http://localhost:8000/docs).
 

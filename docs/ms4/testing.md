@@ -27,7 +27,7 @@ make verify-score
 make test-system-local
 ```
 
-On Windows without `make`, start and stop the stack with `scripts\run.cmd` and `scripts\stop.cmd`, and run `python -m scripts.verify --score-only` for the score check.
+On Windows without `make`, start and stop the stack with `.\scripts\run.cmd` and `.\scripts\stop.cmd`, and run `python -m scripts.verify --score-only` for the score check.
 
 `make lint` applies the full Pyflakes rules (`ruff check --select E9,F`) to `services`, `shared`, `scripts` and `tests`, and the narrower syntax and undefined-name rules to `ms3`.
 
