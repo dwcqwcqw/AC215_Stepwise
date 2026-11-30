@@ -21,11 +21,31 @@ function essayCredit(result){
     : `Gemini wrote this essay using the official IELTS rubric. ${scorer} checked it without seeing your target band; no revision was needed.`;
 }
 let report=null,brief=null,feedbackInput=null,flowMode='gemini-rag';
+let scoreOnly = false;
+let localScore = null;
+const criterionNames = {
+  TR: 'Task Response', CC: 'Coherence and Cohesion',
+  LR: 'Lexical Resource', GRA: 'Grammatical Range and Accuracy',
+};
 const hasCurrentReview=()=>report&&feedbackInput?.prompt===$('prompt').value.trim()&&feedbackInput?.essay===$('essay').value.trim();
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 for (const [value,label] of [['5.5-6.5','Band 5.5–6.5'],['6.5-7.5','Band 6.5–7.5'],['7.5+','Band 7.5+']]) $('goal-band').add(new Option(label,value,false,value==='6.5-7.5'));
 function error(text){$('error').textContent=text;$('error').classList.toggle('hidden',!text)}
-function screen(name){if(name==='goals'&&flowMode==='qwen-gemini-v1'&&!hasCurrentReview()){error('Review your current essay first, then choose your writing target.');return}if(name==='feedback'&&!report){error('Review your draft first to see feedback.');return}if(name==='model'&&!brief){error('Generate your model essay first.');return}error('');document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('hidden',e.id!==name));document.querySelectorAll('.steps button').forEach(e=>e.classList.toggle('active',e.dataset.step===name));window.scrollTo({top:0,behavior:'smooth'})}
+function screen(name){
+  if (scoreOnly) {
+    if (name === 'feedback') {
+      if (!localScore) {
+        error('Score your draft first.');
+        return;
+      }
+      name = 'local-scores';
+    }
+    if (name === 'goals' || name === 'model') {
+      error('Configure Vertex AI to enable reference essays.');
+      return;
+    }
+  }
+  if(name==='goals'&&flowMode==='qwen-gemini-v1'&&!hasCurrentReview()){error('Review your current essay first, then choose your writing target.');return}if(name==='feedback'&&!report){error('Review your draft first to see feedback.');return}if(name==='model'&&!brief){error('Generate your model essay first.');return}error('');document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('hidden',e.id!==name));document.querySelectorAll('.steps button').forEach(e=>e.classList.toggle('active',e.dataset.step===(name==='local-scores'?'feedback':name)));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.step)));
 $('essay').addEventListener('input',()=>{$('word-count').textContent=`${$('essay').value.trim().split(/\s+/).filter(Boolean).length} words`});
 const sample={"prompt":"School children are becoming far too dependent on computers and this is having an alarming effect on reading and writing skills. Teachers need to avoid using computers in the classroom at all costs and go back to teaching basic study skills.\n\nTo what extent do you agree or disagree?","essay":"Children are born into the digital world. From young age, they know how to operate computers, iPad, and TV. It is part of their daily life. School age children is no exception to the use of computers. They are confident users of computers and very dependent on them which can lead to decline in reading and writing skills. Some teachers utilise the computers well in their lessons, while others avoid the use of computers in their classrooms. I believe good balance of both is needed to help students’ reading and writing skills to improve.\n\nComputers can help students with reading. For example, if students come across unknown words, they can search the unknown words and hear the pronunciation. If it was not for the computers, they have to find someone who knows how to pronounce the words for them. Therefore, computers can play positive role in students’ reading skills.\n\nOn the other hands, writing skills need to be improved by lots of handwritten works. If students are using computers all the time and getting the help of autocorrection, they will not improve their writing skills. They will not know how to edit as autocorrect is doing the job for them.\n\nIn conclusion, I believe that teachers should not allow students to do all the work on the computers especially writing tasks. However, teacher should not avoid the use of computer as computers can be a great help if they use it effectively. Rather than avoiding computers that students are so used to, teachers need to come up with how to use it effectively to enhance students’ reading and writing skills."};
@@ -152,7 +172,64 @@ function renderCriteria(criteria, tabsId, detailId, modelTarget) {
   };
   select(0);
 }
-$('essay-form').addEventListener('submit',async e=>{e.preventDefault();const progress=startProgress('feedback');const button=$('review');button.textContent='Reviewing your writing…';error('');try{report=await streamedRequest('/api/feedback/stream',{prompt:$('prompt').value,essay:$('essay').value},progress.update);feedbackInput={prompt:$('prompt').value.trim(),essay:$('essay').value.trim()};$('feedback-notice').textContent=(isMoE(report.scoring)?'These are practice estimates. Gemini uses the four scores and official IELTS guidance to explain your next steps.':report.summary)+(report.session_reused?' Showing your verified review from this tab.':'');$('feedback-overall').textContent=overallText(report);$('score-summary').innerHTML=`<div><span>Estimated Task 2 band</span><strong>${report.overall_band.toFixed(1)}</strong></div><p>${report.word_count} words · Four equally weighted criteria<br>${feedbackCredit(report)}</p>`+calculationHtml(report);renderCriteria(report.criteria, 'criteria-tabs', 'feedback-detail');screen('feedback')}catch(e){error(e.message)}finally{progress.stop();button.textContent='Review my writing →'}});
+async function showLocalScore(payload) {
+  const button = $('review');
+  button.disabled = true;
+  button.textContent = 'Scoring your writing…';
+  try {
+    const response = await fetch('/api/research-score', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw Error(typeof result.detail === 'string' ? result.detail : 'Check the question and essay, then try again.');
+    }
+    localScore = result;
+    $('local-score-summary').innerHTML =
+      `<div><span>Estimated Task 2 band</span><strong>${result.overall_band.toFixed(1)}</strong></div>` +
+      calculationHtml(result);
+    $('local-score-criteria').innerHTML = Object.entries(criterionNames).map(([code, name]) =>
+      `<div><span>${name}</span><strong>${result.scores[code].toFixed(1)}</strong></div>`).join('');
+    screen('feedback');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Score my writing →';
+  }
+}
+
+$('essay-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('review');
+  const payload = { prompt: $('prompt').value, essay: $('essay').value };
+  error('');
+  if (scoreOnly) {
+    try { await showLocalScore(payload); }
+    catch (failure) { error(failure.message); }
+    return;
+  }
+
+  const progress = startProgress('feedback');
+  button.textContent = 'Reviewing your writing…';
+  try {
+    report = await streamedRequest('/api/feedback/stream', payload, progress.update);
+    feedbackInput = { prompt: payload.prompt.trim(), essay: payload.essay.trim() };
+    $('feedback-notice').textContent = (isMoE(report.scoring)
+      ? 'These are practice estimates. Gemini uses the four scores and official IELTS guidance to explain your next steps.'
+      : report.summary) + (report.session_reused ? ' Showing your verified review from this tab.' : '');
+    $('feedback-overall').textContent = overallText(report);
+    $('score-summary').innerHTML =
+      `<div><span>Estimated Task 2 band</span><strong>${report.overall_band.toFixed(1)}</strong></div>` +
+      `<p>${report.word_count} words · Four equally weighted criteria<br>${feedbackCredit(report)}</p>` +
+      calculationHtml(report);
+    renderCriteria(report.criteria, 'criteria-tabs', 'feedback-detail');
+    screen('feedback');
+  } catch (failure) {
+    error(failure.message);
+  } finally {
+    progress.stop();
+    button.textContent = 'Review my writing →';
+  }
+});
 function annotatedParagraph(paragraph, notes) {
   const matches = [];
   for (const note of notes) {
@@ -240,4 +317,31 @@ $('goals-form').addEventListener('submit', async event => {
   }
 });
 $('download').addEventListener('click',()=>{if(!brief)return;const text=`${brief.title}\n\n${brief.essay}\n\nTarget band range: ${brief.target_range || brief.requirements.target_range || brief.requirements.target_band}\n\n${essayCredit(brief)||brief.commentary.summary}\n\nOverall feedback: ${overallText(brief.commentary)}\n\n${brief.commentary.criteria.map(c=>`${c.name}\n${c.rationale}\nNext step: ${c.next_step}\n${(c.examples?.length ? c.examples : [c.example]).map(e => `${e.before} → ${e.after}${e.reason ? ` (${e.reason})` : ''}`).join('\n')}\nSources: ${c.rubric.map(r=>r.source_url+'#page='+r.page).join(' ')}\n`).join('\n')}`;const blob=new Blob([text],{type:'text/plain'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='stepwise-model-essay.txt';link.click();URL.revokeObjectURL(url)});
-fetch('/api/ready').then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{flowMode=r.scoring_flow||'gemini-rag';$('connection').textContent='Official IELTS rubric connected';$('connection-dot').classList.add('ready');if(isMoE(r.scorer)){const roles=$('model-roles');roles.textContent='Fine-tuned ModernBERT MoE scores your essay. Gemini writes your feedback and a reference essay. MoE checks the draft independently and its scores guide any Gemini revision.';roles.classList.remove('hidden')}}).catch(()=>{$('connection').textContent='Cloud connection unavailable — please retry shortly'});
+$('review').disabled = true;
+fetch('/api/ready').then(response => {
+  if (!response.ok) throw Error('Local API or rubric unavailable');
+  return response.json();
+}).then(ready => {
+  flowMode = ready.scoring_flow || 'gemini-rag';
+  $('connection').textContent = 'Official IELTS rubric connected';
+  $('connection-dot').classList.add('ready');
+  if (!isMoE(ready.scorer)) return;
+
+  scoreOnly = ready.generation?.project_configured === false;
+  const roles = $('model-roles');
+  roles.textContent = scoreOnly
+    ? 'Score your essay on this computer. Connect Vertex AI to add written feedback and reference essays.'
+    : 'Fine-tuned ModernBERT MoE scores your essay. Gemini writes your feedback and a reference essay. MoE checks the draft independently and its scores guide any Gemini revision.';
+  roles.classList.remove('hidden');
+  if (scoreOnly) {
+    $('review').textContent = 'Score my writing →';
+    $('privacy-note').textContent = 'This score is computed locally. Stepwise does not save your draft.';
+    const steps = document.querySelector('.steps');
+    steps.classList.add('scores-only');
+    steps.querySelector('[data-step="feedback"]').textContent = 'Your Scores';
+    steps.querySelectorAll('[data-step="goals"], [data-step="model"]')
+      .forEach(button => { button.hidden = true; });
+  }
+}).catch(() => {
+  $('connection').textContent = 'Stepwise connection unavailable. Please retry shortly.';
+}).finally(() => { $('review').disabled = false; });

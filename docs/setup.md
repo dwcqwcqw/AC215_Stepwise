@@ -1,45 +1,47 @@
-# Run Stepwise in Google Cloud Shell
+# Run Stepwise locally
 
-Prerequisites: Docker Engine + Compose v2 or newer, make, Python 3, gcloud signed into your authorized account, outbound HTTPS, and a Google Cloud project with billing and Vertex AI API already available. Host `uv` is needed only for `make test`.
+Install Docker with the Compose v2 plugin and make. The launcher uses Bash and Python 3. Allow at least 6 GB of RAM for Docker, several GB of disk space, and outbound HTTPS access to the public sources in the [design](ms4/design.md). The images and CPU model work without a GPU.
 
 ```bash
-git clone --branch bei-li https://github.com/dwcqwcqw/stepwise.git
-cd stepwise
-export GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
-export GOOGLE_CLOUD_LOCATION=global
-export GEMINI_MODEL=gemini-3.5-flash
-export STEPWISE_AUTH_DIR=/dev/shm/stepwise-auth
-python3 scripts/cloud-auth.py > /tmp/stepwise-auth.log 2>&1 &
+git clone https://github.com/dwcqwcqw/AC215_Stepwise.git
+cd AC215_Stepwise
 make run
 ```
 
-The auth helper reads the existing gcloud session and refreshes a short-lived access token every 20 minutes in memory-backed `/dev/shm`. The directory is mode 0700, its token is 0600, and only the API container receives a read-only mount. Tokens are never printed, embedded in an image, added to Git or passed to the browser. Keep the helper alive while the demo runs. It does not create API keys or service-account keys. On hosts without `/dev/shm`, provide a private temporary directory through `STEPWISE_AUTH_DIR` and remove it after stopping the demo.
+Open [Stepwise](http://localhost:8080) and choose **Try a sample draft**, then **Score my writing**. The local MoE produces four Task 2 estimates and their rounded average. API docs are at [localhost:8000/docs](http://localhost:8000/docs).
 
-`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `GEMINI_MODEL` are ordinary configuration, not secrets. `GEMINI_MODEL` is configurable because availability differs between projects and model lifecycles. The evidence receipt records the model actually used; a configured model name alone does not prove successful inference.
+On a fresh start, Compose builds the application images. The pipeline fetches the two pinned IELTS PDFs, parses and indexes the rubric, and downloads the approximately 600 MB [ModernBERT MoE checkpoint](https://huggingface.co/Baileyy/stepwise-ielts-modernbert-moe). The web service starts when the pipeline and API are ready. The first score request also loads the model into memory. No Google login, training corpus, GPU, or personal Hugging Face account is needed for local scoring.
 
-Open http://localhost:8080, or Cloud Shell Web Preview on port 8080. API docs: http://localhost:8000/docs. The first run downloads two official PDFs and embedding weights. No essay training corpus is downloaded.
+## Enable written feedback and reference essays
 
-`make run` builds and starts the full container pipeline, then makes **real billable model calls** for draft feedback, essay generation, separate essay assessment and a distinct weak draft. It writes sample inputs/outputs and receipts to `runtime/artifacts`. It fails if Google authorization, the model, citations, excerpts or required criteria are unavailable; there is no template fallback.
+Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) and sign in once with an account authorized to call Vertex AI in your team's project. Billing and the Vertex AI API must already be enabled for that project. The existing Stepwise project can be used by authorized team members.
 
-- `make verify`: repeat the real integration checks (calls Google again).
-- `make test`: local deterministic contract/evidence tests, no Google calls.
-- `make evidence`: capture current logs and previously verified artifacts; does not repeat paid calls.
-- `make logs`: show container logs.
-- `make stop`: stop services while retaining data; stop the auth helper afterward.
+```bash
+gcloud auth login
+export GOOGLE_CLOUD_PROJECT=YOUR_AUTHORIZED_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GEMINI_MODEL=gemini-3.8-flash
+make run
+```
 
-## Troubleshooting
+Non-secret Vertex settings can also be placed in an untracked Compose `.env` file. Select a Gemini model supported by your project and location. Reopen the local browser page and choose **Review my writing**. After feedback, select **Create a model essay**, choose a range and generate an example. The API sends the question and relevant essay text to Vertex AI for Gemini inference. It sends only question and essay to the local scorer, including for independent checks of generated drafts.
 
-- HTTP 401: verify your signed-in gcloud session and restart the auth helper.
-- HTTP 403 / `SERVICE_DISABLED`: inspect the selected project's Vertex API, billing and your permissions. Resolve access in the intended project; do not switch to another organization's project merely because it is listed.
-- HTTP 404: check model availability and `GEMINI_MODEL` against Google's official model documentation.
-- HTTP 429/5xx: bounded retries are built in; rerun once the project's quota/service recovers.
-- Source hash drift: inspect the updated official source and audit it before changing the lock.
-- Evidence validation failure: the assessor selects short essay-span IDs; the server resolves exact original text and attaches verified official rubric records. One repair receives the prior answer and field-level errors. An exhausted repair remains a 503 with the draft preserved. Inspect `assessment_validation_retry` in API logs; these diagnostics contain validation paths/reasons, not learner passages. Run `make test` for the reference, Unicode, unknown-ID and repair regression checks.
+The launcher refreshes a short-lived token using the active gcloud account and keeps it up to date in a private, gitignored `runtime/auth` directory. Only the API container mounts the directory, read-only. The launcher and API never print the token. Stop the stack with `make stop` to remove the token and stop its refresher. Use the same project settings or Compose `.env` when stopping.
 
-Google Cloud Shell provides a temporary development VM and authenticated preview, not persistent production hosting. API/web ports bind to loopback, and Qdrant has no host-published port. Stepwise does not persist learner submissions; Google receives text to perform inference under the selected Cloud project.
+## Run and diagnose
 
-## Verified project and artifact ownership
+| Command | What it does |
+| --- | --- |
+| `make run` | Build, start, and wait for the local web service. Startup makes no Gemini inference calls. |
+| `make verify-score` | Verify official rubric readiness, real local inference, four valid criterion scores and checkpoint identity through the web gateway. |
+| `make verify` | Run the score verification, live Gemini feedback and reference generation, and an independent rescore. This makes billable calls. |
+| `make logs` | Print the pipeline and runtime logs. Use `docker compose logs api` or `docker compose ps -a` for targeted inspection. |
+| `make evidence` | Capture logs and the existing live verification receipt after `make verify`. |
+| `make stop` | Stop the local services and token refresher. Cache and rubric volumes remain available for restart. |
 
-The live run used `stepwise-ac215-20261010` in Harvard’s `self-paid` folder with Vertex AI enabled. An authorized account must have access to the selected project; cloning code does not grant Google Cloud permissions.
+- If a port is in use, set `STEPWISE_WEB_PORT` or `STEPWISE_API_PORT` before launching. Use the same values for verification and stopping.
+- If ingestion fails a source hash check, review the source change before updating the lock. An interrupted checkpoint download can be retried with `make run`.
+- Vertex authorization failures require an active gcloud login and a role in the chosen project. Model and quota errors may require a supported `GEMINI_MODEL`, another approved location, or time for quota recovery.
+- On a streamed request failure the browser keeps the draft or generation requirements available for retry.
 
-If a previous Docker run created root-owned artifact files, restore ownership of only the generated artifact directory before verification: `sudo chown -R "$(id -u):$(id -g)" runtime/artifacts`. A fresh clone creates this directory as the invoking user.
+[Architecture and API contracts](ms4/design.md) · [Automated tests and evidence](ms4/testing.md) · [AC215 milestone instructions](https://harvard-iacs.github.io/2026-AC215/milestone4/)

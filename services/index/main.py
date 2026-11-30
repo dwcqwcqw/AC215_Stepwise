@@ -11,7 +11,7 @@ def main():
     chunks = [json.loads(x) for x in (DATA/'processed/chunks.jsonl').read_text().splitlines()]
     manifest = read_json(DATA/'processed/chunks.manifest.json')
     model = embedder()
-    vectors = [v.tolist() for v in model.embed([c['text'] for c in chunks])]
+    vectors = [v.tolist() for v in model.embed([c['text'] for c in chunks], batch_size=16)]
     import os
     files = sorted(Path(os.getenv('MODEL_CACHE','/cache')).rglob('*.onnx'))
     if not files: raise ValueError('Missing ONNX model file; cannot record embedding fingerprint')

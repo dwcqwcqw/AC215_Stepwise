@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-<link rel="stylesheet" href="/static/styles.css?v=overall-band-card">
+<link rel="stylesheet" href="/static/styles.css?v=ms4-local-score">
 </head>
 <body class="stepwise-app">
 <video class="page-background-video" autoplay muted loop playsinline aria-hidden="true" tabindex="-1">
@@ -35,8 +35,18 @@
 <section id="processing" class="panel processing-panel hidden" aria-label="Writing review progress" aria-busy="false"></section>
 <section id="draft" class="screen">
 <div class="intro"><div><p class="eyebrow">IELTS academic essay practice</p><h1>Good writing starts<br>with your ideas.</h1><p class="lede">Bring your draft. Find the next step.<br>Build a stronger argument, one revision at a time.</p></div></div>
-<p class="notice hidden" id="model-roles"></p><div class="workspace"><form id="essay-form" class="panel editor"><div class="panel-heading"><h2>Your essay</h2><button type="button" id="sample" class="text-button">Try a sample draft</button></div><label for="prompt">Essay question</label><textarea id="prompt" rows="3" maxlength="2000" placeholder="Paste the question you are responding to…" required></textarea><div class="field-heading"><label for="essay">Your draft</label><span id="word-count">0 words</span></div><textarea id="essay" class="essay-input" maxlength="15000" placeholder="Type or paste your essay here…" required></textarea><div class="editor-footer"><small>Your text is sent to Google AI for this review; Stepwise does not save it.</small><button class="primary" id="review" type="submit">Review my writing <span aria-hidden="true">→</span></button></div></form>
+<p class="notice hidden" id="model-roles"></p><div class="workspace"><form id="essay-form" class="panel editor"><div class="panel-heading"><h2>Your essay</h2><button type="button" id="sample" class="text-button">Try a sample draft</button></div><label for="prompt">Essay question</label><textarea id="prompt" rows="3" maxlength="2000" placeholder="Paste the question you are responding to…" required></textarea><div class="field-heading"><label for="essay">Your draft</label><span id="word-count">0 words</span></div><textarea id="essay" class="essay-input" maxlength="15000" placeholder="Type or paste your essay here…" required></textarea><div class="editor-footer"><small id="privacy-note">Your text is sent to Google AI for this review. Stepwise does not save it.</small><button class="primary" id="review" type="submit">Review my writing <span aria-hidden="true">→</span></button></div></form>
 </div>
+</section>
+<section id="local-scores" class="screen hidden" aria-labelledby="local-score-title">
+  <div class="section-intro">
+    <h1 id="local-score-title">Your local writing scores</h1>
+    <p class="lede">These are Task 2 practice estimates from ModernBERT MoE.</p>
+  </div>
+  <div id="local-score-summary" class="score-summary"></div>
+  <div id="local-score-criteria" class="score-summary"></div>
+  <p class="notice">To enable written feedback and reference essays, connect this Stepwise instance to Vertex AI.</p>
+  <div class="bottom-actions"><button class="secondary" data-step="draft">Revise my draft</button></div>
 </section>
 <section id="feedback" class="screen hidden">
   <div class="section-intro">

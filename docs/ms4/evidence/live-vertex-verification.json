@@ -1,0 +1,40 @@
+{
+  "verified_at": "2026-11-21T14:24:58+00:00",
+  "source_revision": "0b9d2cd257e36fe6d23f2c586e703e8b0179d9bf",
+  "environment": "Local Docker Compose on Apple silicon",
+  "command": "make verify",
+  "sample": "data/ms3/demo-request.json",
+  "status": "passed",
+  "scope": "live_vertex",
+  "rubric_points": 359,
+  "checkpoint_sha256": "9a0348f147fe4fce580bcbb38bafc282f820c11affbf24e27da520a17582b77f",
+  "scores": {
+    "TR": 5.0,
+    "CC": 6.0,
+    "LR": 7.5,
+    "GRA": 7.0
+  },
+  "request_ids": {
+    "ready": "e47566c283084f929e02047858edbc0c",
+    "score": "8a12e6229bfb4562a51184549da1b3cf",
+    "feedback": "48a3a2940dd2482f8111b3d04a60e53c",
+    "generation": "7cdc39824c294f02825d362484f7ad32",
+    "audit": "33b417f833714a8d9bfd2e66320f8d45"
+  },
+  "feedback_models": [
+    "gemini-3.8-flash"
+  ],
+  "generation_models": [
+    "gemini-3.8-flash"
+  ],
+  "generated_feedback_models": [
+    "gemini-3.8-flash"
+  ],
+  "reference_scores": {
+    "TR": 6.5,
+    "CC": 7.5,
+    "LR": 7.5,
+    "GRA": 6.5
+  },
+  "drafts_checked": 2
+}

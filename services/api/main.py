@@ -71,7 +71,12 @@ def retrieve_context(request:RetrievalRequest):
     except Exception as error:raise HTTPException(503,'Official rubric retrieval unavailable.') from error
 @app.post('/api/research-score')
 def research_scoring(request:EssayRequest):
-    try:return research_score(request.prompt,request.essay)
+    try:
+        result = research_score(request.prompt,request.essay)
+        if result.get('mode') == 'modernbert_moe_finetuned':
+            from shared.qwen_flow import CRITERIA, score_summary
+            result = {**result, **score_summary([result['scores'][code] for code in CRITERIA])}
+        return result
     except ResearchInputTooLong as error:raise HTTPException(422,str(error)) from error
     except ResearchModelUnavailable as error:raise HTTPException(503,str(error)) from error
     except Exception as error:raise HTTPException(503,'The research scoring service is temporarily unavailable.') from error

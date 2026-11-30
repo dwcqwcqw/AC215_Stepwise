@@ -4,6 +4,102 @@ Stepwise starts with a learner’s own essay. The MS3 experiment asks whether a 
 
 [Open Stepwise](https://stepwise-one.vercel.app) · [Detailed methods and cloud receipts](docs/ms3/matched-cloud/README.md) · [W&B training](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [W&B evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72)
 
+## Milestone 4
+
+Milestone 4 packages Stepwise as a locally runnable IELTS Writing Task 2 application. The browser talks to a local FastAPI service, the evaluated ModernBERT MoE checkpoint runs on the CPU, and Qdrant serves official IELTS rubric evidence. An authorized Vertex AI project enables Gemini-written feedback and reference essays. The implementation and evidence below follow the [AC215 Milestone 4 requirements](https://harvard-iacs.github.io/2026-AC215/milestone4/).
+
+### 1. Application design and code organization
+
+The [application design document](docs/ms4/design.md) includes the [MS2 wireframe](docs/wireframe.md), historical interface screenshots, and how the design evolved from MS1. It traces the learner journey from **Your Draft** through **Feedback**, **Your Goals**, and **Model Essay**. It also includes the solution and technical architecture, a data-flow diagram, a sequence diagram for submitting a draft, and the API contracts.
+
+```mermaid
+flowchart LR
+    Browser <-->|Same-origin HTTP and NDJSON| Web["Web gateway"]
+    Web <--> API["FastAPI"]
+    API <--> Scorer["ModernBERT MoE on CPU"]
+    API <--> Qdrant["Qdrant rubric index"]
+    API <-->|When configured| Gemini["Gemini on Vertex AI"]
+    PDFs["Official IELTS PDFs"] --> Pipeline["Ingest, chunk, embed"] --> Qdrant
+    HF["Pinned model and tokenizer"] --> Scorer
+```
+
+The ingestion pipeline checks the SHA-256 of two official IELTS PDFs, extracts band descriptors and subcriteria, and uses FastEmbed to create the **359-point Qdrant index**. The scorer bootstrap downloads the evaluated MoE checkpoint and checks the weights and tokenizer against the pinned release. A separate Python worker holds the PyTorch and Transformers dependencies. The API sends the scorer only the essay question and text, including when scoring a generated reference essay. [Source lock](data/sources.lock.json) · [Pinned Hugging Face release](https://huggingface.co/Baileyy/stepwise-ielts-modernbert-moe/tree/a717d7902963f5f6a38a724e2decd629f7181b23)
+
+| Code | Responsibility |
+| --- | --- |
+| [`services/web`](services/web) | Browser UI, loading and result states, and the same-origin streaming gateway |
+| [`services/api`](services/api) and [`shared`](shared) | Request validation, HTTP and streaming contracts, retrieval, scoring orchestration, and Vertex AI integration |
+| [`services/ingest`](services/ingest), [`services/chunk`](services/chunk), and [`services/index`](services/index) | Reproducible preparation of the official rubric index |
+| [`ms3`](ms3) | Model training and evaluation, release validation, and CPU scoring |
+| [`tests`](tests) and [`.github/workflows/ms4-ci.yml`](.github/workflows/ms4-ci.yml) | Unit, integration, and browser tests, plus CI automation |
+
+### 2. Local setup, frontend, and API
+
+Install Docker with Compose v2, Bash, Python 3, and make. Allocate at least 6 GB of RAM to Docker and allow outbound HTTPS for the initial downloads. From the repository root, run one command.
+
+```bash
+make run
+```
+
+[Docker Compose](compose.yaml) builds the images, starts Qdrant, and runs the ingest, chunk, and index jobs in order. The API starts after indexing succeeds and prepares the pinned MoE release in its model volume. The browser service waits for API readiness. The first launch downloads about 600 MB of model weights, and subsequent launches reuse the cached checkpoint.
+
+- **Frontend at [localhost:8080](http://localhost:8080).** Choose **Try a sample draft**, then **Score my writing**. The browser displays Task Response, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy, and the rounded overall Task 2 estimate. Local scoring requires neither Google credentials nor a GPU.
+- **Full writing workflow.** Configure an authorized Vertex AI project using the [setup guide](docs/setup.md#enable-written-feedback-and-reference-essays), then use the same `make run` command. Review the four scores with official citations and suggested edits, choose a target range, and generate a downloadable reference essay. Gemini writes the essay with the target as guidance. Local MoE independently scores each generated version, and the API allows one revision if the result is outside the chosen range. The browser shows progress during requests and keeps the draft or goals available after a failure.
+- **API docs at [localhost:8000/docs](http://localhost:8000/docs).** Use `make verify-score` for a real score through the browser gateway. Use `make logs` to inspect services and `make stop` to stop the stack.
+
+| API route | Input | What the app receives |
+| --- | --- | --- |
+| `GET /health` and `GET /ready` | None | Process status or readiness of the rubric index and scorer |
+| `POST /api/research-score` | `prompt` and `essay` | Four criterion scores, overall estimate, and checkpoint provenance |
+| `POST /api/retrieve` | `query`, `criterion`, `target_band`, and optional `top_k` | Matching official rubric entries |
+| `POST /api/feedback/stream` | `prompt` and `essay` | Progress followed by scores, exact draft excerpts, recommendations, and citations |
+| `POST /api/model-essay/stream` | `prompt`, `source_essay`, `target_band`, and optional `target_range`, `position`, and `ideas` | Progress followed by the final reference essay, independent scores, and revision history |
+
+The streaming routes return newline-delimited JSON with progress events and a final result or error. Invalid requests return HTTP 422. Native form validation and API validation handle empty drafts and invalid requests. [Full API and streaming contracts](docs/ms4/design.md#api-contract)
+
+**End-to-end evidence.** The browser walkthrough shows the local frontend and API running the draft, feedback, goals, and reference-essay flow with deterministic model and index responses. The separate Compose run uses the actual Qdrant index and MoE weights and includes a real score receipt and a browser screenshot. [Four-screen walkthrough](docs/ms4/evidence/README.md) · [Real scoring screenshot and receipt](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309/artifacts/14705373820)
+
+### 3. Continuous integration
+
+The [MS4 GitHub Actions workflow](.github/workflows/ms4-ci.yml) runs on every push and on pull requests targeting `milestone4`. It runs two jobs.
+
+| Job | Automated checks and evidence |
+| --- | --- |
+| Lint, unit, integration, and browser tests | Runs Ruff and JavaScript syntax checks, builds the frontend, runs pytest and Node tests, enforces the backend coverage gate, and runs the Chromium workflow. Uploads coverage, browser screenshots, and failure traces. |
+| Compose build and real local MoE | Builds and starts the stack from a clean checkout, verifies the rubric index and real local scorer, and checks that the results page shows the four actual scores. Uploads container logs, the scoring receipt, and a real browser screenshot. |
+
+### 4. Automated testing and coverage
+
+| Level | Tools | What is verified |
+| --- | --- | --- |
+| Unit | pytest and Node's built-in test runner | Request validation, band rounding, evidence and citation checks, target-blind scoring, stream parsing, and retry behavior |
+| Integration | FastAPI TestClient with deterministic provider and index responses | API and gateway contracts, fixed criterion scores, terminal stream behavior, invalid inputs, upstream outages, and rescoring the final reference essay |
+| System | Playwright and Chromium | The learner can submit a draft, see feedback, choose a range, view and download the checked essay, and retry after a streamed error without losing the draft |
+| Real inference smoke test | Docker Compose, a Python smoke client, and Playwright | The browser and web gateway round-trip to the real MoE model and display all four scores from the pinned checkpoint. The rubric contains 359 indexed points. |
+
+The verified run reported **88.76% backend line coverage** across the API, web gateway, and shared backend modules. CI fails below **50%**, and the Cobertura XML report is available in the `coverage-and-browser-evidence` artifact. The full writing browser tests use deterministic responses. The scoring smoke test uses the real checkpoint. [Verified run](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309) · [Coverage and browser evidence](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309/artifacts/14705207632)
+
+**Live Vertex AI verification.** On November 21, 2026, `make verify` passed through the local Compose gateway with Gemini 3.8 Flash. The check validated feedback scores and citations against the bundled sample, generated and checked two reference drafts, and reproduced all four final scores in a separate local MoE request. [Live verification receipt](docs/ms4/evidence/live-vertex-verification.json)
+
+### 5. Reproduce the tests
+
+Install Python 3.12, uv, Node 22, and npm in addition to the Docker setup. Then run `npm ci` to install JavaScript dependencies and `npx playwright install chromium` to install the test browser.
+
+| Command | Purpose |
+| --- | --- |
+| `make lint` and `npm run build` | Run the same source checks and frontend build as CI |
+| `make test` | Run Python and JavaScript unit tests and API/gateway integration tests |
+| `make coverage` | Enforce the 50% backend gate and write `runtime/coverage.xml` |
+| `make test-system` | Run the full browser flow and its failure-and-retry case |
+| `make run`, then `make verify-score` and `make test-system-local` | Test actual local inference by HTTP and from Chromium. Run this in the local scoring mode. |
+| `make verify` | Verify real Gemini feedback, reference generation, and rescoring with an authorized Vertex project. This makes billable inference calls. |
+
+The [test guide](docs/ms4/testing.md) explains the test boundaries, how to reproduce the screenshots, and where the verification receipts and Playwright traces are saved.
+
+### TF presentation and submission
+
+The seven-slide [presentation](docs/ms4/Stepwise_MS4_Presentation.pdf) and [15-minute team walkthrough](docs/ms4/presentation.md) cover the application, design decisions, architecture, tests, and a live demo. MS5 covers full cloud deployment, scaling, and deployment on merge. Submit the full commit SHA of the final team `milestone4` branch in Canvas. [AC215 submission and presentation instructions](https://harvard-iacs.github.io/2026-AC215/milestone4/#submission-instructions)
+
 ## Milestone 3 changes
 
 Milestone 2 shipped an essay coach backed by Gemini and an official rubric index. This submission adds a fine-tuned numeric scorer, paired model evaluation, automated Vertex AI training, and a production release with request logging. The application uses ModernBERT MoE for numeric scores and Gemini for rubric-grounded feedback and reference writing.

@@ -14,3 +14,7 @@ docs/evidence
 .dev
 .ms3-slide-build
 .ms3-local-test
+node_modules
+test-results
+playwright-report
+.coverage

@@ -38,18 +38,24 @@ services:
       chunk: {condition: service_completed_successfully}
       qdrant: {condition: service_healthy}
   api:
-    build: {context: ., dockerfile: services/api/Dockerfile}
+    build: {context: ., dockerfile: services/api/Dockerfile, target: local-moe}
     environment:
       <<: *environment
       GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
       GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-global}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      STEPWISE_SCORING_FLOW: qwen-gemini-v1
+      MS3_SCORER_FORMAT: modernbert-moe-v1
+      MS3_MODEL_DIR: /models/moe-a717d790
+      MS3_WORKER_PYTHON: /opt/ms3-env/bin/python
+      OMP_NUM_THREADS: ${STEPWISE_CPU_THREADS:-2}
       VERTEX_TOKEN_FILE: /run/stepwise-auth/token
     volumes:
-      - ${STEPWISE_AUTH_DIR:-/dev/shm/stepwise-auth}:/run/stepwise-auth:ro
+      - ${STEPWISE_AUTH_DIR:-./runtime/auth}:/run/stepwise-auth:ro
+      - moe-model:/models
       - ./runtime/data:/data:ro
       - ./runtime/model-cache:/cache
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:${STEPWISE_API_PORT:-8000}:8000"]
     depends_on:
       index: {condition: service_completed_successfully}
     healthcheck:
@@ -57,11 +63,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+      start_period: 10m
   web:
     build: {context: ., dockerfile: services/web/Dockerfile}
     environment:
       API_URL: http://api:8000
-    ports: ["127.0.0.1:8080:8080"]
+    ports: ["127.0.0.1:${STEPWISE_WEB_PORT:-8080}:8080"]
     depends_on:
       api: {condition: service_healthy}
     healthcheck:
@@ -69,3 +76,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+
+volumes:
+  moe-model:
