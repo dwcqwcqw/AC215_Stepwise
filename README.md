@@ -35,11 +35,24 @@ The ingestion pipeline checks the SHA-256 of two official IELTS PDFs, extracts b
 
 ### 2. Local setup, frontend, and API
 
-Install Docker with Compose v2, Bash, Python 3, and make. Allocate at least 6 GB of RAM to Docker and allow outbound HTTPS for the initial downloads. From the repository root, run one command.
+You need Docker with Compose v2 (Docker Desktop on macOS and Windows). Allocate at least 6 GB of RAM to Docker and allow outbound HTTPS for the initial downloads.
+
+- **macOS and Linux:** `make run` also uses make, Bash, and Python 3.
+- **Windows:** `scripts\run.cmd` uses PowerShell. The score check (`python -m scripts.verify --score-only`) also needs Python 3.
+
+From the repository root, run one command.
 
 ```bash
 make run
 ```
+
+On Windows, run it from PowerShell or Command Prompt:
+
+```powershell
+scripts\run.cmd
+```
+
+`scripts\stop.cmd` replaces `make stop`, and `python -m scripts.verify --score-only` replaces `make verify-score`.
 
 [Docker Compose](compose.yaml) builds the images, starts Qdrant, and runs the ingest, chunk, and index jobs in order. The API starts after indexing succeeds and prepares the pinned MoE release in its model volume. The browser service waits for API readiness. The first launch downloads about 600 MB of model weights, and subsequent launches reuse the cached checkpoint.
 
@@ -55,25 +68,25 @@ make run
 | `POST /api/feedback/stream` | `prompt` and `essay` | Progress followed by scores, exact draft excerpts, recommendations, and citations |
 | `POST /api/model-essay/stream` | `prompt`, `source_essay`, `target_band`, and optional `target_range`, `position`, and `ideas` | Progress followed by the final reference essay, independent scores, and revision history |
 
-The streaming routes return newline-delimited JSON with progress events and a final result or error. Invalid requests return HTTP 422. Native form validation and API validation handle empty drafts and invalid requests. [Full API and streaming contracts](docs/ms4/design.md#api-contract)
+The streaming routes return newline-delimited JSON with progress events and a final result or error. Invalid requests return HTTP 422. Native form validation and API validation handle empty drafts and invalid requests. The API also returns 422, with a plain message, when the question or essay is not readable English, such as keyboard mashing, placeholder text, or another language. The check runs before the scorer or Gemini is called, because the MoE returns four bands for any input. It measures the share of common English words and was calibrated on the 8,049 MS3 essays. [Readability check](shared/input_checks.py) · [Full API and streaming contracts](docs/ms4/design.md#api-contract)
 
 **End-to-end evidence.** The browser walkthrough shows the local frontend and API running the draft, feedback, goals, and reference-essay flow with deterministic model and index responses. The separate Compose run uses the actual Qdrant index and MoE weights and includes a real score receipt and a browser screenshot. [Four-screen walkthrough](docs/ms4/evidence/README.md) · [Real scoring screenshot and receipt](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309/artifacts/14705373820)
 
 ### 3. Continuous integration
 
-The [MS4 GitHub Actions workflow](.github/workflows/ms4-ci.yml) runs on every push and on pull requests targeting `milestone4`. It runs two jobs.
+The [MS4 GitHub Actions workflow](.github/workflows/ms4-ci.yml) runs on every push and on pull requests targeting `milestone4`. It runs two jobs. Ruff applies the full Pyflakes rules (`E9,F`) to the app code, scripts, and tests, which catches unused imports and variables. The `ms3` research code keeps the narrower syntax and undefined-name rules.
 
 | Job | Automated checks and evidence |
 | --- | --- |
-| Lint, unit, integration, and browser tests | Runs Ruff and JavaScript syntax checks, builds the frontend, runs pytest and Node tests, enforces the backend coverage gate, and runs the Chromium workflow. Uploads coverage, browser screenshots, and failure traces. |
+| Lint, unit, integration, and browser tests | Runs Ruff and JavaScript syntax checks, checks the Windows launcher for syntax errors, builds the frontend, runs pytest and Node tests, enforces the backend coverage gate, and runs the Chromium workflow. Uploads coverage, browser screenshots, and failure traces. |
 | Compose build and real local MoE | Builds and starts the stack from a clean checkout, verifies the rubric index and real local scorer, and checks that the results page shows the four actual scores. Uploads container logs, the scoring receipt, and a real browser screenshot. |
 
 ### 4. Automated testing and coverage
 
 | Level | Tools | What is verified |
 | --- | --- | --- |
-| Unit | pytest and Node's built-in test runner | Request validation, band rounding, evidence and citation checks, target-blind scoring, stream parsing, and retry behavior |
-| Integration | FastAPI TestClient with deterministic provider and index responses | API and gateway contracts, fixed criterion scores, terminal stream behavior, invalid inputs, upstream outages, and rescoring the final reference essay |
+| Unit | pytest and Node's built-in test runner | Request validation, the readable-English check, band rounding, evidence and citation checks, target-blind scoring, stream parsing, and retry behavior |
+| Integration | FastAPI TestClient with deterministic provider and index responses | API and gateway contracts, fixed criterion scores, terminal stream behavior, invalid and unreadable inputs rejected before scoring, upstream outages, and rescoring the final reference essay |
 | System | Playwright and Chromium | The learner can submit a draft, see feedback, choose a range, view and download the checked essay, and retry after a streamed error without losing the draft |
 | Real inference smoke test | Docker Compose, a Python smoke client, and Playwright | The browser and web gateway round-trip to the real MoE model and display all four scores from the pinned checkpoint. The rubric contains 359 indexed points. |
 

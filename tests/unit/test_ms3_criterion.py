@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
@@ -9,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from ms3.criterion_scoring import encode, messages, parse_score, diagnostics
+from ms3.criterion_scoring import messages, parse_score, diagnostics
 from ms3.launch_criterion import bootstrap, budget, FILES
 from ms3.criterion_job import run_training_child
 
@@ -51,7 +50,7 @@ def test_criterion_budget_does_not_reset_when_accounts_change():
 
 
 def test_actual_overlay_bootstrap_enforces_source_hash_and_child_import_path(tmp_path,monkeypatch):
-    source=Path('ms3').resolve()
+    source=Path('ms3').resolve()  # noqa: F841 -- unused; check whether this test should use the source path
     raw={name:('# fixture '+name+'\n').encode() for name in FILES}
     hashes={name:hashlib.sha256(value).hexdigest() for name,value in raw.items()}
     config={'run_name':'fixture'}

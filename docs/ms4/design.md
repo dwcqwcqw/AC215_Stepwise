@@ -101,7 +101,7 @@ Reference generation uses `POST /api/model-essay/stream`. The independent scorer
 | `POST /api/feedback/stream` | `prompt`, `essay` | Progress then feedback with criterion cards, scores, quotes and citations |
 | `POST /api/model-essay/stream` | `prompt`, `source_essay`, `target_band`, optional `target_range`, `position`, `ideas` | Progress then reference essay, checked score, revision history and commentary |
 
-The corresponding feedback and model-essay paths without `/stream` return JSON. A stream contains newline-delimited `progress`, optional `heartbeat`, and one terminal `result` or `error`. Invalid request bodies return HTTP 422 before streaming. Providers and index failures produce a visible stream error or HTTP 503 on JSON routes. Intake constraints and schemas are available in [local OpenAPI docs](http://localhost:8000/docs).
+The corresponding feedback and model-essay paths without `/stream` return JSON. A stream contains newline-delimited `progress`, optional `heartbeat`, and one terminal `result` or `error`. Invalid request bodies return HTTP 422 before streaming. So does a question or essay that is not readable English: `shared/input_checks.py` rejects text with too few common English words before the scorer or Gemini is called. Providers and index failures produce a visible stream error or HTTP 503 on JSON routes. Intake constraints and schemas are available in [local OpenAPI docs](http://localhost:8000/docs).
 
 ## Repository organization
 

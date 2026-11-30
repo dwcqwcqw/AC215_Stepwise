@@ -8,7 +8,7 @@ spec=importlib.util.spec_from_file_location('verify_target_bands',Path(__file__)
 script=importlib.util.module_from_spec(spec);spec.loader.exec_module(script)
 
 def test_real_verifier_uses_one_request_and_preserves_preset_target(monkeypatch):
-    requests=[];token='a'*64
+    requests=[];token='a'*64  # noqa: F841 -- unused; check whether this test should pass the token on
     def open_request(request,timeout):
         requests.append(json.loads(request.data))
         value={'status':'generated_with_commentary','requirements':{'target_band':7}}
