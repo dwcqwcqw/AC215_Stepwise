@@ -4,7 +4,17 @@ Stepwise helps a learner review an IELTS Writing Task 2 draft and see how a refe
 
 ## Interface and user flows
 
-The [MS2 interaction wireframe](../wireframe.md) describes the original four screens. The [MS2 report](../Stepwise_MS2_Report.pdf) documents the design and the changes from MS1. These are two saved MS2 interface views.
+The [MS2 interaction wireframe](../wireframe.md) describes the original four screens. The [MS2 report](../Stepwise_MS2_Report.pdf) documents the design and the changes from MS1.
+
+The original mockups show the learner's path through the four screens and the loading states.
+
+| Draft | Feedback | Goals | Model Essay |
+| --- | --- | --- | --- |
+| ![Draft mockup](../wireframe%20image/01-draft.png) | ![Feedback mockup](../wireframe%20image/02-feedback.png) | ![Goals mockup](../wireframe%20image/03-goals.png) | ![Model Essay mockup](../wireframe%20image/04-model-essay.png) |
+
+[Reviewing state](../wireframe%20image/01b-reviewing.png) · [Writing the reference essay](../wireframe%20image/03b-writing-essay.png)
+
+These two saved MS2 interface views show how the design was implemented.
 
 | MS2 draft editor | MS2 criterion feedback |
 | --- | --- |
