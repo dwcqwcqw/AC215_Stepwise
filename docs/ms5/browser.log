@@ -1,0 +1,12 @@
+/api/ready 200 0d772160e89c443aa0eb0df0b55d9851
+/api/feedback/stream 200 91265b34d69145b785d7a6a594d0c346
+draft 6.5
+/api/model-essay/stream 200 0a685c89408a49508acdda1fccc1d07d
+comparison [
+  'Task Response\t5.0\t7.0\t+2.0',
+  'Coherence and Cohesion\t5.5\t7.5\t+2.0',
+  'Lexical Resource\t7.5\t7.5\t0.0',
+  'Grammatical Range and Accuracy\t7.5\t7.5\t0.0'
+]
+mobile width [ 390, 390 ]
+download OK

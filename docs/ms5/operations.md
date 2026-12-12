@@ -45,6 +45,10 @@ python3 -m scripts.ms5_live
 
 For later releases use `bash deploy/k8s/rollout.sh "$repo/ms5@$digest"`. GitHub Actions does this after tests pass on main. The private service address must stay stable. If the service is recreated, repeat the tagged edge deployment and test it again. To restore an earlier release, set the deployment's app image to the previously verified digest. To bypass GKE in an emergency, restore the recorded Cloud Run revision with `gcloud run services update-traffic stepwise-api --region=us-central1 --to-revisions=stepwise-api-range-8914089=100`.
 
+## Vercel frontend
+
+Use the existing Stepwise project under Bailey’s projects. Check that the existing Vercel OIDC configuration and private Cloud Run URL are present. From the repository root, run `vercel deploy --prod --skip-domain --scope baileys-projects-7e3a3dc4` after linking to the existing project. Verify the staged HTML, `/api/ready` and a scoring request. Promote the verified deployment with `vercel promote "$DEPLOYMENT_URL" --scope baileys-projects-7e3a3dc4` and repeat the public API check. Retain the preceding deployment for rollback.
+
 ## Manual scale exercise
 
 ```bash

@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "scope": "public",
+  "calibration": "024027c928d1",
+  "index": "74c9d9852495151d",
+  "points": 359,
+  "draft": {
+    "TR": 5,
+    "CC": 5.5,
+    "LR": 7.5,
+    "GRA": 7.5
+  },
+  "reference": {
+    "TR": 6.5,
+    "CC": 7.0,
+    "LR": 7.5,
+    "GRA": 7.0
+  },
+  "feedback_models": [
+    "gemini-3.8-flash"
+  ],
+  "generation_models": [
+    "gemini-3.8-flash"
+  ],
+  "commentary_models": [
+    "gemini-3.8-flash"
+  ],
+  "target_blind_recheck": true,
+  "requests": {
+    "/api/ready": [
+      "dd03ed2516c64c15bd64e1ee4fe90858"
+    ],
+    "/api/research-score": [
+      "18722dac0feb4a308e1b7dc7d95b6b84",
+      "8f609622d3e244a192949d87d9849157"
+    ],
+    "/api/feedback/stream": [
+      "4e622ee383a244b9b92ae35e977dd110"
+    ],
+    "/api/model-essay/stream": [
+      "b5e3c0c3ce1846778d95a4bb037585d6"
+    ]
+  }
+}

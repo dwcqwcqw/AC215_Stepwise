@@ -10,6 +10,15 @@ Stepwise starts with a learner’s own essay. The MS3 experiment asks whether a 
 
 Choose **Try a sample draft**, request feedback, select a target range and generate a model essay. Compare the two essays by criterion. A positive difference describes the model essay, not a measured gain in the learner's ability. The scorer never receives the requested target. The same model evaluates the original essay and the final reference text.
 
+### Verified release · December 12, 2026
+
+[Release evidence](docs/ms5/release.md) · [Scaling log](docs/ms5/scale.log) · [GitHub Actions](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/48920572399) · [App QR code](docs/ms5/stepwise.png)
+
+- **GKE** served the real scorer and Vertex AI workflow. The manual scaling exercise reached 1 → 2 → 1 ready replicas.
+- **CI** measured 80.81% line coverage (1,310 of 1,621). Both test jobs passed. The initial release used the rollout script directly. Automatic deployment is reserved for pushes to `main`.
+- **ML** reduced macro MAE from 1.169 to 1.087 on 128 evaluation essays with the calibrated scorer. The [model receipt](docs/ms5/calibration.json) includes per-criterion errors.
+- **Public app** passed a browser walkthrough from draft to downloadable model essay, including [the side-by-side score comparison](docs/ms5/comparison.png).
+
 ### Deployment and scaling
 
 ```mermaid
@@ -129,7 +138,7 @@ The streaming routes return newline-delimited JSON with progress events and a fi
 
 ### 3. Continuous integration
 
-The [MS4 GitHub Actions workflow](.github/workflows/ms5.yml) runs on every push and on pull requests targeting `milestone4`. It runs two jobs. Ruff applies the full Pyflakes rules (`E9,F`) to the app code, scripts, and tests, which catches unused imports and variables. The `ms3` research code keeps the narrower syntax and undefined-name rules.
+The [archived MS4 workflow](https://github.com/dwcqwcqw/AC215_Stepwise/blob/milestone4/.github/workflows/ms4-ci.yml) ran two jobs on pushes and pull requests targeting `milestone4`. Ruff applies the full Pyflakes rules (`E9,F`) to the app code, scripts, and tests, which catches unused imports and variables. The `ms3` research code keeps the narrower syntax and undefined-name rules.
 
 | Job | Automated checks and evidence |
 | --- | --- |
@@ -145,7 +154,7 @@ The [MS4 GitHub Actions workflow](.github/workflows/ms5.yml) runs on every push 
 | System | Playwright and Chromium | The learner can submit a draft, see feedback, choose a range, view and download the checked essay, and retry after a streamed error without losing the draft |
 | Real inference smoke test | Docker Compose, a Python smoke client, and Playwright | The browser and web gateway round-trip to the real MoE model and display all four scores from the pinned checkpoint. The rubric contains 359 indexed points. |
 
-The verified run reported **88.76% backend line coverage** across the API, web gateway, and shared backend modules. CI fails below **50%**, and the Cobertura XML report is available in the `coverage-and-browser-evidence` artifact. The full writing browser tests use deterministic responses. The scoring smoke test uses the real checkpoint. [Verified run](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309) · [Coverage and browser evidence](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309/artifacts/14705207632)
+The verified run reported **88.76% backend line coverage** across the API, web gateway, and shared backend modules. The historical MS4 gate was **50%**, and the Cobertura XML report is available in the `coverage-and-browser-evidence` artifact. The full writing browser tests use deterministic responses. The scoring smoke test uses the real checkpoint. [Verified run](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309) · [Coverage and browser evidence](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/44900262309/artifacts/14705207632)
 
 **Live Vertex AI verification.** On November 21, 2026, `make verify` passed through the local Compose gateway with Gemini 3.8 Flash. The check validated feedback scores and citations against the bundled sample, generated and checked two reference drafts, and reproduced all four final scores in a separate local MoE request. [Live verification receipt](docs/ms4/evidence/live-vertex-verification.json)
 
@@ -157,7 +166,7 @@ Install Python 3.12, uv, Node 22, and npm in addition to the Docker setup. Then 
 | --- | --- |
 | `make lint` and `npm run build` | Run the same source checks and frontend build as CI |
 | `make test` | Run Python and JavaScript unit tests and API/gateway integration tests |
-| `make coverage` | Enforce the 50% backend gate and write `runtime/coverage.xml` |
+| `make coverage` | Enforce the current 70% backend gate and write `runtime/coverage.xml` |
 | `make test-system` | Run the full browser flow and its failure-and-retry case |
 | `make run`, then `make verify-score` and `make test-system-local` | Test actual local inference by HTTP and from Chromium. Run this in the local scoring mode. |
 | `make verify` | Verify real Gemini feedback, reference generation, and rescoring with an authorized Vertex project. This makes billable inference calls. |
