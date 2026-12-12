@@ -372,11 +372,11 @@ flowchart LR
 
 ### Serving and verification
 
-The current product uses Cloud Run revision `stepwise-api-range-8914089`, with the same evaluated MoE checkpoint, behind the Vercel gateway. The preceding MoE release passed the complete original-essay, feedback, reference-essay and target-blind rescoring flow; its [historical release receipt](docs/ms3/matched-cloud/serving-release.json) describes that earlier revision.
+The MS3 release used Cloud Run revision `stepwise-api-range-8914089`, with the same evaluated MoE checkpoint, behind the Vercel gateway. The preceding MoE release passed the complete original-essay, feedback, reference-essay and target-blind rescoring flow; its [historical release receipt](docs/ms3/matched-cloud/serving-release.json) describes that earlier revision.
 
 For the range update, a real private-preview request for **5.5–6.5** produced a first independent estimate of **7.0**. After one revision, the independent estimate was **6.5**, within the selected range. This is one integration check, not a study of success rates across all ranges. [Range verification receipt](docs/ms3/matched-cloud/range-verification.json) · [Range and failure-path tests](tests/unit/test_qwen_flow.py).
 
-Vercel hosts the interface and same-origin gateway. A short-lived project-scoped identity invokes the private Cloud Run API. The API runs the MoE checkpoint and uses the official IELTS index of 359 chunks and Google Vertex AI for writing.
+Vercel hosts the interface and same-origin gateway. In MS5 a short-lived project identity invokes the private Cloud Run proxy, which forwards requests to GKE. The GKE pods serve the calibrated MoE, retrieve evidence from 359 rubric entries and call Vertex AI for writing.
 
 ## Public API
 
@@ -410,7 +410,7 @@ A scoring response returns `mode: modernbert_moe_finetuned`, `training_run_id: z
 
 ## Production monitoring
 
-Cloud Run sends structured request completion logs to **Cloud Logging**. The FastAPI middleware emits an `http_request_completed` event with the route template, method, HTTP status, request ID, response completion, and elapsed milliseconds. The log marks HTTP errors and uses ERROR severity for application responses at 500 or above. The duration includes backend request processing and covers the full response for streaming routes. The API's `latency_ms` reports scoring time from the scorer. Logs omit essay content, request bodies, authorization headers, and query strings. [Request middleware](shared/monitoring.py).
+GKE sends structured application logs to **Cloud Logging**. The FastAPI middleware emits an `http_request_completed` event with the route template, method, HTTP status, request ID, response completion, and elapsed milliseconds. The log marks HTTP errors and uses ERROR severity for application responses at 500 or above. The duration includes backend request processing and covers the full response for streaming routes. The API's `latency_ms` reports scoring time from the scorer. Logs omit essay content, request bodies, authorization headers, and query strings. [Request middleware](shared/monitoring.py).
 
 | What to check | Where to look |
 | --- | --- |
@@ -424,8 +424,9 @@ Cloud Run sends structured request completion logs to **Cloud Logging**. The Fas
 Open the Stepwise project in [Cloud Logging](https://console.cloud.google.com/logs/query?project=stepwise-ac215-20261010) and select the `_Default` bucket view in `us-east4` if the project-wide scope is unavailable. The region of the log bucket differs from the Cloud Run service region. Paste this filter and set a time range that includes the request.
 
 ```text
-resource.type="cloud_run_revision"
-resource.labels.service_name="stepwise-api"
+resource.type="k8s_container"
+resource.labels.cluster_name="stepwise-ms5"
+resource.labels.namespace_name="stepwise"
 jsonPayload.event="http_request_completed"
 ```
 
@@ -434,16 +435,16 @@ Add `jsonPayload.request_id="YOUR_REQUEST_ID"` to trace a response. From an auth
 ```sh
 REQUEST_ID=replace-with-the-X-Request-ID-value
 gcloud logging read \
-  "resource.type=cloud_run_revision AND resource.labels.service_name=stepwise-api AND jsonPayload.event=http_request_completed AND jsonPayload.request_id=$REQUEST_ID" \
+  "resource.type=k8s_container AND resource.labels.cluster_name=stepwise-ms5 AND resource.labels.namespace_name=stepwise AND jsonPayload.event=http_request_completed AND jsonPayload.request_id=$REQUEST_ID" \
   --project=stepwise-ac215-20261010 --location=us-east4 \
   --bucket=_Default --view=_AllLogs --freshness=1d --limit=10 --format=json
 ```
 
 The team uses the service's built-in request, error, and latency metrics and investigates failed requests by ID. Access to private Cloud Logs follows the project's existing IAM roles. The public API and repository evidence are available to the teaching staff through the links above. [Cloud Run Metrics](https://console.cloud.google.com/run/detail/us-central1/stepwise-api/metrics?project=stepwise-ac215-20261010) · [Cloud Run logging documentation](https://cloud.google.com/run/docs/logging) · [Recorded request log from the earlier Qwen release](docs/ms3/public-request-log.json).
 
-## Automated Vertex AI Pipeline
+## MS3 Vertex AI training pipeline
 
-The completed course workflow is the Qwen experiment `stepwise-ms3-formal-20261031-f-subset`. The Vertex Pipeline launches one Custom Training task. Its container checks the pinned source, prepares disjoint splits, trains the LoRA model, evaluates the same frozen test IDs before and after adaptation, logs to W&B, and stores artifacts in Cloud Storage. The current MoE and matched blind evaluation ran as separate Vertex Custom Jobs.
+The MS3 workflow ran the Qwen experiment `stepwise-ms3-formal-20261031-f-subset`. The Vertex Pipeline launches one Custom Training task. Its container checks the pinned source, prepares disjoint splits, trains the LoRA model, evaluates the same frozen test IDs before and after adaptation, logs to W&B, and stores artifacts in Cloud Storage. The current MoE and matched blind evaluation ran as separate Vertex Custom Jobs.
 
 ```sh
 MS3_TRAIN_IMAGE=us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-training@sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d
