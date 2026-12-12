@@ -1,0 +1,61 @@
+{
+  "scope": "Additional broad topical alignment check of training questions and the first 650 essay characters, not full essay grading",
+  "selection": "random.Random(310215).sample on the 5604-row frozen training pool",
+  "sample_count": 12,
+  "source_train_sha256": "a49040f8ad2bff68d3743ddad51c2c6301f1b81d9ac42c11719754913aa9944f",
+  "records": [
+    {
+      "id": "638de7e6ec513d00181263be",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "64e173fcefce1f0018b48f60",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "654b75996d78320012f069e6",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "68cb4ac82a54180012b93733",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "63c7808833b0da00186693c2",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "63d1fd26fdb82600183ceff6",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "677f53e22bd9350011ea03f2",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "622a1aba63df6c0019056750",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "644e6f9bbc145000188d12e4",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "656eec7ce6f89f00112e92a6",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "5fb43517671d2c0018fb56dc",
+      "finding": "Opening broadly addresses the paired question topic"
+    },
+    {
+      "id": "63759d72d1146c00196061a7",
+      "finding": "Opening broadly addresses the paired question topic"
+    }
+  ],
+  "label_check": "Source parquet criterion-band fields match prepared labels on inspected record 638de7e6ec513d00181263be. No labels were changed.",
+  "limitations": [
+    "Does not establish full task coverage or examiner correctness.",
+    "No population mismatch rate is inferred from this small sample."
+  ]
+}

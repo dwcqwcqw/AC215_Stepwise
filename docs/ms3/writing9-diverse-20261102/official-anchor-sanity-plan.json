@@ -1,0 +1,43 @@
+{
+  "registered_at_utc": "2026-11-02T14:49:46.932018+00:00",
+  "purpose": "Ancillary official examiner overall-band sanity check; never a source of four invented criterion labels, training, checkpoint selection or tuning",
+  "source": {
+    "url": "https://ielts.org/cdn/computer-delivered-sample-tests-academic-writing/ielts-academic-writing-example-responses-to-parts-1-and-2-with-band-scores-and-examiner-comments.pdf",
+    "sha256": "cb320fda1d1eb3311900747a856c6c01520203357b1951be466dcac7f2ee9e72",
+    "reason": "Typed official responses allow verified transcription; scanned handwritten2023 samples are not scored from unreliable OCR."
+  },
+  "question_source": "https://ielts.inspera.com/player/?assessmentRunId=189733431&context=exam",
+  "question_verified_in_normal_public_browser": true,
+  "transcription": "Typed PDF text extracted and visually checked against rendered original pages4and5; spelling/errors retained. Unreliable handwritten2023 OCR excluded before model predictions. All four paragraph boundaries in each response visually checked; raw line-wrapping extraction draft retained privately.",
+  "anchors_sha256": "954102780c07819de612b2aaadac9bcd7082ed80d3b939d4420c858fcc15af2d",
+  "records": 2,
+  "question_families": 1,
+  "overall_bands": [
+    5.5,
+    7.5
+  ],
+  "four_criterion_labels_available": false,
+  "finetune_overlap_audit": [
+    {
+      "id": "official-computer-task2-response1",
+      "word_count": 198,
+      "paragraphs": 4,
+      "question_similarity_threshold": 0.6,
+      "similar_training_prompt_count": 1,
+      "maximum_training_essay_5gram_jaccard": 0.0029069767441860465,
+      "essay_near_match": false
+    },
+    {
+      "id": "official-computer-task2-response2",
+      "word_count": 375,
+      "paragraphs": 4,
+      "question_similarity_threshold": 0.6,
+      "similar_training_prompt_count": 1,
+      "maximum_training_essay_5gram_jaccard": 0.0038240917782026767,
+      "essay_near_match": false
+    }
+  ],
+  "base_pretraining_contamination_unknown": true,
+  "inference_timing": "Only after immutable Qwen candidate freeze. Do not use these values to choose a new model or edit training.",
+  "interpretation": "Report both official overall labels and actual final model overall estimates. Two cases in one family cannot establish examiner accuracy or generalization. Gross overall errors or reversed ranking require deployment review even if website-label metric improves. No additional paid Gemini calls for these anchors."
+}

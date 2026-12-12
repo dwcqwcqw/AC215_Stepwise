@@ -1,0 +1,38 @@
+{
+  "scope": "Two public official overall-only anchors, qualitative sanity after selection; NOT criterion accuracy or independent benchmark",
+  "used_for_training_or_model_selection": false,
+  "pretraining_contamination_unknown": true,
+  "candidate_freeze_sha256": "18dd8461d65e077c169e10a6108ca781b10e9a60864f69ec36da883a22a54e44",
+  "anchor_input_sha256": "954102780c07819de612b2aaadac9bcd7082ed80d3b939d4420c858fcc15af2d",
+  "model_input_fields": [
+    "prompt",
+    "essay"
+  ],
+  "new_api_or_cloud_gpu_spend_usd": 0,
+  "records": [
+    {
+      "id": "official-computer-task2-response1",
+      "official_overall_band": 5.5,
+      "official_four_criterion_scores_available": false,
+      "qwen_estimated_criteria": {
+        "TR": 5.0,
+        "CC": 5.5,
+        "LR": 6.0,
+        "GRA": 5.5
+      },
+      "qwen_four_score_mean": 5.5
+    },
+    {
+      "id": "official-computer-task2-response2",
+      "official_overall_band": 7.5,
+      "official_four_criterion_scores_available": false,
+      "qwen_estimated_criteria": {
+        "TR": 6.0,
+        "CC": 6.5,
+        "LR": 5.5,
+        "GRA": 7.0
+      },
+      "qwen_four_score_mean": 6.25
+    }
+  ]
+}

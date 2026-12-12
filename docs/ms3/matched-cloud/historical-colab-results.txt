@@ -1,0 +1,15 @@
+- row "Macro MAE TR CC LR GRA ≤5.5 6–7 ≥7.5":
+- row "Qwen LoRA 1.227 1.179 1.014 1.300 1.414 1.530 0.702 1.793":
+- row "ModernBERT MoE 1.279 1.193 0.929 1.421 1.571 1.327 0.702 2.397":
+- row "ModernBERT MLP 1.291 1.171 0.971 1.436 1.586 1.550 0.587 2.310":
+- row "DeepSeek 1.5B 1.341 1.207 0.943 1.557 1.657 1.822 0.620 2.009":
+- row "Gemini + RAG 1.400 1.236 1.107 1.407 1.850 1.054 0.971 2.897":
+- row "Gemini no RAG 1.436 1.271 1.157 1.479 1.836 1.243 0.988 2.707":
+- row "Macro MAE gain Macro gain 95% CI GRA MAE gain GRA gain 95% CI":
+- row "Qwen LoRA vs Gemini + RAG 0.173 [0.014, 0.329] 0.436 [0.136, 0.729]":
+- row "Qwen LoRA vs Gemini no RAG 0.209 [0.066, 0.346] 0.421 [0.150, 0.679]":
+- row "ModernBERT MoE vs Gemini + RAG 0.121 [-0.014, 0.255] 0.279 [0.036, 0.521]":
+- row "ModernBERT MoE vs Gemini no RAG 0.157 [0.034, 0.280] 0.264 [0.036, 0.486]":
+- row "ModernBERT MoE vs ModernBERT MLP 0.012 [-0.068, 0.096] 0.014 [-0.129, 0.157]":
+- row "Gemini + RAG vs Gemini no RAG 0.036 [-0.009, 0.082] -0.014 [-0.107, 0.086]":
+- generic: Saved comparison · 70/72 matched essays

@@ -1,0 +1,10 @@
+{
+  "final_control_hashes_valid": true,
+  "all16_valid": true,
+  "public_metrics_match_wandb_readback": true,
+  "new_deployment": false,
+  "protected_candidate_sources_unchanged": true,
+  "capacity_protocol_mutation_check": "changed paid budget rejected",
+  "full_test_suite_rerun": false,
+  "scope": "Real artifact and protocol guard validation; not an E2E deployment test"
+}

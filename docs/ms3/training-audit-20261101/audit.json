@@ -1,0 +1,343 @@
+{
+  "source_files_sha256": {
+    "ms3/data.py": "556464cc6ecf781bae02e5d2e64e6489e186c239540c08efeb1e920870f0f073",
+    "ms3/subset.py": "26c8dff20d1c6b8f6aa6bc25020b1f057d253dfb460b3233c540720b65bac569",
+    "ms3/train.py": "1c820cb0d2365859da47608d9a6991c4c15be6f485ec6b973e467a42281d50b6",
+    "ms3/completion_loss.py": "335d62a52bbe69856d2850eaf2803fd26d3372414528af32c38fb0e04fad0cc8"
+  },
+  "data": {
+    "raw_source_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+    "raw_records": 8049,
+    "unique_source_ids": 8049,
+    "full_clean_records": 8041,
+    "mapped_label_mismatches": 0,
+    "mapped_text_mismatches": 0,
+    "family_overlap_count": 0,
+    "selected_training_records": 2048,
+    "training_pool_counts": {
+      "TR": {
+        "1.0": 1,
+        "2.0": 1,
+        "4.0": 1038,
+        "4.5": 61,
+        "5.0": 881,
+        "5.5": 226,
+        "6.0": 1105,
+        "6.5": 159,
+        "7.0": 829,
+        "7.5": 58,
+        "8.0": 414,
+        "8.5": 7,
+        "9.0": 824
+      },
+      "CC": {
+        "1.0": 1,
+        "2.0": 1,
+        "4.0": 1164,
+        "5.0": 658,
+        "5.5": 2,
+        "6.0": 2038,
+        "6.5": 8,
+        "7.0": 1201,
+        "7.5": 2,
+        "8.0": 12,
+        "9.0": 517
+      },
+      "LR": {
+        "4.0": 1884,
+        "5.0": 570,
+        "6.0": 877,
+        "7.0": 771,
+        "8.0": 986,
+        "9.0": 516
+      },
+      "GRA": {
+        "4.0": 1809,
+        "5.0": 399,
+        "6.0": 652,
+        "7.0": 367,
+        "8.0": 674,
+        "9.0": 1703
+      }
+    },
+    "selected_training_counts": {
+      "TR": {
+        "1.0": 1,
+        "2.0": 1,
+        "4.0": 371,
+        "4.5": 17,
+        "5.0": 328,
+        "5.5": 82,
+        "6.0": 405,
+        "6.5": 72,
+        "7.0": 293,
+        "7.5": 23,
+        "8.0": 147,
+        "8.5": 7,
+        "9.0": 301
+      },
+      "CC": {
+        "1.0": 1,
+        "2.0": 1,
+        "4.0": 420,
+        "5.0": 252,
+        "5.5": 2,
+        "6.0": 735,
+        "6.5": 8,
+        "7.0": 431,
+        "7.5": 2,
+        "8.0": 8,
+        "9.0": 188
+      },
+      "LR": {
+        "4.0": 669,
+        "5.0": 208,
+        "6.0": 340,
+        "7.0": 271,
+        "8.0": 374,
+        "9.0": 186
+      },
+      "GRA": {
+        "4.0": 646,
+        "5.0": 148,
+        "6.0": 244,
+        "7.0": 132,
+        "8.0": 251,
+        "9.0": 627
+      }
+    },
+    "validation_selected_counts": {
+      "TR": {
+        "4.0": 20,
+        "4.5": 2,
+        "5.0": 20,
+        "5.5": 6,
+        "6.0": 24,
+        "6.5": 8,
+        "7.0": 18,
+        "7.5": 2,
+        "8.0": 7,
+        "9.0": 21
+      },
+      "CC": {
+        "4.0": 33,
+        "5.0": 16,
+        "6.0": 45,
+        "7.0": 24,
+        "9.0": 10
+      },
+      "LR": {
+        "4.0": 41,
+        "5.0": 11,
+        "6.0": 22,
+        "7.0": 17,
+        "8.0": 21,
+        "9.0": 16
+      },
+      "GRA": {
+        "4.0": 41,
+        "5.0": 8,
+        "6.0": 7,
+        "7.0": 6,
+        "8.0": 22,
+        "9.0": 44
+      }
+    },
+    "training_mode": {
+      "TR": 6.0,
+      "CC": 6.0,
+      "LR": 4.0,
+      "GRA": 4.0
+    },
+    "training_median": {
+      "TR": 6.0,
+      "CC": 6.0,
+      "LR": 6.0,
+      "GRA": 6.0
+    },
+    "LR4_rows": 669,
+    "LR4_and_GRA4_rows": 642,
+    "generated_prefix_label_modes": [
+      {
+        "TR_CC": [
+          4.0,
+          4.0
+        ],
+        "test_predictions": 24,
+        "training_support": 240,
+        "LR_conditional_mode": [
+          4.0,
+          111
+        ],
+        "GRA_conditional_mode_given_LR4": [
+          4.0,
+          110
+        ]
+      },
+      {
+        "TR_CC": [
+          5.0,
+          5.0
+        ],
+        "test_predictions": 12,
+        "training_support": 115,
+        "LR_conditional_mode": [
+          4.0,
+          78
+        ],
+        "GRA_conditional_mode_given_LR4": [
+          4.0,
+          76
+        ]
+      },
+      {
+        "TR_CC": [
+          5.0,
+          6.0
+        ],
+        "test_predictions": 23,
+        "training_support": 120,
+        "LR_conditional_mode": [
+          4.0,
+          40
+        ],
+        "GRA_conditional_mode_given_LR4": [
+          4.0,
+          40
+        ]
+      },
+      {
+        "TR_CC": [
+          6.0,
+          6.0
+        ],
+        "test_predictions": 32,
+        "training_support": 284,
+        "LR_conditional_mode": [
+          4.0,
+          95
+        ],
+        "GRA_conditional_mode_given_LR4": [
+          4.0,
+          89
+        ]
+      },
+      {
+        "TR_CC": [
+          9.0,
+          6.0
+        ],
+        "test_predictions": 5,
+        "training_support": 93,
+        "LR_conditional_mode": [
+          4.0,
+          27
+        ],
+        "GRA_conditional_mode_given_LR4": [
+          4.0,
+          26
+        ]
+      }
+    ],
+    "validation_label_only_mode_mae": 1.80078125,
+    "validation_label_only_median_mae": 1.515625
+  },
+  "training": {
+    "versions": {
+      "torch": "2.6.0",
+      "transformers": "5.6.1",
+      "peft": "0.18.1"
+    },
+    "pre_arrow_encoder_records_verified": 2176,
+    "train_predict_prefix_equal_records": 2176,
+    "score_target_mask_and_padding": "passed",
+    "target_token_length_counts": {
+      "26": 2176
+    },
+    "variable_target_token_positions_zero_based": [
+      3,
+      5,
+      9,
+      11,
+      15,
+      21
+    ],
+    "decoder_layers": 24,
+    "layer_types": {
+      "linear_attention": 18,
+      "full_attention": 6
+    },
+    "adapter_coverage": {
+      "current": {
+        "targets": [
+          "q_proj",
+          "v_proj"
+        ],
+        "adapted_decoder_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19,
+          23
+        ],
+        "trainable_parameters": 319488,
+        "projection_types": {
+          "q_proj": 6,
+          "v_proj": 6
+        }
+      },
+      "untrained_all_linear_candidate": {
+        "targets": "all-linear",
+        "adapted_decoder_blocks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "trainable_parameters": 5411328,
+        "projection_types": {
+          "out_proj": 18,
+          "in_proj_qkv": 18,
+          "in_proj_z": 18,
+          "in_proj_b": 18,
+          "in_proj_a": 18,
+          "gate_proj": 24,
+          "up_proj": 24,
+          "down_proj": 24,
+          "q_proj": 6,
+          "k_proj": 6,
+          "v_proj": 6,
+          "o_proj": 6
+        }
+      }
+    },
+    "loss_and_gradients": {
+      "completion_loss_equivalence": "passed",
+      "accumulated_gradient_equivalence": "passed",
+      "checkpointed_gradient_equivalence": "passed"
+    },
+    "scope": "Real encoder/collator before Dataset.from_list; meta architecture without base weights; tiny CPU numerical checks. No new full-model training or causal ablation."
+  },
+  "conclusion_boundary": "Confirmed configuration/monitoring limitations and label-prior shortcut evidence; no controlled retraining to identify a unique cause."
+}

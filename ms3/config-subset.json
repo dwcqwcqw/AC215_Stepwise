@@ -1,0 +1,25 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "seed": 215,
+  "max_length": 1536,
+  "train_limit": 2048,
+  "validation_limit": 128,
+  "test_limit": 96,
+  "epochs": 1,
+  "gradient_checkpointing": true,
+  "eval_steps": 64,
+  "learning_rate": 0.0002,
+  "batch_size": 1,
+  "gradient_accumulation_steps": 8,
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "wandb_project": "stepwise-ms3",
+  "expected_training_sha256": "6699a8ccbe18d694e2c4507125332aa20a61641c02d6afa692068c632486610c",
+  "expected_test_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c",
+  "expected_exclusions_sha256": "6b08be831538e85ccea5018f4b29b5772cef52e2f928071b209984bf7f7ab821",
+  "training_subset": {
+    "pool_sha256": "a49040f8ad2bff68d3743ddad51c2c6301f1b81d9ac42c11719754913aa9944f",
+    "minimum_per_band": 8
+  }
+}

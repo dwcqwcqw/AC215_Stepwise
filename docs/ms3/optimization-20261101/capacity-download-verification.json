@@ -1,0 +1,41 @@
+{
+  "transport": "Google Cloud Storage authenticated object UI",
+  "manifest_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-opt-capacity-4b-20261101/attempt-2220c5b6dbda4f999323056d648ee444/manifest.json",
+  "objects": [
+    {
+      "name": "experiment-config.json",
+      "sha256": "455fa4b9db67df78d32b0d9a88d8f340f971f332c012ba2dfe1ea3566ff9f20f",
+      "bytes": 739
+    },
+    {
+      "name": "experiment-ledger.json",
+      "sha256": "1846d10f2443e24ec1ae7d56036cbe47c4f90bf8850bfc33ce49d1911a20a34b",
+      "bytes": 284
+    },
+    {
+      "name": "b/generation-batch-probe.json",
+      "sha256": "f4dc745e722cdf07d19050f4892f9aa5c8fb0084fb7f9f0e54c96ec4416e76f2",
+      "bytes": 1377
+    },
+    {
+      "name": "b/unadapted-validation-0-metrics.json",
+      "sha256": "8fcad4a67cb317f01342e2e21b8269ce49a86e4ca315aedc432e4645cd8049bb",
+      "bytes": 4358
+    },
+    {
+      "name": "b/unadapted-validation-0-predictions.json",
+      "sha256": "c98a1f3075cfc541456625a74732608535a0d6a2be9049e96c6cd1e276504d83",
+      "bytes": 47234
+    },
+    {
+      "name": "b/receipt.json",
+      "sha256": "f973eb37a35100064faee50110760a13216d14abf1042833043c81987045fd82",
+      "bytes": 10340
+    },
+    {
+      "name": "b/constant-validation.json",
+      "sha256": "41336bf05298a9af338178bdab3348a5a36e39b141be7697c0cfecbc72eefeef",
+      "bytes": 4146
+    }
+  ]
+}

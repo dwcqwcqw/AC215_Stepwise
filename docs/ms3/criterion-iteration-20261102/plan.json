@@ -1,0 +1,114 @@
+{
+  "training_essays": 64,
+  "conditional_training_rows": 256,
+  "validation_essays": 32,
+  "training_sha256": "d2f4de629f77b533cdccaac0dc574bdecdbd2d451087edec5d88a9a39a742327",
+  "validation_sha256": "66bf1a82e6bc92ab16bd8e992018039eaae1da767e32f119b76dfcad30ec3c9b",
+  "new_cloud_job_reservation_usd": 4,
+  "api_reservation_usd": 2,
+  "cumulative_cap_usd": 50,
+  "main_max_steps": 32,
+  "sanity_max_steps": 128,
+  "coverage": {
+    "method": "Training-only rare-band coverage, then proportional half-band mean-label strata",
+    "seed": 215,
+    "pool_records": 512,
+    "selected_records": 64,
+    "minimum_per_criterion_band": 1,
+    "coverage_rule": "At least min(8, available) rows for every numeric band observed in each criterion",
+    "pool_criterion_band_counts": {
+      "TR": {
+        "1.0": 1,
+        "2.0": 1,
+        "4.0": 93,
+        "4.5": 8,
+        "5.0": 79,
+        "5.5": 18,
+        "6.0": 99,
+        "6.5": 17,
+        "7.0": 77,
+        "7.5": 8,
+        "8.0": 36,
+        "8.5": 7,
+        "9.0": 68
+      },
+      "CC": {
+        "1.0": 1,
+        "2.0": 1,
+        "4.0": 97,
+        "5.0": 61,
+        "5.5": 2,
+        "6.0": 188,
+        "6.5": 8,
+        "7.0": 108,
+        "7.5": 2,
+        "8.0": 8,
+        "9.0": 36
+      },
+      "LR": {
+        "4.0": 154,
+        "5.0": 53,
+        "6.0": 77,
+        "7.0": 79,
+        "8.0": 91,
+        "9.0": 58
+      },
+      "GRA": {
+        "4.0": 149,
+        "5.0": 34,
+        "6.0": 66,
+        "7.0": 42,
+        "8.0": 60,
+        "9.0": 161
+      }
+    },
+    "selected_criterion_band_counts": {
+      "TR": {
+        "1.0": 1,
+        "2.0": 1,
+        "4.0": 11,
+        "4.5": 1,
+        "5.0": 10,
+        "5.5": 2,
+        "6.0": 10,
+        "6.5": 3,
+        "7.0": 11,
+        "7.5": 1,
+        "8.0": 6,
+        "8.5": 1,
+        "9.0": 6
+      },
+      "CC": {
+        "1.0": 1,
+        "2.0": 1,
+        "4.0": 11,
+        "5.0": 8,
+        "5.5": 1,
+        "6.0": 20,
+        "6.5": 1,
+        "7.0": 13,
+        "7.5": 1,
+        "8.0": 1,
+        "9.0": 6
+      },
+      "LR": {
+        "4.0": 21,
+        "5.0": 8,
+        "6.0": 8,
+        "7.0": 8,
+        "8.0": 8,
+        "9.0": 11
+      },
+      "GRA": {
+        "4.0": 21,
+        "5.0": 7,
+        "6.0": 5,
+        "7.0": 3,
+        "8.0": 3,
+        "9.0": 25
+      }
+    },
+    "selected_id_sha256": "57a6b8261be34187e79363ea133abaa2af47b588a331df0ce247f74ab36615db",
+    "limitation": "Coverage is limited to bands present in the isolated training pool; no synthetic missing labels."
+  }
+}

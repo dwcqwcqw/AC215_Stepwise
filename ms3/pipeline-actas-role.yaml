@@ -1,0 +1,5 @@
+title: Stepwise MS3 pipeline self actAs
+description: Only iam.serviceAccounts.actAs; bind the runtime principal on its own service account after explicit approval.
+stage: GA
+includedPermissions:
+  - iam.serviceAccounts.actAs

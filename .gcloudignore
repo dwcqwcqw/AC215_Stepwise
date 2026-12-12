@@ -1,0 +1,17 @@
+.git
+.venv
+.tools-venv
+**/__pycache__
+runtime
+secrets
+.env*
+.vercel
+credentials*.json
+*service-account*.json
+.dev
+node_modules
+public
+docs
+.ms3-slide-build
+.ms3-local-test
+.chart-data-*

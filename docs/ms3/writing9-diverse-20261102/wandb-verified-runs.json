@@ -1,0 +1,60 @@
+{
+  "runs": [
+    {
+      "id": "jqdi8ju9",
+      "name": "diverse-text-1024",
+      "state": "finished",
+      "development_mae": null,
+      "quarantined": true
+    },
+    {
+      "id": "dec4r3wo",
+      "name": "diverse-encoder-1024",
+      "state": "failed",
+      "development_mae": null,
+      "quarantined": true
+    },
+    {
+      "id": "4kyvx6um",
+      "name": "diverse-text-1024",
+      "state": "finished",
+      "development_mae": null,
+      "quarantined": false
+    },
+    {
+      "id": "82lnnl47",
+      "name": "diverse-text-4096",
+      "state": "finished",
+      "development_mae": null,
+      "quarantined": false
+    },
+    {
+      "id": "s91nqlnq",
+      "name": "diverse-encoder-1024",
+      "state": "finished",
+      "development_mae": null,
+      "quarantined": false
+    },
+    {
+      "id": "vmeef94r",
+      "name": "diverse-encoder-4096",
+      "state": "finished",
+      "development_mae": null,
+      "quarantined": false
+    },
+    {
+      "id": "7oa75j8r",
+      "name": "diverse-mixture-4096",
+      "state": "finished",
+      "development_mae": null,
+      "quarantined": false
+    },
+    {
+      "id": "x2wqqfvs",
+      "name": "diverse-encoder4096-last2",
+      "state": "finished",
+      "development_mae": null,
+      "quarantined": false
+    }
+  ]
+}

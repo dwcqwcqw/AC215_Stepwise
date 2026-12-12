@@ -1,0 +1,30 @@
+{
+  "observed_at": "2026-11-01T12:50:21.988791+00:00",
+  "source_commit": "abc0f7f8e676a9b9b65b001902bbe0aa23b6de55",
+  "source_archive_sha256": "397ae1b89de07d85df65bcea6b77bc81393f76d0c97d167627bd748a6b7d4ac0",
+  "build_id": "af234b0f-0193-4563-8afa-2830687568b8",
+  "build_status": "SUCCESS",
+  "image": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-optimization@sha256:ced42e64364d1b7a6421b4924e8b5b42e9b1d4ed25965136bb2bd4bba7394a4c",
+  "job": "projects/238092527041/locations/us-central1/customJobs/2684719950047739904",
+  "last_observed_job_state": "JOB_STATE_SUCCEEDED",
+  "budget_preflight": {
+    "prior_allowance_usd": 26.182697402222225,
+    "new_reserved_usd": 13,
+    "maximum_planned_total_usd": 39.182697402222225,
+    "is_invoice": false
+  },
+  "cloud_numerical_checks": "passed including batch prompt and output checks",
+  "production_changed": false,
+  "experiment_status": "failed_before_training",
+  "variant_exit_codes": {
+    "a": 1
+  },
+  "start_time": "2026-11-01T12:52:02Z",
+  "end_time": "2026-11-01T12:53:32Z",
+  "failure": "W&B SummaryDict.update keyword arguments were unsupported; corrected and real offline integration check added.",
+  "generation_probe": {
+    "records": 8,
+    "identical_score_objects": 7
+  },
+  "included_in_abc_comparison": false
+}

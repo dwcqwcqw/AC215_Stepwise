@@ -1,0 +1,14 @@
+{
+  "status": "verified",
+  "checkpoint_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-formal-20261031-f-subset/training/attempt-57b98011be764747b17fc15cfffc978f/recovery/checkpoint-64",
+  "step": 64,
+  "epoch": 0.25,
+  "files": 9,
+  "bytes": 3888704,
+  "manifest_sha256": "2d08037da11f69d3b79b544611eb9bf2ed33f1fd1cf1512ce783e7bb286a724b",
+  "training_fingerprint": "7d7181cc522ff05bc111bc69ce50ce0bc121d4901a8beb07806e94fbb1419fef",
+  "all_file_sha256_and_sizes_verified": true,
+  "fp16_scaler_present": true,
+  "remote_gpu_resume_performed": false,
+  "scope": "Actual cloud publication, completeness and object hashes; CPU continuation equivalence is validated separately."
+}

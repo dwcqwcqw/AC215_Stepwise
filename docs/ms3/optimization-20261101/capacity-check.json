@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "meta_model_adapter_layers": 32,
+  "trainable_parameters": 16232448,
+  "pinned_tokenizer_completion_and_weights": "passed",
+  "encoded_records": 640,
+  "effective_batch_and_runtime_bounds": "passed",
+  "full_model_weights_downloaded": false
+}

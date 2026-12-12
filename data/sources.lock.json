@@ -1,0 +1,31 @@
+{
+  "lock_version": 2,
+  "created": "2026-10-10",
+  "sources": [
+    {
+      "id": "ielts-writing-band-descriptors-2023",
+      "role": "rubric",
+      "filename": "ielts-writing-band-descriptors.pdf",
+      "url": "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-band-descriptors.pdf",
+      "sha256": "12dc14251f3b0a72393760568d481572e1137ff7c45759abab1c1db57b59bdb1",
+      "license_note": "Official public IELTS assessment resource; fetched at runtime for attributed educational retrieval. Raw PDF and full extracted text are not redistributed in Git.",
+      "version": "May 2023",
+      "selection": "Entire nine-page PDF; Task 1 and Task 2 bands 0–9, all four criteria, merged Band 0 rule, page text and rating instructions.",
+      "kind": "band_descriptors",
+      "previous_sha256": "e3c88943ef92d98988ce4db454fd7fa8d8435f0b25e9ec667e3720a5c1168d1b"
+    },
+    {
+      "id": "ielts-key-assessment-criteria",
+      "role": "rubric",
+      "kind": "key_criteria",
+      "filename": "ielts-writing-key-assessment-criteria.pdf",
+      "url": "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-key-assessment-criteria.pdf",
+      "sha256": "e896295f8ec55d36fa6801d2c1286576f98244abf66a7d262bf20d827fe63697",
+      "version": "Retrieved 2026-10-10",
+      "selection": "Official four-criterion definitions and every Task 2 assessment bullet; shared format rules.",
+      "license_note": "Official public IELTS assessment resource, retrieved at runtime with source attribution.",
+      "previous_sha256": "5e46074fab056620861710ba77fe6e8d183a9403a70b5228e00b96ef7e94422e"
+    }
+  ],
+  "updated": "2026-12-12"
+}

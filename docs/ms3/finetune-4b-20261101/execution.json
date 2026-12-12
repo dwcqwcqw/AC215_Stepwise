@@ -1,0 +1,29 @@
+{
+  "source_commit": "553bd82",
+  "training_code_source_commit": "7535b3b",
+  "build_id_reused": "5efdf9af-a6ff-4c0d-ba16-229c9396e528",
+  "job": "projects/238092527041/locations/us-central1/customJobs/7780965140882522112",
+  "last_observed_state": "worker_completed_and_wandb_finished",
+  "wandb_url": "https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/fov2p93k",
+  "budget_preflight": {
+    "prior_allowance_usd": 31.554919624444445,
+    "new_reserved_usd": 13.0,
+    "maximum_planned_total_usd": 44.554919624444445,
+    "is_invoice": false
+  },
+  "training_steps_observed": 64,
+  "baseline_screen_disabled": true,
+  "test_used_for_selection": false,
+  "production_deployed": false,
+  "scheduler_steps": 64,
+  "worker_exit_code": 0,
+  "artifact_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-opt-finetune-4b-20261101/attempt-708f834f4bca4639a0c8d8e1826c6e9f",
+  "downloaded_json_files_verified": 13,
+  "quality_gate_passed": false,
+  "best_step": 32,
+  "best_validation_mae": 1.76953125,
+  "final_step_validation_mae": 1.884765625,
+  "platform_terminal_state": null,
+  "platform_terminal_verification": "Console remained loading; no platform terminal badge observed. Worker completed and finalized manifest exists.",
+  "actual_invoice_verified": false
+}

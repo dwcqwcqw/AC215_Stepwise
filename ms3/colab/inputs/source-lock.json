@@ -1,0 +1,19 @@
+{
+  "dataset": "ndtran0101/writing9-ielts-essays",
+  "revision": "07984374ff6dc6738b126dc2b861f5b741ef461a",
+  "files": {
+    "README.md": {
+      "bytes": 3653,
+      "sha256": "8d1a49fed44eb04cf971bf49f6ce143b46af0ce1db969a26969f4d383dba79bb"
+    },
+    "data/train.jsonl": {
+      "bytes": 259692521,
+      "sha256": "79379203c22146dfb96d6ce4864660ac4801979ee8e1096bdfd6a39dba2e1601"
+    },
+    "data/test.jsonl": {
+      "bytes": 111329302,
+      "sha256": "84d2865ff33aa17252a4ef66b7125511b0512af01660f2f1760894b3095b0c79"
+    }
+  },
+  "excluded_source_split": "band9_augmented (synthetic; lacks four criterion scores)"
+}

@@ -1,0 +1,7 @@
+{
+  "registered_at_utc": "2026-11-02T14:53:19.877740+00:00",
+  "current_test_error_values_read": false,
+  "qwen_development_scores_read": false,
+  "reason": "Pre-inference review found that a selected step0 single-ridge warm start must load its actual adapter-format checkpoint; false encoder-finetune status must not route to different per-trait heads. Frozen pilot also retains the exact original dynamic-padding feature recipe; fixed buckets are for the separately verified adapter stage. No metric, labels, checkpoint selection or training recipe changed.",
+  "inference_source_sha256": "b911997286c2ebfb5a17cc828f824708b90744d5f0b60b3fec02de2c439f5113"
+}

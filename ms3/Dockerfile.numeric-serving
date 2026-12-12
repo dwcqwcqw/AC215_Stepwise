@@ -1,0 +1,14 @@
+# Reuse the already verified CPU runtime and immutable public Qwen base cache.
+FROM us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-serving-base@sha256:15f9528d0896e11b65effbe483a2e1fbafec5a6e2854e9a6f610c66b81c1fb34
+COPY ms3 /app/ms3
+COPY shared /app/shared
+COPY services/api/main.py /app/services/api/main.py
+COPY .ms3-numeric-serving-model/adapter /opt/stepwise-ms3-model/adapter
+COPY .ms3-numeric-serving-model/head.safetensors /opt/stepwise-ms3-model/head.safetensors
+COPY .ms3-numeric-serving-model/receipt.json /opt/stepwise-ms3-model/receipt.json
+COPY .ms3-numeric-serving-model/quality-comparison.json /opt/stepwise-ms3-model/quality-comparison.json
+COPY .ms3-numeric-serving-model/deployment-manifest.json /opt/stepwise-ms3-model/deployment-manifest.json
+RUN python -c "from pathlib import Path; import hashlib; from ms3.numeric_serving import validate_release; assert hashlib.sha256(Path('/opt/stepwise-ms3-model/base/config.json').read_bytes()).hexdigest() == 'b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204'; validate_release('/opt/stepwise-ms3-model')"
+ENV STEPWISE_SCORING_FLOW=qwen-gemini-v1 MS3_SCORER_FORMAT=qwen-numeric-v1
+ENV MS3_WORKER_PYTHON=/opt/ms3-env/bin/python MS3_MODEL_DIR=/opt/stepwise-ms3-model
+ENV OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false

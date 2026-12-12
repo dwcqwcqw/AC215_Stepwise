@@ -1,0 +1,39 @@
+{
+  "status": "verified",
+  "method": "POST",
+  "url": "https://stepwise-one.vercel.app/api/research-score",
+  "sample_sha256": "fe0721ba7f41ab3e17a0cec2cdb91b6f768e21476d59c1e5ce5e0cf6fe340b7f",
+  "executed_curl_argv": [
+    "curl",
+    "--fail-with-body",
+    "--silent",
+    "--show-error",
+    "https://stepwise-one.vercel.app/api/research-score",
+    "-H",
+    "Content-Type: application/json",
+    "--data-binary",
+    "@data/ms3/demo-request.json",
+    "--dump-header",
+    "/tmp/stepwise-ms3-api-headers.txt",
+    "--output",
+    "/tmp/stepwise-ms3-api-response.json"
+  ],
+  "http_status": 200,
+  "request_id": "7749f8d143f64456a1862a0289a8847d",
+  "body": {
+    "mode": "trained_research_scorer",
+    "scores": {
+      "TR": 6,
+      "CC": 6,
+      "LR": 4,
+      "GRA": 4
+    },
+    "model": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "training_run_id": "trskirwz",
+    "data_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+    "latency_ms": 7130,
+    "notice": "Research model trained on third-party labels; not calibrated to official examiner scores."
+  },
+  "scope": "Actual curl response using the original public demonstration fixture."
+}

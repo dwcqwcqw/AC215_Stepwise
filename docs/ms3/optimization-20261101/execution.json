@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-11-01T12:37:40.967596+00:00",
+  "source_commit": "fe6add20c7257dadddfd141929402807690fb625",
+  "source_archive_sha256": "4a22f50a4bd0608d2cff895741051c3be5d5d5dbb4ce2afd086df021d3e18dfa",
+  "build_id": "9cf10ba3-e874-4ac3-a14b-9691915d5e7d",
+  "build_status": "SUCCESS",
+  "image": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-optimization@sha256:1abc3e80fe739fd0a17a8e8459399127b351f39357f0c32334e9f7651a24f00e",
+  "job": "projects/238092527041/locations/us-central1/customJobs/79950515567329280",
+  "last_observed_job_state": "JOB_STATE_CANCELLED",
+  "budget_preflight": {
+    "prior_allowance_usd": 26,
+    "new_reserved_usd": 13,
+    "maximum_planned_total_usd": 39,
+    "is_invoice": false
+  },
+  "cloud_numerical_checks": "passed",
+  "production_changed": false,
+  "start_time": "2026-11-01T12:39:19Z",
+  "end_time": "2026-11-01T12:42:51.718110Z",
+  "stop_reason": "Serial validation measured about 65 seconds per 32 essays; replaced by a uniformly batched A/B/C protocol.",
+  "included_in_abc_comparison": false,
+  "wandb_run_id": "6lbssjq3"
+}

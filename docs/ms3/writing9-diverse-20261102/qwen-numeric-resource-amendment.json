@@ -1,0 +1,24 @@
+{
+  "registered_at_utc": "2026-11-02T14:28:28.622090+00:00",
+  "original_plan_sha256": "3d0a86d01d5cb412e4020572470418cd0c3d5e735dc69d9b3285649401e45641",
+  "reason": "Observed MPS variable-length forward passes slow and accumulate shape caches; bound backward graph and reuse fixed padding buckets before any Qwen development score or test errors have been read",
+  "amendments": {
+    "padding": "Fixed256/512/768/1024/1536/2048 buckets; retain full text and original essay-token mask",
+    "adapter_scope": "Only q_proj and v_proj of the last full-attention block, rank8 alpha16. Earlier frozen block outputs require no backward graph. Same AdamW rates/loss/steps and development selection.",
+    "pilot_scale": "Complete1024-family Qwen pilot and one bounded fine-tune first. 4096 scale remains optional and requires registered development screen; no extra paid GPU."
+  },
+  "unchanged": [
+    "all selected records/references",
+    "model/revision",
+    "pooling semantic definition",
+    "four numerical targets",
+    "training-fold-only CV/scaler",
+    "learning rates/loss/effective batch/seed/step limit",
+    "checkpoint selection excludes test",
+    "all32 same fixed Gemini records/control"
+  ],
+  "full_warm_start_max_difference_required": 0.0002,
+  "current_test_error_values_read": false,
+  "qwen_development_scores_read": false,
+  "scorer_source_sha256": "07ab3dbfa907f4c77ad32450c590188ba5900310cf72aecffac6da189d977a1a"
+}

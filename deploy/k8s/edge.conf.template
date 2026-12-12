@@ -1,0 +1,16 @@
+server {
+    listen 8080;
+    client_max_body_size 64k;
+    location ~ ^/(ready|api/(research-score|feedback|model-essay)(/stream)?)$ {
+        proxy_pass http://${STEPWISE_INTERNAL_IP};
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+        proxy_set_header X-Serverless-Authorization "";
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_read_timeout 290s;
+        proxy_buffering off;
+        proxy_next_upstream off;
+    }
+    location / { return 404; }
+}

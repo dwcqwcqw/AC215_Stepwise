@@ -1,0 +1,11 @@
+{
+  "records": 29,
+  "families": 10,
+  "records_sha256": "b09bc065b9c3c09f4dccf5402d35645c6ac050ae8f3e951395b5c87f8fa14568",
+  "file_sha256": "240ecb6fba5b2438bce6da2dbeee7e5684ce4f37e7682955a7a6920e6934d8d9",
+  "excluded_all_historical_development_families": true,
+  "excluded_training_families": true,
+  "no_model_predictions_observed_on_these_rows": true,
+  "labels": "unverified Writing9 site labels, not human gold",
+  "usage": "Evaluate only after candidate and comparison protocol are frozen; no repeated selection on this set"
+}

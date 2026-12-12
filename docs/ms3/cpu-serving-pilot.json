@@ -1,0 +1,50 @@
+{
+  "status": "private_preview_verified",
+  "purpose": "CPU engineering pilot, not the formal model release",
+  "artifact_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-checkpoint-pipeline-20261031-d/training/attempt-4f910cf740db4ed981dcaf14cea87f84",
+  "serving_image": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-serving@sha256:bd2ffb73e87bc25c304c9ac51983da7a910abfc938bbddcce378c805a99304f1",
+  "build": "5d3235cf-8e34-42e8-89d4-c0f2461f461b",
+  "preview_url": "https://ms3-cpu-check---stepwise-api-t37cje4wva-uc.a.run.app",
+  "revision": "stepwise-api-00062-qis",
+  "training_run_id": "p27jegkt",
+  "real_prediction": {
+    "mode": "trained_research_scorer",
+    "scores": {
+      "TR": 8,
+      "CC": 7,
+      "LR": 7,
+      "GRA": 8
+    },
+    "model": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "training_run_id": "p27jegkt",
+    "data_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+    "latency_ms": 15755,
+    "notice": "Research model trained on third-party labels; not calibrated to official examiner scores."
+  },
+  "request_id": "e92f586504444b9a8808582ef37ffaee",
+  "readiness": {
+    "status": "ready",
+    "model": "BAAI/bge-small-en-v1.5",
+    "weights_sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+    "fastembed": "0.7.3",
+    "dimension": 384,
+    "metric": "cosine",
+    "chunk_snapshot": "6f021ec96cdbaa7a",
+    "index_id": "34ed51cdcb06ed7c",
+    "collection": "stepwise_34ed51cdcb06ed7c",
+    "points": 359,
+    "qdrant_client": "1.15.1",
+    "generation": {
+      "provider": "Google Vertex AI",
+      "model": "gemini-3.8-flash",
+      "fallback_model": "gemini-3.5-flash",
+      "prompt_version": "official-rubric-v6.4-target-grounded-commentary",
+      "transport": "vertex_sse",
+      "project_configured": true
+    }
+  },
+  "live_revision": "stepwise-api-00060-bil",
+  "live_traffic_unchanged": true,
+  "service_iam_unchanged": true
+}

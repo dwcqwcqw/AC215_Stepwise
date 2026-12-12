@@ -1,0 +1,30 @@
+{
+  "reviewed_at_utc": "2026-11-03T02:10:04.851879+00:00",
+  "scope": "all_project_history",
+  "regions": [
+    "us-central1",
+    "us-east1",
+    "us-west1"
+  ],
+  "all_terminal": true,
+  "no_date_filter_or_result_limit": true,
+  "raw_recomputed_compute_allowance_usd": 14.825555934444443,
+  "compute_allowance_usd": 14.825555934444443,
+  "historical_api_allowance_usd": 12,
+  "billing_enabled": true,
+  "is_invoice": false,
+  "historical_jobs": 18,
+  "observed_available_credit_usd": 16.61,
+  "balance_reviewed_at_utc": "2026-11-03T01:40:00+00:00",
+  "balance_time_conservative": true,
+  "new_control_cap_usd": 4,
+  "unbilled_allowance_usd": 1.5,
+  "other_future_allowance_usd": 0.5,
+  "daily_reserve_usd": 10,
+  "minimum_daily_credit_after_allowances_usd": 10.61,
+  "planned_cumulative_allowance_usd": 48.83966793444444,
+  "personal_billing_changed": false,
+  "new_cloud_gpu_jobs": 0,
+  "source_job_audit_sha256": "e081d78a767be56cd9e25de4d4d4c37503030d6bfc0ab496b8e995aadb856d9f",
+  "scope_note": "Pre-control evidence and conservative spending allowances, not a final invoice or current balance."
+}

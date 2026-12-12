@@ -1,0 +1,27 @@
+{
+  "registered_at_utc": "2026-11-02T15:28:34.542320+00:00",
+  "current_test_error_values_read": false,
+  "trigger": "If the selected-head low-rate LoRA trial fails to improve strictly on the frozen1.29296875 development MAE, run exactly one additional selected-head trial with adapter LR2e-4 instead of2e-6; otherwise do not add a trial.",
+  "reason": "The conservative2e-6 rate was inherited from full-encoder tuning; only61444 parameters are trainable in this last-block rank8 adapter/head experiment. A bounded adapter-rate control is a development-only under-update diagnostic.",
+  "adapter_lr": 0.0002,
+  "head_lr": 1e-05,
+  "max_steps": 32,
+  "all_other_settings_unchanged": true,
+  "new_cloud_gpu_spend_usd": 0,
+  "selection": "Keep all trials; choose lowest complete noncollapsed development MAE, frozen wins ties; exactly one final Qwen fixed-test inference after every selected trial finishes. Same original32Gemini control, unchanged clear-win thresholds.",
+  "maximum_final_qwen_candidates": 4,
+  "task_status": "Active; only the automatic held-out-scoring parent is temporarily held until the development trigger is resolved. Training child continues.",
+  "trigger_observed_at_utc": "2026-11-02T15:31:48.746538+00:00",
+  "trigger_met": true,
+  "selected_head_trial_best": {
+    "step": 0,
+    "mae": 1.29296875
+  },
+  "selected_head_trial_step32_mae": 1.294921875,
+  "basis_source": "https://huggingface.co/docs/trl/main/peft_integration",
+  "basis_interpretation": "General PEFT guidance uses higher adapter rates than full fine-tuning; this motivates one control, not a claimed optimum for numeric essay regression.",
+  "source_sha256": {
+    "ms3/qwen_numeric.py": "61196190d38af3ef916bb8649d946a13dde62915efaeaa7dd91d0c4dac69d9c5",
+    "ms3/qwen_evaluate.py": "dc39435b261b12934006419563e2ca593186a3900f938d590ce0b6abcf3c624b"
+  }
+}

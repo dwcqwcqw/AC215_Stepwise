@@ -1,0 +1,35 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "max_length": 1536,
+  "protocol": "Chat prompt tokens plus 64 reserved output tokens, without truncation.",
+  "splits": {
+    "train": {
+      "selected": 2048,
+      "within_context": 2048,
+      "over_context": 0,
+      "mean_length": 535.6,
+      "median_length": 531.0,
+      "p95_length": 640,
+      "max_length": 886
+    },
+    "validation": {
+      "selected": 128,
+      "within_context": 128,
+      "over_context": 0,
+      "mean_length": 544.8,
+      "median_length": 541.5,
+      "p95_length": 629,
+      "max_length": 858
+    },
+    "test": {
+      "selected": 96,
+      "within_context": 96,
+      "over_context": 0,
+      "mean_length": 532.3,
+      "median_length": 533.0,
+      "p95_length": 618,
+      "max_length": 735
+    }
+  }
+}

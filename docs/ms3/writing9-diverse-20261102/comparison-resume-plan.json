@@ -1,0 +1,21 @@
+{
+  "created_at_utc": "2026-11-02T14:04:06.952478+00:00",
+  "reason": "Budget guard stopped the fixed control before complete comparison; fresh all-job actual-machine/official whole-instance price review permits a cumulative USD8 control allowance within original USD50",
+  "original_plan_sha256": "399ab22036d419b1deba0d81f3bbe9a56d46b675bb0958cd9b9489673365bf3a",
+  "candidate_freeze_sha256": "c071a49c6c581d3ea4a14a43a6291314fe0bda549916287b126b857d9f1e75fd",
+  "reviewed_budget_sha256": "ae8e250e920b2a6f191aba01c614ef06b82e654e9ab01f52affff164b3790b4d",
+  "initial_snapshot_sha256": {
+    "gemini-predictions.json": "cbf035ab6d346f61e59bbb351727804e2e46d46f6795dbde92a168627cbf9824",
+    "api-attempt-ledger.json": "ab1e692f65afeaefcf747811b1b0190b18a91f9887b409fb0ae01783a5a35194",
+    "baseline-started.json": "8a6a9750da9782bd83139a2fbbc4e59fce7987e8f82ada4fac7f20dcbd2e818e",
+    "baseline-completion.json": "99661daa7ef2389af902f6b2999bd7d72bc7872bb4b1621331622fa95869c878"
+  },
+  "updated_control_files_sha256": {
+    "ms3/bounded_gemini.py": "a009342a7198a9398976b2b2d1fde0df1cc5b1aed1149d702379429cf4e6d552",
+    "ms3/gemini_budget.py": "3a3c474c97da4d4bd928cbcbe09a65cdc4b64995fe11dd5b19430ce1af7f7402"
+  },
+  "unchanged": "All original 32 IDs/references, selected candidate, official corpus, shared assessment code, model/fallback, thinking level, output limit, format and transport retries",
+  "resume_rule": "Reuse all valid predictions unchanged; one explicit retry of invalid outputs; fill unattempted rows. Retain previous attempts and every original reserved/charged cost. No retries based on score error.",
+  "new_api_cap_usd_including_original_control": 8,
+  "daily_operation_reserve_usd": 10
+}

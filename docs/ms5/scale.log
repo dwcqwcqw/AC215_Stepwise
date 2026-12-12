@@ -1,0 +1,29 @@
+Sat Dec 12 02:43:36 UTC 2026
+kubectl -n stepwise scale deployment/stepwise --replicas=1
+deployment.apps/stepwise scaled
+deployment "stepwise" successfully rolled out
+deployment.apps/stepwise condition met
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+stepwise   1/1     1            1           11m
+NAME                        READY   STATUS    RESTARTS   AGE
+stepwise-697dd9c845-pxth2   1/1     Running   0          68s
+Sat Dec 12 02:43:49 UTC 2026
+kubectl -n stepwise scale deployment/stepwise --replicas=2
+deployment.apps/stepwise scaled
+Waiting for deployment "stepwise" rollout to finish: 1 of 2 updated replicas are available...
+deployment "stepwise" successfully rolled out
+deployment.apps/stepwise condition met
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+stepwise   2/2     2            2           11m
+NAME                        READY   STATUS    RESTARTS   AGE
+stepwise-697dd9c845-lr2q9   1/1     Running   0          18s
+stepwise-697dd9c845-pxth2   1/1     Running   0          90s
+Sat Dec 12 02:44:11 UTC 2026
+kubectl -n stepwise scale deployment/stepwise --replicas=1
+deployment.apps/stepwise scaled
+deployment "stepwise" successfully rolled out
+deployment.apps/stepwise condition met
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+stepwise   1/1     1            1           12m
+NAME                        READY   STATUS    RESTARTS   AGE
+stepwise-697dd9c845-pxth2   1/1     Running   0          111s

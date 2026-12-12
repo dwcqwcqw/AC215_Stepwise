@@ -1,0 +1,28 @@
+{
+  "seed": 215,
+  "near_duplicate_threshold": 0.85,
+  "kept": 8042,
+  "rejected": {
+    "duplicate_essay": 7
+  },
+  "groups": 238,
+  "counts": {
+    "train": 5605,
+    "validation": 1241,
+    "test": 1196
+  },
+  "label_provenance": "Writing9-derived third-party labels; not examiner-verified",
+  "input_fields": [
+    "prompt",
+    "essay"
+  ],
+  "source_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+  "train_sha256": "594e94c6a5792200bff76e6433388aef658e2927c5dd90653ca03fd36dd88c85",
+  "validation_sha256": "30ce7be7983eb3a3810b6a1e36800e60ccbd4f1607f4c1017a355f3b59f1d7dd",
+  "test_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c",
+  "raw_records": 8049,
+  "raw_distinct_question_strings": 1970,
+  "criterion_mean_vs_overall_difference_gt_1": 512,
+  "mean_absolute_criterion_mean_vs_overall_difference": 0.266,
+  "manual_review_status": "pending; do not equate automated schema checks with rights, prompt alignment or label reliability approval"
+}

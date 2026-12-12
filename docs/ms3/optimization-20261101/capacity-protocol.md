@@ -1,0 +1,14 @@
+# Qwen3.5-4B validation and conservative adaptation trial
+
+The user authorized choosing a stronger underlying model while keeping the IELTS TR/CC/LR/GRA task and the cumulative USD50 limit. This trial uses [the official Qwen3.5-4B release](https://huggingface.co/Qwen/Qwen3.5-4B), pinned to `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`. It reuses the original repository, W&B project and scoring prompt. It does not claim that model size alone causes an improvement: its learning rate and physical microbatch also differ from the 0.8B ablations.
+
+- Same 512 training records and 128 validation records, with the existing digests and score coverage. The original 96-example test comparison remains untouched.
+- Before training, generate all 128 validation predictions with the unadapted 4B model and compute the same training-median baseline. Keep generation batch 8, BF16 and greedy decoding. Record a serial/batch probe rather than assume their predictions agree.
+- Cost screen: skip adaptation if any output is invalid, any criterion predicts one score at least 95% of the time, or macro MAE exceeds the median baseline by more than 0.1. This is a conservative spending decision, not evidence that training could never help.
+- If screened in: one fresh all-linear LoRA, rank 8/alpha 16, ordinary completion CE, learning rate 0.00001, warmup 10%, physical batch 2 and accumulation 4 (effective 8), one epoch/64 attempted steps. No numeric reweighting. All 32 decoder layers must have adapters.
+- Generate validation at steps 32 and 64. Keep the same no-collapse, valid-output, baseline and per-criterion regression gates. Do not select a collapsed adapter or promote an adapter that fails the gates.
+- One variant, at most 2400 seconds for that subprocess, 2700 seconds for the worker and 3000 seconds at the platform. No automatic retries. Reconcile the current A/B/C task before a fresh USD13 reservation and another submission. Reuse the existing resource-scoped IAM and W&B secret.
+
+This is still agreement with Writing9's unverified scores. A larger model cannot turn those labels into examiner ratings. No new human-label dataset has passed a complete availability and compatibility audit, and no ELLIPSE scores are substituted for IELTS labels. Any trained model remains a research artifact until it passes an independent evaluation; this trial does not deploy a new scoring service.
+
+Preflight checks include actual 4B architecture construction on the meta device (no weights allocated), all-linear adapter coverage (32 layers, 16,232,448 trainable parameters), pinned tokenizer completion/weight checks, and all 640 frozen train/validation encodings. See [capacity-check.json](capacity-check.json). The unit suite passes 215 tests. Cloud Build repeats the existing weighted-gradient, W&B and actual callback tests plus the architecture/tokenizer checks before any GPU job.

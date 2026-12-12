@@ -1,0 +1,42 @@
+{
+  "status": "completed_resource_estimate_not_invoice",
+  "budget_usd": 50,
+  "current_formal_run": "stepwise-ms3-formal-20261031-f-subset",
+  "training_rate_planning_allowance_usd_per_node_hour": 5,
+  "training_allowance_basis": "Completed jobs valued conservatively at USD5/A100-node-hour and USD2/T4-node-hour. Durations include preparation from platform startTime to endTime. Resource estimate is not an invoice; USD10 reserve includes build/pipeline/serving/storage.",
+  "verified_build_minutes": 35.2875194,
+  "build_valuation_at_assumed_0006_usd_per_minute": 0.2117251164,
+  "other_cost_reserve_usd": 10,
+  "other_reserve_scope": "Includes build, pipeline, serving and initial storage charges; build valuation is included here, not added twice.",
+  "planned_envelope_usd": 22.834394477222222,
+  "billing_limitations": [
+    "Actual billed cost has not been retrieved.",
+    "Reported Gemini usage can omit failed-request usage; fallback and caching price differences are unresolved.",
+    "A running timeout is not an account-wide billing cutoff.",
+    "Future traffic and continued storage incur additional charges."
+  ],
+  "sources": [
+    "https://cloud.google.com/products/compute/gpus-pricing?hl=en",
+    "https://cloud.google.com/build/pricing",
+    "https://cloud.google.com/artifact-registry/pricing",
+    "https://cloud.google.com/run/pricing",
+    "https://cloud.google.com/spot-vms/pricing?hl=en",
+    "https://cloud.google.com/vertex-ai/pricing",
+    "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute"
+  ],
+  "reported_gemini_baseline_nominal_usd": 5.58690825,
+  "reported_legacy_verification_nominal_usd": 0.079611,
+  "reported_gemini_nominal_total_usd": 5.6665192499999995,
+  "current_formal_state": "SUCCEEDED",
+  "verified_total_training_node_hours": 2.756711827777778,
+  "verified_total_hours_by_accelerator": {
+    "NVIDIA_TESLA_T4": 2.2052279705555557,
+    "NVIDIA_TESLA_A100": 0.5514838572222223
+  },
+  "verified_total_training_planning_allowance_usd": 7.167875227222223,
+  "completed_resources_plus_reserve_usd": 22.834394477222222,
+  "bounded_precompletion_envelope_usd": 30.51495003277778,
+  "formal_configured_running_timeout_hours": 1.5,
+  "formal_pending_supervisor_hours": 0.5,
+  "precompletion_bounded_node_hours": 2
+}

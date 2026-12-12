@@ -1,0 +1,82 @@
+{
+  "runs": [
+    {
+      "id": "yh8986qf",
+      "summary": {
+        "post_run_audit/training_head_records": 1024,
+        "post_run_audit/optimizer_steps_attempted": 0,
+        "post_run_audit/selected_checkpoint_step": null,
+        "post_run_audit/receipt_sha256": "016692b8c80dd3d966ccc594736729ef1f32af9494445554d29b034389ddaa63",
+        "post_run_audit/offline_record_synchronized_later": true
+      },
+      "note": "Offline local Qwen experiment synchronized later. The displayed W&B start/runtime may reflect synchronization, not model execution. Numeric heads use 1024 training essays. Post-run development diagnostics are explicitly labeled; Writing9 labels are website scores, not certified examiner marks. Deployment quality has not been established."
+    },
+    {
+      "id": "udukc3w5",
+      "summary": {
+        "post_run_audit/training_head_records": 1024,
+        "post_run_audit/optimizer_steps_attempted": 32,
+        "post_run_audit/selected_checkpoint_step": 16,
+        "post_run_audit/receipt_sha256": "166c97407547baf42a8d503c99c6eeb8b2523f87a87f8542004e52b850a1945c",
+        "post_run_audit/offline_record_synchronized_later": true,
+        "post_run_audit/actual_local_training_elapsed_seconds": 1062.999855790753
+      },
+      "note": "Offline local Qwen experiment synchronized later. The displayed W&B start/runtime may reflect synchronization, not model execution. Numeric heads use 1024 training essays. The bounded adaptation attempt took 1063.00 seconds locally, with 32 optimizer steps; checkpoint 16 was retained by development MAE. This is not a complete epoch over all essays. Post-run development diagnostics are explicitly labeled; Writing9 labels are website scores, not certified examiner marks. Deployment quality has not been established."
+    },
+    {
+      "id": "uxd4vbzb",
+      "summary": {
+        "post_run_audit/training_head_records": 1024,
+        "post_run_audit/optimizer_steps_attempted": 32,
+        "post_run_audit/selected_checkpoint_step": 0,
+        "post_run_audit/receipt_sha256": "2d2751765857df1007ce5590d27d85eaaf4ebe3f5d83d2550397afbc2d9c7ed0",
+        "post_run_audit/offline_record_synchronized_later": true,
+        "post_run_audit/actual_local_training_elapsed_seconds": 1037.8672054996714
+      },
+      "note": "Offline local Qwen experiment synchronized later. The displayed W&B start/runtime may reflect synchronization, not model execution. Numeric heads use 1024 training essays. The bounded adaptation attempt took 1037.87 seconds locally, with 32 optimizer steps; checkpoint 0 was retained by development MAE. This is not a complete epoch over all essays. Post-run development diagnostics are explicitly labeled; Writing9 labels are website scores, not certified examiner marks. Deployment quality has not been established."
+    },
+    {
+      "id": "2aha1a30",
+      "summary": {
+        "post_run_audit/training_head_records": 1024,
+        "post_run_audit/optimizer_steps_attempted": 32,
+        "post_run_audit/selected_checkpoint_step": 32,
+        "post_run_audit/receipt_sha256": "538b44352dc131fba56d742b51af4888127073c6f32d0f3d2b403f136c0ac203",
+        "post_run_audit/offline_record_synchronized_later": true,
+        "post_run_audit/actual_local_training_elapsed_seconds": 967.6969122923911
+      },
+      "note": "Offline local Qwen experiment synchronized later. The displayed W&B start/runtime may reflect synchronization, not model execution. Numeric heads use 1024 training essays. The bounded adaptation attempt took 967.70 seconds locally, with 32 optimizer steps; checkpoint 32 was retained by development MAE. This is not a complete epoch over all essays. Post-run development diagnostics are explicitly labeled; Writing9 labels are website scores, not certified examiner marks. Deployment quality has not been established."
+    },
+    {
+      "id": "v84hxbfv",
+      "summary": {
+        "post_run_audit/training_head_records": 4096,
+        "post_run_audit/optimizer_steps_attempted": 0,
+        "post_run_audit/selected_checkpoint_step": null,
+        "post_run_audit/receipt_sha256": "5052740790f6f6254f1df9b83af48c736cfcd3ba98c4069b67fd158a6353fbc3",
+        "post_run_audit/offline_record_synchronized_later": true
+      },
+      "note": "Offline local Qwen experiment synchronized later. The displayed W&B start/runtime may reflect synchronization, not model execution. Numeric heads use 4096 training essays. Post-run development diagnostics are explicitly labeled; Writing9 labels are website scores, not certified examiner marks. Deployment quality has not been established."
+    },
+    {
+      "id": "fej4n179",
+      "summary": {
+        "post_run_audit/training_head_records": 4096,
+        "post_run_audit/optimizer_steps_attempted": 32,
+        "post_run_audit/selected_checkpoint_step": 16,
+        "post_run_audit/receipt_sha256": "43eeb25bb5cd88a64582e64a2da440dd0d46ee69d0e5c817a53328380807b23d",
+        "post_run_audit/offline_record_synchronized_later": true,
+        "post_run_audit/actual_local_training_elapsed_seconds": 1019.1223508748226
+      },
+      "note": "Offline local Qwen experiment synchronized later. The displayed W&B start/runtime may reflect synchronization, not model execution. Numeric heads use 4096 training essays. The bounded adaptation attempt took 1019.12 seconds locally, with 32 optimizer steps; checkpoint 16 was retained by development MAE. This is not a complete epoch over all essays. Post-run development diagnostics are explicitly labeled; Writing9 labels are website scores, not certified examiner marks. Deployment quality has not been established."
+    }
+  ],
+  "execution_success_marker": "MS3_WANDB_RUNTIME_ANNOTATIONS_OK",
+  "server_notes_and_receipt_sha_readback_asserted": true,
+  "remote_verification_file_download_pending": false,
+  "history_points": {
+    "training_loss": 32,
+    "development_mae": 3
+  },
+  "history_count_evidence": "Downloaded original server audit by UI-mediated transfer; full bundle SHA256 verified. Original35-row server history contains3development points and32training loss points."
+}

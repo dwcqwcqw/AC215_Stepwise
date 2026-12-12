@@ -1,0 +1,43 @@
+{
+  "dataset": "EWCCE-DATA",
+  "version": 1,
+  "doi": "10.17632/cd874w6g5k.1",
+  "source": "https://data.mendeley.com/datasets/cd874w6g5k/1",
+  "archive_sha256": "60bf639d2afeb3620ab252bb1000642547d66e1be373287414461a00f650aba7",
+  "publisher_checksum_verified": true,
+  "archive_bytes": 105136916,
+  "files": 200,
+  "pdf_files": 200,
+  "non_pdf_files": [],
+  "samples": [
+    {
+      "file": "Orignal/Paragraph writing 1-223-pages-1.pdf",
+      "pages": 1,
+      "embedded_text_characters": 0,
+      "sha256": "3da18d57ad387577358d5cf6eba4f36bba6cdda575fba812b1110b9b7e211475"
+    },
+    {
+      "file": "Orignal/Paragraph writing 1-223-pages-50.pdf",
+      "pages": 1,
+      "embedded_text_characters": 0,
+      "sha256": "e3b74a3d8001ef2400bd20105ea29650659f15d18394864c3e21598b4f9b3c40"
+    },
+    {
+      "file": "Orignal/Paragraph writing 1-223-pages-100.pdf",
+      "pages": 1,
+      "embedded_text_characters": 0,
+      "sha256": "885723d188fb3cd0828786c184c23e0cf784cc4df6f762d02644ae54326fb5be"
+    },
+    {
+      "file": "Orignal/Paragraph writing 1-223-pages-200.pdf",
+      "pages": 1,
+      "embedded_text_characters": 0,
+      "sha256": "59ed143bd15fd92facd98cb0a7a7d18f1c974335cbb784dec32e219a5eb07aaa"
+    }
+  ],
+  "observed_first_sample_prompt": "Write a paragraph about the role of technology in everyone\u2019s daily life. (100-150 words)",
+  "observed_first_sample_scores": "No four-criterion scores visible on the sampled first page",
+  "decision": "Quarantine; archive has no structured score table and sampled prompt is a paragraph-writing task, not the original IELTS Task 2 task. Do not train without a verifiable essay-to-four-score mapping and compatible prompts.",
+  "license_as_declared": "CC BY 4.0",
+  "model_training_on_this_data": false
+}

@@ -1,0 +1,378 @@
+{
+  "source_dataset": "ndtran0101/writing9-ielts-essays",
+  "revision": "07984374ff6dc6738b126dc2b861f5b741ef461a",
+  "source_lock": {
+    "dataset": "ndtran0101/writing9-ielts-essays",
+    "revision": "07984374ff6dc6738b126dc2b861f5b741ef461a",
+    "files": {
+      "README.md": {
+        "bytes": 3653,
+        "sha256": "8d1a49fed44eb04cf971bf49f6ce143b46af0ce1db969a26969f4d383dba79bb"
+      },
+      "data/train.jsonl": {
+        "bytes": 259692521,
+        "sha256": "79379203c22146dfb96d6ce4864660ac4801979ee8e1096bdfd6a39dba2e1601"
+      },
+      "data/test.jsonl": {
+        "bytes": 111329302,
+        "sha256": "84d2865ff33aa17252a4ef66b7125511b0512af01660f2f1760894b3095b0c79"
+      }
+    },
+    "excluded_source_split": "band9_augmented (synthetic; lacks four criterion scores)"
+  },
+  "preparation_code_sha256": "4642eb8d393dc508ec59ddd75c4611095199464dcde1005654e37a0fe65c9116",
+  "raw_records": 163575,
+  "eligible_records": 139511,
+  "rejected": {
+    "non_task2_or_ambiguous_prompt": 16544,
+    "duplicate_essay": 381,
+    "text_length_outside_scope": 5,
+    "invalid_four_scores": 14,
+    "historical_record_or_prompt_family": 6989,
+    "conflicting_duplicate_or_nonunique_id": 131
+  },
+  "conflicting_essay_hashes": 131,
+  "duplicate_source_ids": 0,
+  "cross_split_near_essay_exclusions": {},
+  "full_context_limit": 1536,
+  "context_excluded_before_final_sampling": {
+    "train": 0,
+    "validation": 0,
+    "test": 0
+  },
+  "near_duplicate_search": "Seeded 64-permutation MinHash LSH candidates, exact token/shingle Jaccard >= 0.8; approximate candidate recall is not a proof of zero semantic duplicates",
+  "historical_exclusion": "All prior corpus IDs, normalized essay hashes and exact/LSH-near prompt families",
+  "selection": "Diminishing-return four-band, inferred task-type, keyword-topic, length and family coverage; no model predictions",
+  "task_scope": "Conservative explicit opinion/discussion/advantages-disadvantages/causes-solutions prompts; ambiguous titles and personal anecdote tasks excluded",
+  "split": "Fresh deterministic 80/10/10 prompt-family pools, regrouping original source splits",
+  "label_scope": "Four Writing9 site scores; not certified examiner labels",
+  "synthetic_used": false,
+  "score_based_extreme_exclusion": false,
+  "test_scope": "Diversity challenge, one essay per family; not prevalence-weighted population accuracy",
+  "test_sealed": true,
+  "test_predictions_observed": false,
+  "success_target": {
+    "relative_mae_reduction_vs_same_gemini": 0.1,
+    "absolute_mae_reduction": 0.15,
+    "paired_family_95_interval_lower_above": 0,
+    "maximum_any_criterion_mae_regression": 0.1
+  },
+  "splits": {
+    "train": {
+      "records": 4096,
+      "families": 4096,
+      "largest_family": 1,
+      "criterion_bands": {
+        "TR": {
+          "1.0": 1,
+          "2.0": 4,
+          "3.0": 7,
+          "4.0": 434,
+          "4.5": 319,
+          "5.0": 439,
+          "5.5": 364,
+          "6.0": 437,
+          "6.5": 379,
+          "7.0": 442,
+          "7.5": 331,
+          "8.0": 411,
+          "8.5": 109,
+          "9.0": 419
+        },
+        "CC": {
+          "1.0": 4,
+          "2.0": 7,
+          "3.0": 10,
+          "4.0": 692,
+          "4.5": 9,
+          "5.0": 645,
+          "5.5": 82,
+          "6.0": 732,
+          "6.5": 230,
+          "7.0": 684,
+          "7.5": 21,
+          "8.0": 355,
+          "8.5": 1,
+          "9.0": 624
+        },
+        "LR": {
+          "4.0": 741,
+          "5.0": 693,
+          "6.0": 688,
+          "7.0": 698,
+          "8.0": 684,
+          "9.0": 592
+        },
+        "GRA": {
+          "4.0": 682,
+          "5.0": 603,
+          "6.0": 678,
+          "7.0": 611,
+          "8.0": 680,
+          "9.0": 842
+        }
+      },
+      "question_kind": {
+        "opinion": 1302,
+        "discussion": 926,
+        "causes_solutions_or_two_questions": 999,
+        "advantages_disadvantages": 869
+      },
+      "topic": {
+        "culture_media": 350,
+        "work_economy": 407,
+        "health": 329,
+        "society_family": 402,
+        "other": 428,
+        "travel_global": 397,
+        "environment": 320,
+        "education": 389,
+        "technology": 373,
+        "transport_cities": 353,
+        "government_crime": 348
+      },
+      "length_bucket": {
+        "200-299": 1582,
+        "300-399": 1342,
+        "400-650": 692,
+        "100-199": 480
+      },
+      "records_sha256": "f81ba21dbb5a6b2bc9bcf5dbe621a3945ae0eeae9a1b6c88eb66fe8d56b2e543",
+      "file_sha256": "c76739c1b5de017d9ab1b0037a2cbe645a79df6c2a280a728fef3df2aea1e91a"
+    },
+    "validation": {
+      "records": 256,
+      "families": 256,
+      "largest_family": 1,
+      "criterion_bands": {
+        "TR": {
+          "3.0": 2,
+          "4.0": 25,
+          "4.5": 20,
+          "5.0": 25,
+          "5.5": 23,
+          "6.0": 27,
+          "6.5": 24,
+          "7.0": 27,
+          "7.5": 23,
+          "8.0": 24,
+          "8.5": 11,
+          "9.0": 25
+        },
+        "CC": {
+          "2.0": 1,
+          "4.0": 39,
+          "4.5": 1,
+          "5.0": 37,
+          "5.5": 8,
+          "6.0": 40,
+          "6.5": 25,
+          "7.0": 38,
+          "7.5": 3,
+          "8.0": 27,
+          "9.0": 37
+        },
+        "LR": {
+          "4.0": 47,
+          "5.0": 43,
+          "6.0": 42,
+          "7.0": 43,
+          "8.0": 43,
+          "9.0": 38
+        },
+        "GRA": {
+          "4.0": 42,
+          "5.0": 39,
+          "6.0": 42,
+          "7.0": 39,
+          "8.0": 43,
+          "9.0": 51
+        }
+      },
+      "question_kind": {
+        "causes_solutions_or_two_questions": 64,
+        "discussion": 58,
+        "opinion": 78,
+        "advantages_disadvantages": 56
+      },
+      "topic": {
+        "other": 26,
+        "education": 25,
+        "travel_global": 25,
+        "society_family": 24,
+        "work_economy": 24,
+        "transport_cities": 22,
+        "technology": 23,
+        "culture_media": 22,
+        "government_crime": 22,
+        "health": 22,
+        "environment": 21
+      },
+      "length_bucket": {
+        "200-299": 91,
+        "300-399": 82,
+        "400-650": 48,
+        "100-199": 35
+      },
+      "records_sha256": "7609e579504e287ede33162fe724fa1a7f52fbd0c961c286ee3821ee8cc6e6d5",
+      "file_sha256": "2cdacb482cb7cc06861e822108cbd1eb45a3f4d0e84a2e48fa135440265be584"
+    },
+    "test": {
+      "records": 64,
+      "families": 64,
+      "largest_family": 1,
+      "criterion_bands": {
+        "TR": {
+          "4.0": 6,
+          "4.5": 5,
+          "5.0": 6,
+          "5.5": 6,
+          "6.0": 7,
+          "6.5": 6,
+          "7.0": 6,
+          "7.5": 5,
+          "8.0": 6,
+          "8.5": 5,
+          "9.0": 6
+        },
+        "CC": {
+          "4.0": 8,
+          "4.5": 1,
+          "5.0": 8,
+          "5.5": 6,
+          "6.0": 9,
+          "6.5": 7,
+          "7.0": 7,
+          "7.5": 3,
+          "8.0": 7,
+          "9.0": 8
+        },
+        "LR": {
+          "4.0": 10,
+          "5.0": 12,
+          "6.0": 10,
+          "7.0": 11,
+          "8.0": 11,
+          "9.0": 10
+        },
+        "GRA": {
+          "4.0": 10,
+          "5.0": 10,
+          "6.0": 11,
+          "7.0": 10,
+          "8.0": 10,
+          "9.0": 13
+        }
+      },
+      "question_kind": {
+        "causes_solutions_or_two_questions": 15,
+        "discussion": 16,
+        "opinion": 18,
+        "advantages_disadvantages": 15
+      },
+      "topic": {
+        "travel_global": 6,
+        "health": 5,
+        "technology": 6,
+        "work_economy": 7,
+        "other": 6,
+        "culture_media": 5,
+        "education": 6,
+        "society_family": 6,
+        "transport_cities": 6,
+        "environment": 6,
+        "government_crime": 5
+      },
+      "length_bucket": {
+        "200-299": 21,
+        "300-399": 18,
+        "400-650": 13,
+        "100-199": 12
+      },
+      "records_sha256": "4d226fed6835c264e1dadcebe89ef76819dba94965a457396ae55df2c31ddff7",
+      "file_sha256": "213e9521a2c481f13fc5fa66673246e7cd94329d2f3006222b6feeb47a468e1e"
+    },
+    "train-pilot": {
+      "records": 1024,
+      "families": 1024,
+      "largest_family": 1,
+      "criterion_bands": {
+        "TR": {
+          "1.0": 1,
+          "2.0": 4,
+          "3.0": 7,
+          "4.0": 94,
+          "4.5": 87,
+          "5.0": 95,
+          "5.5": 91,
+          "6.0": 95,
+          "6.5": 94,
+          "7.0": 96,
+          "7.5": 89,
+          "8.0": 94,
+          "8.5": 84,
+          "9.0": 93
+        },
+        "CC": {
+          "1.0": 4,
+          "2.0": 7,
+          "3.0": 10,
+          "4.0": 133,
+          "4.5": 9,
+          "5.0": 130,
+          "5.5": 82,
+          "6.0": 134,
+          "6.5": 116,
+          "7.0": 131,
+          "7.5": 21,
+          "8.0": 118,
+          "8.5": 1,
+          "9.0": 128
+        },
+        "LR": {
+          "4.0": 179,
+          "5.0": 172,
+          "6.0": 171,
+          "7.0": 172,
+          "8.0": 169,
+          "9.0": 161
+        },
+        "GRA": {
+          "4.0": 169,
+          "5.0": 162,
+          "6.0": 173,
+          "7.0": 166,
+          "8.0": 171,
+          "9.0": 183
+        }
+      },
+      "question_kind": {
+        "opinion": 277,
+        "discussion": 250,
+        "causes_solutions_or_two_questions": 255,
+        "advantages_disadvantages": 242
+      },
+      "topic": {
+        "culture_media": 92,
+        "work_economy": 95,
+        "health": 90,
+        "society_family": 96,
+        "other": 96,
+        "travel_global": 95,
+        "environment": 90,
+        "education": 94,
+        "technology": 93,
+        "transport_cities": 92,
+        "government_crime": 91
+      },
+      "length_bucket": {
+        "200-299": 308,
+        "300-399": 292,
+        "400-650": 224,
+        "100-199": 200
+      },
+      "records_sha256": "de7384ea45a0478ce093ea86efb9f8fa6a0905d02c87ec2d55f22317ac1c2b02",
+      "file_sha256": "3913d6d5a387fb223c77febd2954547d84295108172bd50479ea17d74e7e20f8"
+    }
+  }
+}

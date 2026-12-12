@@ -1,0 +1,271 @@
+{
+  "status": "completed",
+  "config": {
+    "model": "Qwen/Qwen3.5-0.8B",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "seed": 215,
+    "max_length": 1536,
+    "train_limit": 2048,
+    "validation_limit": 128,
+    "test_limit": 96,
+    "epochs": 1,
+    "gradient_checkpointing": true,
+    "eval_steps": 64,
+    "learning_rate": 0.0002,
+    "batch_size": 4,
+    "gradient_accumulation_steps": 2,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "wandb_project": "stepwise-ms3",
+    "expected_training_sha256": "6699a8ccbe18d694e2c4507125332aa20a61641c02d6afa692068c632486610c",
+    "expected_test_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c",
+    "expected_exclusions_sha256": "6b08be831538e85ccea5018f4b29b5772cef52e2f928071b209984bf7f7ab821",
+    "training_subset": {
+      "pool_sha256": "a49040f8ad2bff68d3743ddad51c2c6301f1b81d9ac42c11719754913aa9944f",
+      "minimum_per_band": 8
+    }
+  },
+  "data_audit": {
+    "seed": 215,
+    "near_duplicate_threshold": 0.85,
+    "kept": 8041,
+    "unique_before_quarantine": 8042,
+    "rejected": {
+      "duplicate_essay": 7
+    },
+    "groups": 238,
+    "counts": {
+      "train": 2048,
+      "validation": 1241,
+      "test": 1196
+    },
+    "quarantined_ids": [
+      "63deec2296e92a00181aca28"
+    ],
+    "label_provenance": "Writing9-derived third-party labels; not examiner-verified",
+    "input_fields": [
+      "prompt",
+      "essay"
+    ],
+    "exclusions_sha256": "6b08be831538e85ccea5018f4b29b5772cef52e2f928071b209984bf7f7ab821",
+    "source_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+    "train_sha256": "6699a8ccbe18d694e2c4507125332aa20a61641c02d6afa692068c632486610c",
+    "validation_sha256": "30ce7be7983eb3a3810b6a1e36800e60ccbd4f1607f4c1017a355f3b59f1d7dd",
+    "test_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c",
+    "training_pool_sha256": "a49040f8ad2bff68d3743ddad51c2c6301f1b81d9ac42c11719754913aa9944f",
+    "training_subset": {
+      "method": "Training-only rare-band coverage, then proportional half-band mean-label strata",
+      "seed": 215,
+      "pool_records": 5604,
+      "selected_records": 2048,
+      "minimum_per_criterion_band": 8,
+      "coverage_rule": "At least min(8, available) rows for every numeric band observed in each criterion",
+      "pool_criterion_band_counts": {
+        "TR": {
+          "1.0": 1,
+          "2.0": 1,
+          "4.0": 1038,
+          "4.5": 61,
+          "5.0": 881,
+          "5.5": 226,
+          "6.0": 1105,
+          "6.5": 159,
+          "7.0": 829,
+          "7.5": 58,
+          "8.0": 414,
+          "8.5": 7,
+          "9.0": 824
+        },
+        "CC": {
+          "1.0": 1,
+          "2.0": 1,
+          "4.0": 1164,
+          "5.0": 658,
+          "5.5": 2,
+          "6.0": 2038,
+          "6.5": 8,
+          "7.0": 1201,
+          "7.5": 2,
+          "8.0": 12,
+          "9.0": 517
+        },
+        "LR": {
+          "4.0": 1884,
+          "5.0": 570,
+          "6.0": 877,
+          "7.0": 771,
+          "8.0": 986,
+          "9.0": 516
+        },
+        "GRA": {
+          "4.0": 1809,
+          "5.0": 399,
+          "6.0": 652,
+          "7.0": 367,
+          "8.0": 674,
+          "9.0": 1703
+        }
+      },
+      "selected_criterion_band_counts": {
+        "TR": {
+          "1.0": 1,
+          "2.0": 1,
+          "4.0": 371,
+          "4.5": 17,
+          "5.0": 328,
+          "5.5": 82,
+          "6.0": 405,
+          "6.5": 72,
+          "7.0": 293,
+          "7.5": 23,
+          "8.0": 147,
+          "8.5": 7,
+          "9.0": 301
+        },
+        "CC": {
+          "1.0": 1,
+          "2.0": 1,
+          "4.0": 420,
+          "5.0": 252,
+          "5.5": 2,
+          "6.0": 735,
+          "6.5": 8,
+          "7.0": 431,
+          "7.5": 2,
+          "8.0": 8,
+          "9.0": 188
+        },
+        "LR": {
+          "4.0": 669,
+          "5.0": 208,
+          "6.0": 340,
+          "7.0": 271,
+          "8.0": 374,
+          "9.0": 186
+        },
+        "GRA": {
+          "4.0": 646,
+          "5.0": 148,
+          "6.0": 244,
+          "7.0": 132,
+          "8.0": 251,
+          "9.0": 627
+        }
+      },
+      "selected_id_sha256": "a7f9aac00ffbc649c7dc9cf856adf852c75d4f4def6fb4086155a09de967dfca",
+      "limitation": "Coverage is limited to bands present in the isolated training pool; no synthetic missing labels."
+    }
+  },
+  "artifact_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-formal-20261031-f-subset/training/attempt-57b98011be764747b17fc15cfffc978f",
+  "samples_used": {
+    "test": 96,
+    "train": 2048,
+    "validation": 128
+  },
+  "parameters": {
+    "trainable": 319488,
+    "total": 752712512
+  },
+  "compute": {
+    "torch_version": "2.6.0+cu124",
+    "cuda_version": "12.4",
+    "device": "NVIDIA A100-SXM4-40GB"
+  },
+  "peak_gpu_memory_bytes": 2960911360,
+  "optimizer_schedule_steps": 250,
+  "attempted_optimizer_steps": 256,
+  "wandb_run_id": "trskirwz",
+  "wandb_url": "https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/trskirwz",
+  "recovery": {
+    "save_steps": 64,
+    "resume_uri": null,
+    "recovered_step": 0,
+    "training_fingerprint": "7d7181cc522ff05bc111bc69ce50ce0bc121d4901a8beb07806e94fbb1419fef"
+  },
+  "training_progress": {
+    "planned_steps": 256,
+    "completed_steps": 256,
+    "epoch": 1.0
+  },
+  "training_metric_scope": "One uninterrupted training attempt",
+  "training": {
+    "train_runtime": 1240.8737,
+    "train_samples_per_second": 1.65,
+    "train_steps_per_second": 0.206,
+    "total_flos": 3435358576650240.0,
+    "train_loss": 0.2697567695286125,
+    "epoch": 1.0
+  },
+  "validation": {
+    "eval_loss": 0.22763517498970032,
+    "eval_runtime": 41.2335,
+    "eval_samples_per_second": 3.104,
+    "eval_steps_per_second": 3.104,
+    "epoch": 1.0
+  },
+  "unadapted": {
+    "total": 96,
+    "valid": 96,
+    "by_criterion": {
+      "TR": {
+        "mae": 1.6927083333333333,
+        "bias": 1.2135416666666667,
+        "within_half_band_valid": 0.16666666666666666,
+        "within_half_band_all": 0.16666666666666666
+      },
+      "CC": {
+        "mae": 1.2708333333333333,
+        "bias": 0.3958333333333333,
+        "within_half_band_valid": 0.2604166666666667,
+        "within_half_band_all": 0.2604166666666667
+      },
+      "LR": {
+        "mae": 1.5104166666666667,
+        "bias": 0.71875,
+        "within_half_band_valid": 0.19791666666666666,
+        "within_half_band_all": 0.19791666666666666
+      },
+      "GRA": {
+        "mae": 1.8333333333333333,
+        "bias": 0.5416666666666666,
+        "within_half_band_valid": 0.07291666666666667,
+        "within_half_band_all": 0.07291666666666667
+      }
+    },
+    "completion_rate": 1.0,
+    "macro_mae_valid": 1.5768229166666665
+  },
+  "adapted": {
+    "total": 96,
+    "valid": 96,
+    "by_criterion": {
+      "TR": {
+        "mae": 1.7447916666666667,
+        "bias": -0.984375,
+        "within_half_band_valid": 0.16666666666666666,
+        "within_half_band_all": 0.16666666666666666
+      },
+      "CC": {
+        "mae": 1.3125,
+        "bias": -0.7916666666666666,
+        "within_half_band_valid": 0.3229166666666667,
+        "within_half_band_all": 0.3229166666666667
+      },
+      "LR": {
+        "mae": 2.1666666666666665,
+        "bias": -2.1666666666666665,
+        "within_half_band_valid": 0.2916666666666667,
+        "within_half_band_all": 0.2916666666666667
+      },
+      "GRA": {
+        "mae": 2.71875,
+        "bias": -2.71875,
+        "within_half_band_valid": 0.2916666666666667,
+        "within_half_band_all": 0.2916666666666667
+      }
+    },
+    "completion_rate": 1.0,
+    "macro_mae_valid": 1.9856770833333333
+  },
+  "limitation": "Agreement with third-party labels, not examiner accuracy. This run does not evaluate the existing Gemini/RAG baseline."
+}

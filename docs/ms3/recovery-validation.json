@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "checks": {
+    "checkpoint_resume_lora_parameter_equivalence": "passed",
+    "optimizer_scheduler_and_dropout_rng_restored": "passed",
+    "final_global_step": 4
+  },
+  "test": "Tiny hybrid-attention Qwen LoRA with dropout; uninterrupted four-step training vs stop after step two, save and restore into a fresh Trainer, then continue.",
+  "compared": [
+    "All trainable adapter parameters",
+    "Optimizer parameter groups and moment tensors",
+    "Learning-rate scheduler state",
+    "Global step"
+  ],
+  "limitation": "CPU FP32 numerical check. Does not by itself establish successful GPU checkpoint publication or full remote GPU resume."
+}

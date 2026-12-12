@@ -1,0 +1,152 @@
+name: Stepwise MS5
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Lint, unit, integration, and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.6.4"
+          enable-cache: true
+          cache-dependency-glob: services/api/uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: make lint
+      - name: Check that the Windows launcher parses
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/scripts/run.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | ForEach-Object { $_.ToString() }; exit 1 }
+      - run: npm run build
+      - run: make coverage
+      - run: python3 scripts/coverage_gaps.py > runtime/coverage-gaps.md
+      - run: python3 -m scripts.ms5_train
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: make test-system
+        env:
+          STEPWISE_EVIDENCE_DIR: runtime/browser-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-and-browser-evidence
+          path: |
+            runtime/coverage.xml
+            runtime/coverage.json
+            runtime/coverage-gaps.md
+            runtime/ms5/calibration.json
+            runtime/browser-evidence
+            test-results
+
+  containers:
+    name: Compose build and real local MoE
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: make run
+      - run: bash scripts/container-tests.sh
+      - run: make verify-score
+      - name: Export the checked 359-point index
+        run: |
+          docker compose exec -T api python - < scripts/ms5_bundle.py >runtime/artifacts/points.json
+          cp runtime/data/processed/index.manifest.json runtime/artifacts/
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: verified-index
+          path: |
+            runtime/artifacts/points.json
+            runtime/artifacts/index.manifest.json
+          retention-days: 1
+      - run: docker build -f deploy/k8s/Edge.Dockerfile deploy/k8s
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: make test-system-local
+        env:
+          STEPWISE_EVIDENCE_DIR: runtime/artifacts
+      - name: Collect startup evidence
+        if: always()
+        run: |
+          mkdir -p runtime/artifacts
+          docker compose ps -a > runtime/artifacts/ci-containers.txt
+          docker compose logs --no-color > runtime/artifacts/ci-pipeline.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-and-score-evidence
+          path: |
+            runtime/artifacts/ci-*
+            runtime/artifacts/score-verification.json
+            runtime/artifacts/real-local-score.png
+            test-results
+      - run: docker compose down
+        if: always()
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, containers]
+    name: Publish validated scorer and app to GKE
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REPOSITORY: us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-index
+          path: runtime/index
+      - run: npm ci && npm run build
+      - run: python3 -m scripts.ms5_train
+      - run: bash deploy/k8s/stage.sh
+        env:
+          INDEX_DIR: runtime/index
+          POINTS_FILE: runtime/index/points.json
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/238092527041/locations/global/workloadIdentityPools/stepwise-github/providers/actions
+          service_account: stepwise-release@stepwise-ac215-20261010.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: kubectl,gke-gcloud-auth-plugin
+      - name: Build and smoke-test the final image
+        run: |
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker build -t "$REPOSITORY:$GITHUB_SHA" runtime/ms5/image
+          docker run --rm -i "$REPOSITORY:$GITHUB_SHA" python - api <tests/containers/check.py
+          docker push "$REPOSITORY:$GITHUB_SHA"
+      - name: Roll out the exact image
+        run: |
+          gcloud container clusters get-credentials stepwise-ms5 --region=us-central1 --project=stepwise-ac215-20261010
+          digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$REPOSITORY:$GITHUB_SHA")
+          bash deploy/k8s/rollout.sh "$digest"

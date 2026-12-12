@@ -1,0 +1,11 @@
+{
+  "reference_source_rows": 8049,
+  "dev_rows": 256,
+  "exact_id_overlap": 0,
+  "normalized_essay_overlap": 0,
+  "normalized_question_overlap": 0,
+  "current_dev_original_source_split": {
+    "test": 89,
+    "train": 167
+  }
+}

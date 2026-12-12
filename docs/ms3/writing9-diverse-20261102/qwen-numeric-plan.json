@@ -1,0 +1,52 @@
+{
+  "registered_at_utc": "2026-11-02T14:14:15.472310+00:00",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "purpose": "Separate target-blind Qwen numeric-head/LoRA follow-up required for the authorized product flow; ModernBERT mixture remains a research control",
+  "input_fields": [
+    "prompt",
+    "essay"
+  ],
+  "forbidden_inputs": [
+    "target_band",
+    "labels",
+    "feedback",
+    "overall",
+    "id",
+    "family"
+  ],
+  "training": "Immutable diverse train-pilot1024 initially; scale to nested4096 only if development MAE improves training-median baseline by >=0.10 and no dimension has >=0.95 dominant prediction fraction",
+  "feature_recipe": "Full question+essay, max2048 no truncation; FP32 Qwen text hidden essay mean plus last nonpadding token",
+  "frozen_heads": "Ridge alpha100,1000,10000; StandardScaler fit training fold only; three-fold prompt-family CV chooses each trait; single mean-CV-best Ridge warm-start for adapter tuning",
+  "actual_finetune": {
+    "q_proj_and_v_proj_lora_rank": 8,
+    "alpha": 16,
+    "dropout": 0,
+    "adapter_lr": 2e-06,
+    "head_lr": 1e-05,
+    "loss": "SmoothL1",
+    "effective_batch": 8,
+    "max_steps": 32,
+    "validation_every_steps": 16,
+    "early_stop_nonimprovements": 2,
+    "local_max_seconds": 1800,
+    "precision": "float32",
+    "checkpoint_selection": "Development only including step0; positive-step selection and encoder-parameter/save-reload proof required to call it selected fine-tuning"
+  },
+  "quality_comparison": "All Qwen checkpoint/recipe selection and immutable artifact hash freeze BEFORE reading any current fixed-test model error or MAE. Exactly one Qwen test inference. No test-dependent recipe edits. Same original32-family fixed Gemini control reused; explicitly disclose additional model comparison and small pilot. No independent confirmatory replication claim. Remaining32 sealed essays stay unopened for predictions.",
+  "clear_win_threshold": {
+    "absolute_mae_improvement": 0.15,
+    "relative_mae_improvement": 0.1,
+    "paired_family_95_lower_above": 0,
+    "maximum_any_trait_regression": 0.1,
+    "both_valid": 32
+  },
+  "deployment_condition": "Actual fine-tuned Qwen must independently pass quality/finite/save-reload/budget and end-to-end flow checks; never deploy ModernBERT under Qwen name",
+  "cost_control": "Start local MPS with no new cloud GPU charge. Any paid GPU requires fresh all-job/cumulative-budget review and <=USD2 one-job reservation, preserving >=USD10 daily-operation funds and original cumulative USD50 across accounts",
+  "remaining_education_credit_observed_usd": 19.11,
+  "remaining_education_credit_observed_at_utc": "2026-11-02T14:14:15.472730+00:00",
+  "credit_caveat": "Billing credits may lag active requests; balance is not a new cumulative spending cap",
+  "data_audit_sha256": "1f189b44d25226e81fc0f8542fd76e2ae06d559c43c26ab6a3138dbdf8b49047",
+  "scorer_source_sha256": "44689e108ec6a1d08a97f9771be73653cf44821bb258d6d2aeafd5256556ada1",
+  "current_test_errors_read": false
+}

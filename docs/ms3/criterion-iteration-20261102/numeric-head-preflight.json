@@ -1,0 +1,7 @@
+{
+  "scaler_ridge_neural_equivalence": true,
+  "maximum_difference": 4.76837158203125e-07,
+  "finite_head_gradients": true,
+  "safe_checkpoint_roundtrip_exact": true,
+  "scope": "CPU numerical fixture, not essay accuracy"
+}

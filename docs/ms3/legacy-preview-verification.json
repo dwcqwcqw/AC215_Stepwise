@@ -1,0 +1,41 @@
+{
+  "status": "verified",
+  "scope": "Existing Gemini draft feedback and target essay generation on private MS3 CPU preview",
+  "base_url": "https://ms3-cpu-check---stepwise-api-t37cje4wva-uc.a.run.app",
+  "serving_revision": "stepwise-api-00062-qis",
+  "sample_sha256": "fe0721ba7f41ab3e17a0cec2cdb91b6f768e21476d59c1e5ce5e0cf6fe340b7f",
+  "feedback": {
+    "request_id": "82b32ff1d7d8443094bed01a30dbc916",
+    "mode": "live_model_assessment",
+    "criteria": 4,
+    "skill_details": 20,
+    "descriptor_statements_checked": 119,
+    "scores": {
+      "TR": 8,
+      "CC": 9,
+      "LR": 7,
+      "GRA": 9
+    },
+    "overall_band": 8.5,
+    "index_id": "34ed51cdcb06ed7c"
+  },
+  "generation": {
+    "request_id": "dfafc45a0a674826ab2bfe3bd5b1b83c",
+    "status": "generated_with_commentary",
+    "target_band": 6.5,
+    "blank_overrides_preserved": true,
+    "word_count": 300,
+    "commentary_mode": "qualitative_commentary",
+    "criteria": 4,
+    "skill_details": 20,
+    "numeric_rescoring_absent": true,
+    "writer_calls": 1
+  },
+  "reported_usage": {
+    "calls": 6,
+    "prompt_tokens": 46233,
+    "output_tokens_including_reasoning": 11983,
+    "nominal_usd_at_gemini_3_8_intro_rates": 0.079611,
+    "limitation": "Reported tokens only; not an invoice, and fallback/caching differences remain unresolved."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "records": 163575,
+  "scope": "Entire published real train/test sources before filtering, including every supplied numeric label",
+  "criterion_bands": {
+    "band_task": {
+      "1": 2,
+      "2": 5,
+      "3": 11,
+      "4": 28670,
+      "4.5": 1048,
+      "5": 30142,
+      "5.4": 1,
+      "5.5": 3019,
+      "6": 36702,
+      "6.5": 3361,
+      "7": 28195,
+      "7.5": 1120,
+      "8": 10406,
+      "8.5": 209,
+      "9": 20671,
+      "None": 13
+    },
+    "band_coherence": {
+      "1": 5,
+      "2": 11,
+      "3": 14,
+      "4": 29690,
+      "4.5": 12,
+      "5": 24979,
+      "5.4": 1,
+      "5.5": 144,
+      "5.75": 1,
+      "6": 56224,
+      "6.5": 477,
+      "7": 36329,
+      "7.5": 36,
+      "8": 905,
+      "8.5": 1,
+      "9": 14743,
+      "None": 3
+    },
+    "band_lexical": {
+      "4": 51338,
+      "5": 14169,
+      "6": 25939,
+      "7": 23158,
+      "8": 32446,
+      "9": 16523,
+      "None": 2
+    },
+    "band_grammar": {
+      "4": 49105,
+      "5": 10385,
+      "6": 20175,
+      "7": 10931,
+      "8": 19910,
+      "9": 53067,
+      "None": 2
+    }
+  },
+  "human_examiner_certification": "Not established; publisher describes noisy Writing9 site scores",
+  "label_based_removal_for_this_audit": false
+}

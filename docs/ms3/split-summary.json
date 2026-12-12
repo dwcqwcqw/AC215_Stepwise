@@ -1,0 +1,58 @@
+{
+  "train": {
+    "rows": 5604,
+    "families": 189,
+    "largest_family_records": 840
+  },
+  "validation": {
+    "rows": 1241,
+    "families": 26,
+    "largest_family_records": 897
+  },
+  "test": {
+    "rows": 1196,
+    "families": 23,
+    "largest_family_records": 789
+  },
+  "frozen_test_sample": {
+    "rows": 96,
+    "families": 12,
+    "criterion_labels": {
+      "TR": {
+        "4.0": 17,
+        "5.0": 13,
+        "5.5": 3,
+        "6.0": 21,
+        "6.5": 5,
+        "7.0": 15,
+        "7.5": 1,
+        "8.0": 7,
+        "9.0": 14
+      },
+      "CC": {
+        "4.0": 19,
+        "5.0": 7,
+        "6.0": 35,
+        "7.0": 22,
+        "9.0": 13
+      },
+      "LR": {
+        "4.0": 28,
+        "5.0": 6,
+        "6.0": 18,
+        "7.0": 18,
+        "8.0": 18,
+        "9.0": 8
+      },
+      "GRA": {
+        "4.0": 28,
+        "5.0": 6,
+        "6.0": 8,
+        "7.0": 8,
+        "8.0": 15,
+        "9.0": 31
+      }
+    },
+    "largest_family_records": 68
+  }
+}

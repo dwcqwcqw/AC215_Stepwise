@@ -1,0 +1,14 @@
+✔ gateway forwards progress before completion and reuses unexpired identity (10.903541ms)
+✔ fragmented UTF-8 events preserve order and the final result (3.058959ms)
+✔ a disconnected stream never looks like success (0.2505ms)
+✔ server validation errors reach the user without an unchecked score (0.108375ms)
+✔ only identical verified feedback is reused; changed inputs and generation run again (10.018917ms)
+✔ generation uses one request and returns the preset target with qualitative commentary (0.188042ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.613959

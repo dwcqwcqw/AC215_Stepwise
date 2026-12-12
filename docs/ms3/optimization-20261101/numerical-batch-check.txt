@@ -1,0 +1,3 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+{'train_runtime': '0.0251', 'train_samples_per_second': '79.74', 'train_steps_per_second': '39.87', 'train_loss': '4.445', 'epoch': '1'}
+{"weighted_loss_and_gradient_equivalence": "passed", "weighted_accumulated_gradient_equivalence": "passed", "actual_trainer_accumulation_equivalence": "passed", "pinned_tokenizer_numeric_span_check": "passed", "batched_left_padding_and_prompt_equivalence": "passed", "batched_output_extraction_check": "passed"}

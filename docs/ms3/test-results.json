@@ -1,0 +1,68 @@
+{
+  "verification_date": "2026-10-31",
+  "python": {
+    "command": "services/api/.venv/bin/python -m pytest -q",
+    "passed": 206,
+    "warnings": 1,
+    "warning": "Starlette test client uses a deprecated AnyIO BlockingPortal alias; no test failed."
+  },
+  "javascript": {
+    "command": "node --test tests/*.test.mjs",
+    "passed": 6,
+    "node_versions": [
+      "22.23.4",
+      "24.15.0"
+    ],
+    "production_builder_node": "22.23.4",
+    "locked_dependency_audit": {
+      "advisories": 0,
+      "scope": "npm dependency tree"
+    }
+  },
+  "training_image": {
+    "build": "4ebd811a-b95a-4ae7-baa0-3519b6105bd0",
+    "status": "SUCCESS",
+    "checks": [
+      "Pinned tokenizer smoke check",
+      "Full-logit loss and all-gradient equivalence",
+      "Accumulated gradient equivalence",
+      "Checkpointed gradient equivalence",
+      "Checkpoint/resume adapter parameter equivalence with dropout",
+      "Restored optimizer moments and scheduler"
+    ],
+    "image": "sha256:5faef7e28cf12f6040d5cc5568b687e0fc96a0c01ec755effe286d0b1794f40d"
+  },
+  "limitation": "Unit tests are separate from actual cloud training and deployed inference evidence.",
+  "current_local_training_smoke": {
+    "status": "passed",
+    "checks": [
+      "Source/quarantine data assets and SHA-256",
+      "Pinned tokenizer contract",
+      "Full-logit loss/all-gradient equivalence",
+      "Accumulated gradient equivalence",
+      "Checkpointed gradient equivalence",
+      "Checkpoint/resume adapter parameter equivalence with dropout",
+      "Restored optimizer moments and learning-rate scheduler"
+    ]
+  },
+  "recovery_validation": "recovery-validation.json",
+  "integration": {
+    "formal_pipeline_and_child": "SUCCEEDED",
+    "formal_samples": {
+      "train": 2048,
+      "validation": 128,
+      "test": 96
+    },
+    "recorded_steps": 256,
+    "scheduler_advances": 250,
+    "public_prediction": "verified",
+    "public_missing_blank_over_context": 422,
+    "rubric_points_before_and_after": 359,
+    "cpu_gpu_exact_four_score_matches": {
+      "matched": 8,
+      "tested": 8
+    },
+    "curl_request_log_pair": "7749f8d143f64456a1862a0289a8847d",
+    "browser_example_loaded_and_scored": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "observed_at": "2026-11-01T13:06:40.158257+00:00",
+  "source_commit": "bc1432dbbf62ed707f2cf2727c23ff192e65a873",
+  "source_archive_sha256": "2eaed57ac165e75b4bbd5e669d6f0c93e9add41803df2618c7a413a0c5e48bdf",
+  "build_id": "ca49c6f2-f87e-42a4-9477-95a261f5fb92",
+  "build_status": "SUCCESS",
+  "image": "us-central1-docker.pkg.dev/stepwise-ac215-20261010/stepwise/ms3-optimization@sha256:d164cf7f6515defdfea8ce17920b96b036f2a2536ce4fb5adb886e56751d4ee6",
+  "job": "projects/238092527041/locations/us-central1/customJobs/5923933982033969152",
+  "last_observed_job_state": "JOB_STATE_SUCCEEDED",
+  "budget_preflight": {
+    "prior_allowance_usd": 26.432697402222225,
+    "new_reserved_usd": 13,
+    "maximum_planned_total_usd": 39.432697402222225,
+    "is_invoice": false
+  },
+  "cloud_checks": [
+    "weighted_gradients",
+    "trainer_accumulation",
+    "batch_prompt_and_extraction",
+    "real_offline_wandb",
+    "actual_trainer_best_checkpoint_and_collapse_stop"
+  ],
+  "production_changed": false,
+  "start_time": "2026-11-01T13:07:40Z",
+  "end_time": "2026-11-01T13:35:22Z",
+  "artifact_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-opt-20261101-batched-v2/attempt-f2c10f55994f46bf82bb0792d2bc8f0f",
+  "all_child_exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "prediction_recalculation": "passed",
+  "local_result_archive_sha256": "e9c2231421d0bbc11df33a82e21457a83463babcbee3dbbdf4e5f0c4aabdd987",
+  "passing_candidate": null
+}

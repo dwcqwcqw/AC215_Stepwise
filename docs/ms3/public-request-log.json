@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-10-31T17:47:14.599736Z",
+  "jsonPayload": {
+    "route": "/api/research-score",
+    "event": "http_request_completed",
+    "latency_ms": 7137,
+    "request_id": "7749f8d143f64456a1862a0289a8847d",
+    "response_completed": true,
+    "http_error": false,
+    "status": 200,
+    "method": "POST"
+  },
+  "resource": {
+    "type": "cloud_run_revision",
+    "labels": {
+      "location": "us-central1",
+      "project_id": "stepwise-ac215-20261010",
+      "configuration_name": "stepwise-api",
+      "service_name": "stepwise-api",
+      "revision_name": "stepwise-api-00063-hay"
+    }
+  },
+  "logName": "projects/stepwise-ac215-20261010/logs/run.googleapis.com%2Fstderr",
+  "insertId": "6ae629a2000926b81d79b409"
+}

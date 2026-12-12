@@ -1,0 +1,17 @@
+{
+  "source_lock_sha256": "dd3615f9133d2a5d48887adf73465e1f6c43cbc48e18a95b36f7ba23e1219aa5",
+  "draft_versions_retained": [
+    "data-draft-task-filter-v1",
+    "data-draft-task-filter-v2",
+    "data-draft-task-filter-v3"
+  ],
+  "draft_training_runs_excluded": [
+    "text-1024",
+    "encoder-1024"
+  ],
+  "final_data_audit_sha256": "1f189b44d25226e81fc0f8542fd76e2ae06d559c43c26ab6a3138dbdf8b49047",
+  "manual_training_prompt_checks": "Inspected 22 draft prompts; found Task1 and anecdote tasks. Final rule requires explicit four-category Task2 assignment; complete rule and regression cases in code. This is a scoped audit, not certified perfect Task2 recall/precision.",
+  "no_test_model_predictions_observed": true,
+  "no_paid_calls_launched": true,
+  "api_rate_revision": "Historical API allowance raised to USD12; standard global list prices used, no assumed introductory credit"
+}

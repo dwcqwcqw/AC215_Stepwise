@@ -1,0 +1,149 @@
+{
+  "status": "verified",
+  "base_url": "https://stepwise-one.vercel.app",
+  "training_run_id": "trskirwz",
+  "sample_sha256": "fe0721ba7f41ab3e17a0cec2cdb91b6f768e21476d59c1e5ce5e0cf6fe340b7f",
+  "readiness_before": {
+    "status": 200,
+    "request_id": "319fa1b7e89c46ea968dd3165406a679",
+    "elapsed_ms": 1463,
+    "body": {
+      "status": "ready",
+      "model": "BAAI/bge-small-en-v1.5",
+      "weights_sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+      "fastembed": "0.7.3",
+      "dimension": 384,
+      "metric": "cosine",
+      "chunk_snapshot": "6f021ec96cdbaa7a",
+      "index_id": "34ed51cdcb06ed7c",
+      "collection": "stepwise_34ed51cdcb06ed7c",
+      "points": 359,
+      "qdrant_client": "1.15.1",
+      "generation": {
+        "provider": "Google Vertex AI",
+        "model": "gemini-3.8-flash",
+        "fallback_model": "gemini-3.5-flash",
+        "prompt_version": "official-rubric-v6.4-target-grounded-commentary",
+        "transport": "vertex_sse",
+        "project_configured": true
+      }
+    }
+  },
+  "real_prediction": {
+    "status": 200,
+    "request_id": "0be58644c2b74b89a547364c1ee50011",
+    "elapsed_ms": 8762,
+    "body": {
+      "mode": "trained_research_scorer",
+      "scores": {
+        "TR": 6,
+        "CC": 6,
+        "LR": 4,
+        "GRA": 4
+      },
+      "model": "Qwen/Qwen3.5-0.8B",
+      "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "training_run_id": "trskirwz",
+      "data_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+      "latency_ms": 8110,
+      "notice": "Research model trained on third-party labels; not calibrated to official examiner scores."
+    }
+  },
+  "input_rejections": {
+    "missing": {
+      "status": 422,
+      "request_id": "a4dd48f2b30d4204bc6bcc4f06e30440",
+      "elapsed_ms": 622,
+      "body": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "prompt"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "essay"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    "blank": {
+      "status": 422,
+      "request_id": "77fbdc34dc304ab393e351883fb395f6",
+      "elapsed_ms": 380,
+      "body": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "prompt"
+            ],
+            "msg": "Value error, Please enter meaningful text",
+            "input": "            ",
+            "ctx": {
+              "error": {}
+            }
+          },
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "essay"
+            ],
+            "msg": "Value error, Please enter meaningful text",
+            "input": " ",
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    "over_context": {
+      "status": 422,
+      "request_id": "52f1b7ebb92d44279be6d3b454686934",
+      "elapsed_ms": 394,
+      "body": {
+        "detail": "This essay exceeds the research scorer context limit."
+      }
+    }
+  },
+  "readiness_after": {
+    "status": 200,
+    "request_id": "96a1f404c2f44d1fbc0afd7058aca719",
+    "elapsed_ms": 606,
+    "body": {
+      "status": "ready",
+      "model": "BAAI/bge-small-en-v1.5",
+      "weights_sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+      "fastembed": "0.7.3",
+      "dimension": 384,
+      "metric": "cosine",
+      "chunk_snapshot": "6f021ec96cdbaa7a",
+      "index_id": "34ed51cdcb06ed7c",
+      "collection": "stepwise_34ed51cdcb06ed7c",
+      "points": 359,
+      "qdrant_client": "1.15.1",
+      "generation": {
+        "provider": "Google Vertex AI",
+        "model": "gemini-3.8-flash",
+        "fallback_model": "gemini-3.5-flash",
+        "prompt_version": "official-rubric-v6.4-target-grounded-commentary",
+        "transport": "vertex_sse",
+        "project_configured": true
+      }
+    }
+  },
+  "limitation": "One original demonstration essay; not a scoring-quality benchmark."
+}

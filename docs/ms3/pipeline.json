@@ -1,0 +1,341 @@
+{
+  "components": {
+    "comp-custom-training-job": {
+      "executorLabel": "exec-custom-training-job",
+      "inputDefinitions": {
+        "parameters": {
+          "base_output_directory": {
+            "defaultValue": "",
+            "description": "The Cloud Storage location to store the output of this CustomJob or HyperparameterTuningJob. See [more information ](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/GcsDestination).",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "display_name": {
+            "description": "The name of the CustomJob.",
+            "parameterType": "STRING"
+          },
+          "enable_web_access": {
+            "defaultValue": false,
+            "description": "Whether you want Vertex AI to enable [interactive shell access ](https://cloud.google.com/vertex-ai/docs/training/monitor-debug-interactive-shell) to training containers. If `True`, you can access interactive shells at the URIs given by [CustomJob.web_access_uris][].",
+            "isOptional": true,
+            "parameterType": "BOOLEAN"
+          },
+          "encryption_spec_key_name": {
+            "defaultValue": "",
+            "description": "Customer-managed encryption key options for the CustomJob. If this is set, then all resources created by the CustomJob will be encrypted with the provided encryption key.",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "labels": {
+            "defaultValue": {},
+            "description": "The labels with user-defined metadata to organize the CustomJob. See [more information](https://goo.gl/xmQnxf).",
+            "isOptional": true,
+            "parameterType": "STRUCT"
+          },
+          "location": {
+            "defaultValue": "{{$.pipeline_google_cloud_location}}",
+            "description": "Location for creating the custom training job. If not set, default to the location where the PipelineJob is run.",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "max_wait_duration": {
+            "defaultValue": "86400s",
+            "description": "The maximum time to wait for the custom training job to be scheduled only if the scheduling strategy is set to FLEX_START. If set to 0, the job will wait indefinitely. The default is 24 hours. See [more information](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/CustomJobSpec#Strategy).",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "network": {
+            "defaultValue": "",
+            "description": "The full name of the Compute Engine network to which the job should be peered. For example, `projects/12345/global/networks/myVPC`. Format is of the form `projects/{project}/global/networks/{network}`. Where `{project}` is a project number, as in `12345`, and `{network}` is a network name. Private services access must already be configured for the network. If left unspecified, the job is not peered with any network.",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "persistent_resource_id": {
+            "defaultValue": "{{$.pipeline_persistent_resource_id}}",
+            "description": "The ID of the PersistentResource in the same Project and Location which to run. The default value is a placeholder that will be resolved to the PipelineJob [RuntimeConfig](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations.pipelineJobs#PipelineJob.RuntimeConfig)'s persistent resource id at runtime. However, if the PipelineJob doesn't set Persistent Resource as the job level runtime, the placedholder will be resolved to an empty string and the custom job will be run on demand. If the value is set explicitly, the custom job will runs in the specified persistent resource, in this case, please note the network and CMEK configs on the job should be consistent with those on the PersistentResource, otherwise, the job will be rejected.",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "project": {
+            "defaultValue": "{{$.pipeline_google_cloud_project_id}}",
+            "description": "Project to create the custom training job in. Defaults to the project in which the PipelineJob is run.",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "reserved_ip_ranges": {
+            "defaultValue": [],
+            "description": "A list of names for the reserved IP ranges under the VPC network that can be used for this job. If set, we will deploy the job within the provided IP ranges. Otherwise, the job will be deployed to any IP ranges under the provided VPC network.",
+            "isOptional": true,
+            "parameterType": "LIST"
+          },
+          "restart_job_on_worker_restart": {
+            "defaultValue": false,
+            "description": "Restarts the entire CustomJob if a worker gets restarted. This feature can be used by distributed training jobs that are not resilient to workers leaving and joining a job.",
+            "isOptional": true,
+            "parameterType": "BOOLEAN"
+          },
+          "service_account": {
+            "defaultValue": "",
+            "description": "Sets the default service account for workload run-as account. The [service account ](https://cloud.google.com/vertex-ai/docs/pipelines/configure-project#service-account) running the pipeline submitting jobs must have act-as permission on this run-as account. If unspecified, the Vertex AI Custom Code [Service Agent ](https://cloud.google.com/vertex-ai/docs/general/access-control#service-agents) for the CustomJob's project.",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "strategy": {
+            "defaultValue": "STANDARD",
+            "description": "The strategy to use for the custom training job. The default is 'STANDARD'. See [more information](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/CustomJobSpec#Strategy).",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "tensorboard": {
+            "defaultValue": "",
+            "description": "The name of a Vertex AI TensorBoard resource to which this CustomJob will upload TensorBoard logs.",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "timeout": {
+            "defaultValue": "604800s",
+            "description": "The maximum job running time. The default is 7 days. A duration in seconds with up to nine fractional digits, terminated by 's', for example: \"3.5s\".",
+            "isOptional": true,
+            "parameterType": "STRING"
+          },
+          "worker_pool_specs": {
+            "defaultValue": [],
+            "description": "Serialized json spec of the worker pools including machine type and Docker image. All worker pools except the first one are optional and can be skipped by providing an empty value. See [more information](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/CustomJobSpec#WorkerPoolSpec).",
+            "isOptional": true,
+            "parameterType": "LIST"
+          }
+        }
+      },
+      "outputDefinitions": {
+        "parameters": {
+          "gcp_resources": {
+            "description": "Serialized JSON of `gcp_resources` [proto](https://github.com/kubeflow/pipelines/tree/master/components/google-cloud/google_cloud_pipeline_components/proto) which tracks the CustomJob.",
+            "parameterType": "STRING"
+          }
+        }
+      }
+    }
+  },
+  "deploymentSpec": {
+    "executors": {
+      "exec-custom-training-job": {
+        "container": {
+          "args": [
+            "--type",
+            "CustomJob",
+            "--payload",
+            "{\"display_name\": \"{{$.inputs.parameters['display_name']}}\", \"job_spec\": {\"worker_pool_specs\": {{$.inputs.parameters['worker_pool_specs']}}, \"scheduling\": {\"disable_retries\": true, \"timeout\": \"{{$.inputs.parameters['timeout']}}\", \"restart_job_on_worker_restart\": {{$.inputs.parameters['restart_job_on_worker_restart']}}, \"strategy\": \"{{$.inputs.parameters['strategy']}}\", \"max_wait_duration\": \"{{$.inputs.parameters['max_wait_duration']}}\"}, \"service_account\": \"{{$.inputs.parameters['service_account']}}\", \"tensorboard\": \"{{$.inputs.parameters['tensorboard']}}\", \"enable_web_access\": {{$.inputs.parameters['enable_web_access']}}, \"network\": \"{{$.inputs.parameters['network']}}\", \"reserved_ip_ranges\": {{$.inputs.parameters['reserved_ip_ranges']}}, \"base_output_directory\": {\"output_uri_prefix\": \"{{$.inputs.parameters['base_output_directory']}}\"}, \"persistent_resource_id\": \"{{$.inputs.parameters['persistent_resource_id']}}\"}, \"labels\": {{$.inputs.parameters['labels']}}, \"encryption_spec\": {\"kms_key_name\": \"{{$.inputs.parameters['encryption_spec_key_name']}}\"}}",
+            "--project",
+            "{{$.inputs.parameters['project']}}",
+            "--location",
+            "{{$.inputs.parameters['location']}}",
+            "--gcp_resources",
+            "{{$.outputs.parameters['gcp_resources'].output_file}}"
+          ],
+          "command": [
+            "python3",
+            "-u",
+            "-m",
+            "google_cloud_pipeline_components.container.v1.custom_job.launcher"
+          ],
+          "image": "gcr.io/ml-pipeline/google-cloud-pipeline-components:2.19.0"
+        }
+      }
+    }
+  },
+  "pipelineInfo": {
+    "name": "stepwise-ms3-training-evaluation"
+  },
+  "root": {
+    "dag": {
+      "tasks": {
+        "custom-training-job": {
+          "cachingOptions": {},
+          "componentRef": {
+            "name": "comp-custom-training-job"
+          },
+          "inputs": {
+            "parameters": {
+              "display_name": {
+                "runtimeValue": {
+                  "constant": "stepwise-ms3-lora"
+                }
+              },
+              "location": {
+                "componentInputParameter": "location"
+              },
+              "pipelinechannel--accelerator_type": {
+                "componentInputParameter": "accelerator_type"
+              },
+              "pipelinechannel--config": {
+                "componentInputParameter": "config"
+              },
+              "pipelinechannel--image": {
+                "componentInputParameter": "image"
+              },
+              "pipelinechannel--machine_type": {
+                "componentInputParameter": "machine_type"
+              },
+              "pipelinechannel--output_uri": {
+                "componentInputParameter": "output_uri"
+              },
+              "pipelinechannel--resume_uri": {
+                "componentInputParameter": "resume_uri"
+              },
+              "pipelinechannel--training_batch_size": {
+                "componentInputParameter": "training_batch_size"
+              },
+              "pipelinechannel--wandb_entity": {
+                "componentInputParameter": "wandb_entity"
+              },
+              "pipelinechannel--wandb_secret": {
+                "componentInputParameter": "wandb_secret"
+              },
+              "project": {
+                "componentInputParameter": "project"
+              },
+              "restart_job_on_worker_restart": {
+                "runtimeValue": {
+                  "constant": false
+                }
+              },
+              "service_account": {
+                "componentInputParameter": "service_account"
+              },
+              "strategy": {
+                "componentInputParameter": "strategy"
+              },
+              "timeout": {
+                "componentInputParameter": "timeout"
+              },
+              "worker_pool_specs": {
+                "runtimeValue": {
+                  "constant": [
+                    {
+                      "container_spec": {
+                        "args": [
+                          "--source-url",
+                          "https://huggingface.co/datasets/chillies/ielts-writing-task2-essays/resolve/fa42fa7a2b02941e002cfbf5146c3176ba21f413/data/train-00000-of-00001.parquet",
+                          "--source-sha256",
+                          "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+                          "--output-uri",
+                          "{{$.inputs.parameters['pipelinechannel--output_uri']}}",
+                          "--config",
+                          "{{$.inputs.parameters['pipelinechannel--config']}}",
+                          "--resume-uri",
+                          "{{$.inputs.parameters['pipelinechannel--resume_uri']}}"
+                        ],
+                        "env": [
+                          {
+                            "name": "WANDB_ENTITY",
+                            "value": "{{$.inputs.parameters['pipelinechannel--wandb_entity']}}"
+                          },
+                          {
+                            "name": "WANDB_SECRET_RESOURCE",
+                            "value": "{{$.inputs.parameters['pipelinechannel--wandb_secret']}}"
+                          },
+                          {
+                            "name": "NVIDIA_VISIBLE_DEVICES",
+                            "value": "all"
+                          },
+                          {
+                            "name": "NVIDIA_DRIVER_CAPABILITIES",
+                            "value": "compute,utility"
+                          },
+                          {
+                            "name": "LD_LIBRARY_PATH",
+                            "value": "/usr/local/nvidia/lib64:/usr/local/nvidia/lib"
+                          },
+                          {
+                            "name": "MS3_TRAIN_IMAGE",
+                            "value": "{{$.inputs.parameters['pipelinechannel--image']}}"
+                          },
+                          {
+                            "name": "MS3_TRAIN_BATCH_SIZE",
+                            "value": "{{$.inputs.parameters['pipelinechannel--training_batch_size']}}"
+                          }
+                        ],
+                        "image_uri": "{{$.inputs.parameters['pipelinechannel--image']}}"
+                      },
+                      "machine_spec": {
+                        "accelerator_count": 1.0,
+                        "accelerator_type": "{{$.inputs.parameters['pipelinechannel--accelerator_type']}}",
+                        "machine_type": "{{$.inputs.parameters['pipelinechannel--machine_type']}}"
+                      },
+                      "replica_count": 1.0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "taskInfo": {
+            "name": "custom-training-job"
+          }
+        }
+      }
+    },
+    "inputDefinitions": {
+      "parameters": {
+        "accelerator_type": {
+          "defaultValue": "NVIDIA_TESLA_T4",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "config": {
+          "defaultValue": "ms3/config.json",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "image": {
+          "parameterType": "STRING"
+        },
+        "location": {
+          "parameterType": "STRING"
+        },
+        "machine_type": {
+          "defaultValue": "n1-standard-4",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "output_uri": {
+          "parameterType": "STRING"
+        },
+        "project": {
+          "parameterType": "STRING"
+        },
+        "resume_uri": {
+          "defaultValue": "",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "service_account": {
+          "parameterType": "STRING"
+        },
+        "strategy": {
+          "defaultValue": "SPOT",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "timeout": {
+          "defaultValue": "7200s",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "training_batch_size": {
+          "defaultValue": 1.0,
+          "isOptional": true,
+          "parameterType": "NUMBER_INTEGER"
+        },
+        "wandb_entity": {
+          "parameterType": "STRING"
+        },
+        "wandb_secret": {
+          "parameterType": "STRING"
+        }
+      }
+    }
+  },
+  "schemaVersion": "2.1.0",
+  "sdkVersion": "kfp-2.10.1"
+}

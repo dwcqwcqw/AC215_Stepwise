@@ -1,0 +1,63 @@
+{
+  "api": "https://stepwise-one.vercel.app",
+  "readiness": {
+    "status": "ready",
+    "model": "BAAI/bge-small-en-v1.5",
+    "weights_sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+    "fastembed": "0.7.3",
+    "dimension": 384,
+    "metric": "cosine",
+    "chunk_snapshot": "6f021ec96cdbaa7a",
+    "index_id": "34ed51cdcb06ed7c",
+    "collection": "stepwise_34ed51cdcb06ed7c",
+    "points": 359,
+    "qdrant_client": "1.15.1",
+    "generation": {
+      "provider": "Google Vertex AI",
+      "model": "gemini-3.8-flash",
+      "fallback_model": "gemini-3.5-flash",
+      "prompt_version": "official-rubric-v6.4-target-grounded-commentary",
+      "transport": "vertex_sse",
+      "project_configured": true
+    }
+  },
+  "metrics": {
+    "total": 96,
+    "valid": 65,
+    "by_criterion": {
+      "TR": {
+        "mae": 1.176923076923077,
+        "bias": -0.36153846153846153,
+        "within_half_band_valid": 0.3384615384615385,
+        "within_half_band_all": 0.22916666666666666
+      },
+      "CC": {
+        "mae": 1.1846153846153846,
+        "bias": -0.4153846153846154,
+        "within_half_band_valid": 0.3076923076923077,
+        "within_half_band_all": 0.20833333333333334
+      },
+      "LR": {
+        "mae": 1.4461538461538461,
+        "bias": -0.18461538461538463,
+        "within_half_band_valid": 0.16923076923076924,
+        "within_half_band_all": 0.11458333333333333
+      },
+      "GRA": {
+        "mae": 1.8461538461538463,
+        "bias": -0.8,
+        "within_half_band_valid": 0.15384615384615385,
+        "within_half_band_all": 0.10416666666666667
+      }
+    },
+    "completion_rate": 0.6770833333333334,
+    "macro_mae_valid": 1.4134615384615385
+  },
+  "limitation": "Third-party label agreement; not examiner accuracy.",
+  "transport_errors": {
+    "TimeoutError": 1,
+    "RemoteDisconnected": 1,
+    "URLError": 29
+  },
+  "interpretation": "First pass includes a local transport outage. Preserve these failures separately from model output quality; retry transport failures once on the same snapshot and IDs."
+}

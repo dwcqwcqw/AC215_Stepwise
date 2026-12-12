@@ -1,0 +1,5 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+COPY shared/qwen_flow.py /app/shared/qwen_flow.py
+COPY services/api/main.py /app/services/api/main.py
+RUN /opt/ms3-env/bin/python -m py_compile /app/shared/qwen_flow.py

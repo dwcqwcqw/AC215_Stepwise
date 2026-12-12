@@ -1,0 +1,115 @@
+{
+  "registered_at_utc": "2026-11-02T16:06:34.151270+00:00",
+  "round": "Separate nested-data-scale follow-up after the fully disclosed unsuccessful32-family pilot",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "training_data": "runtime/ms3/writing9-diverse-20261102/data/train.jsonl",
+  "training_records": 4096,
+  "training_records_sha256": "f81ba21dbb5a6b2bc9bcf5dbe621a3945ae0eeae9a1b6c88eb66fe8d56b2e543",
+  "development_records": 256,
+  "development_records_sha256": "7609e579504e287ede33162fe724fa1a7f52fbd0c961c286ee3821ee8cc6e6d5",
+  "data_source_and_splits_unchanged": true,
+  "input_fields": [
+    "prompt",
+    "essay"
+  ],
+  "changes": "Only extend frozen-feature/head supervision to the existing4096-family training set; reuse1280verified original frozen features; compute missing3072 with fixed buckets and a two-row memory-bounded inference probe. Same model, pooling and training-only CV.",
+  "adapter": "Exactly one selected-per-trait-head warm-start rank8 last-full-attention q/v LoRA trial, LR2e-4/head1e-5, SmoothL1,effective8,max32,check16,seed215,FP32; selected step0 not counted as encoder fine-tuning",
+  "candidate_selection": "Lowest complete noncollapsed development MAE of frozen4096head or its bounded adapter; no fresh-test errors or model outputs used for choice; freeze actual files and source before one new Qwen test inference",
+  "development_spend_screen": "No paid fresh baseline unless development MAE is at least0.03lower than previous selected1.29248046875 and no development trait regresses by more than0.10. Fresh all-job/account-balance review also required.",
+  "new_gpu_cloud_jobs": 0,
+  "new_api_calls_authorized_now": 0,
+  "potential_future_baseline_cap_usd": 4,
+  "future_baseline_condition": "Do not launch while Mac locked or before fresh balance/all-job review; original cumulativeUSD50 across accounts and >=USD10 daily funds remain. Original control7.514112 costs retained; no reset. A future protocol must hash unchanged official baseline source/context/model/retries and fund full16valid outputs.",
+  "primary_fresh_test": {
+    "records": 16,
+    "families": 16,
+    "records_sha256": "64644823ac7e19ade409e48fb4dc78120658ae8935f6606d01f25282be7b817a",
+    "profile": {
+      "records": 16,
+      "families": 16,
+      "largest_family": 1,
+      "criterion_bands": {
+        "TR": {
+          "4.0": 2,
+          "4.5": 1,
+          "5.0": 1,
+          "5.5": 1,
+          "6.0": 1,
+          "6.5": 2,
+          "7.0": 2,
+          "7.5": 1,
+          "8.0": 2,
+          "8.5": 1,
+          "9.0": 2
+        },
+        "CC": {
+          "4.0": 2,
+          "5.0": 2,
+          "5.5": 1,
+          "6.0": 2,
+          "6.5": 2,
+          "7.0": 2,
+          "7.5": 1,
+          "8.0": 2,
+          "9.0": 2
+        },
+        "LR": {
+          "4.0": 2,
+          "5.0": 3,
+          "6.0": 3,
+          "7.0": 3,
+          "8.0": 3,
+          "9.0": 2
+        },
+        "GRA": {
+          "4.0": 2,
+          "5.0": 3,
+          "6.0": 3,
+          "7.0": 2,
+          "8.0": 3,
+          "9.0": 3
+        }
+      },
+      "question_kind": {
+        "causes_solutions_or_two_questions": 4,
+        "opinion": 5,
+        "advantages_disadvantages": 3,
+        "discussion": 4
+      },
+      "topic": {
+        "health": 1,
+        "transport_cities": 2,
+        "society_family": 2,
+        "government_crime": 2,
+        "other": 1,
+        "travel_global": 1,
+        "technology": 1,
+        "work_economy": 1,
+        "culture_media": 2,
+        "education": 2,
+        "environment": 1
+      },
+      "length_bucket": {
+        "200-299": 5,
+        "400-650": 3,
+        "100-199": 4,
+        "300-399": 4
+      }
+    },
+    "zero_overlap_previous32_ids": true,
+    "unused_secondary_fresh_records": 16,
+    "all32_remaining_previously_unpredicted": true
+  },
+  "success_threshold": {
+    "absolute_mae_gain": 0.15,
+    "relative_mae_gain": 0.1,
+    "both_models_valid": 16,
+    "paired95_lower_above": 0,
+    "paired97_5_lower_above": 0,
+    "max_trait_regression": 0.1
+  },
+  "interpretation": "New independent small diversity pilot; previous negative results retained and disclosed. Not certified human examiner accuracy, not proof of universal superiority. No selection of test cases by outputs and no repeat of previous32for model selection.",
+  "prior_qwen_test_mae": 1.3203125,
+  "prior_gemini_test_mae": 1.37109375
+}

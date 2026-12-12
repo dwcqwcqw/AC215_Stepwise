@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "installCommand": "npm ci --include=dev --ignore-scripts",
+  "outputDirectory": "public",
+  "functions": {"api/gateway.mjs": {"maxDuration": 300}},
+  "rewrites": [{"source": "/api/:path*", "destination": "/api/gateway?path=:path*"}],
+  "headers": [{"source": "/(.*)", "headers": [
+    {"key":"X-Content-Type-Options","value":"nosniff"},
+    {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},
+    {"key":"X-Frame-Options","value":"DENY"}
+  ]}]
+}

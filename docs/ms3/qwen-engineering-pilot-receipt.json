@@ -1,0 +1,151 @@
+{
+  "status": "completed",
+  "config": {
+    "model": "Qwen/Qwen3.5-0.8B",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "seed": 215,
+    "max_length": 1536,
+    "train_limit": 64,
+    "validation_limit": 16,
+    "test_limit": 8,
+    "epochs": 1,
+    "eval_steps": 16,
+    "learning_rate": 0.0002,
+    "batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "wandb_project": "stepwise-ms3"
+  },
+  "data_audit": {
+    "seed": 215,
+    "near_duplicate_threshold": 0.85,
+    "kept": 8041,
+    "unique_before_quarantine": 8042,
+    "rejected": {
+      "duplicate_essay": 7
+    },
+    "groups": 238,
+    "counts": {
+      "train": 5604,
+      "validation": 1241,
+      "test": 1196
+    },
+    "quarantined_ids": [
+      "63deec2296e92a00181aca28"
+    ],
+    "label_provenance": "Writing9-derived third-party labels; not examiner-verified",
+    "input_fields": [
+      "prompt",
+      "essay"
+    ],
+    "exclusions_sha256": "6b08be831538e85ccea5018f4b29b5772cef52e2f928071b209984bf7f7ab821",
+    "source_sha256": "634370b1a7c306bf6154f7294fe0d74f4cc9099243175023da806e2e11614128",
+    "train_sha256": "a49040f8ad2bff68d3743ddad51c2c6301f1b81d9ac42c11719754913aa9944f",
+    "validation_sha256": "30ce7be7983eb3a3810b6a1e36800e60ccbd4f1607f4c1017a355f3b59f1d7dd",
+    "test_sha256": "736dec6ab25fb9e853f4faf49ac2120ae85ae94503c91217a3d01ddd5b03094c"
+  },
+  "artifact_uri": "gs://stepwise-ms3-output-238092527041/stepwise-ms3-pilot-20261031-c/attempt-5161e5b932574624bcd7a460a6e26865",
+  "samples_used": {
+    "test": 8,
+    "train": 64,
+    "validation": 16
+  },
+  "parameters": {
+    "trainable": 319488,
+    "total": 752712512
+  },
+  "compute": {
+    "torch_version": "2.6.0+cu124",
+    "cuda_version": "12.4",
+    "device": "Tesla T4"
+  },
+  "wandb_run_id": "5kgcqkpu",
+  "wandb_url": "https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/5kgcqkpu",
+  "training": {
+    "train_runtime": 96.1748,
+    "train_samples_per_second": 0.665,
+    "train_steps_per_second": 0.083,
+    "total_flos": 92101415562624.0,
+    "train_loss": 1.1251598596572876,
+    "epoch": 1.0
+  },
+  "validation": {
+    "eval_loss": 0.853949248790741,
+    "eval_runtime": 5.8239,
+    "eval_samples_per_second": 2.747,
+    "eval_steps_per_second": 2.747,
+    "epoch": 1.0
+  },
+  "unadapted": {
+    "total": 8,
+    "valid": 8,
+    "by_criterion": {
+      "TR": {
+        "mae": 1.625,
+        "bias": 0.375,
+        "within_half_band_valid": 0.125,
+        "within_half_band_all": 0.125
+      },
+      "CC": {
+        "mae": 0.875,
+        "bias": -0.375,
+        "within_half_band_valid": 0.5,
+        "within_half_band_all": 0.5
+      },
+      "LR": {
+        "mae": 1.375,
+        "bias": 0.375,
+        "within_half_band_valid": 0.125,
+        "within_half_band_all": 0.125
+      },
+      "GRA": {
+        "mae": 1.25,
+        "bias": -0.25,
+        "within_half_band_valid": 0.125,
+        "within_half_band_all": 0.125
+      }
+    },
+    "completion_rate": 1.0,
+    "macro_mae_valid": 1.28125
+  },
+  "adapted": {
+    "total": 8,
+    "valid": 8,
+    "by_criterion": {
+      "TR": {
+        "mae": 1.625,
+        "bias": 0.25,
+        "within_half_band_valid": 0.125,
+        "within_half_band_all": 0.125
+      },
+      "CC": {
+        "mae": 1.0,
+        "bias": -0.5,
+        "within_half_band_valid": 0.375,
+        "within_half_band_all": 0.375
+      },
+      "LR": {
+        "mae": 1.375,
+        "bias": 0.375,
+        "within_half_band_valid": 0.125,
+        "within_half_band_all": 0.125
+      },
+      "GRA": {
+        "mae": 1.25,
+        "bias": -0.25,
+        "within_half_band_valid": 0.125,
+        "within_half_band_all": 0.125
+      }
+    },
+    "completion_rate": 1.0,
+    "macro_mae_valid": 1.3125
+  },
+  "limitation": "Agreement with third-party labels, not examiner accuracy. This run does not evaluate the existing Gemini/RAG baseline.",
+  "evidence": {
+    "log_sha256": "f1c19bdde9f929bf21fda26c07f758fa575ea8d8f24b6a629da514715b40bd16",
+    "custom_job": "projects/238092527041/locations/us-east1/customJobs/5962989313657405440",
+    "training_image_source": "22cc9fe",
+    "gpu_job_definition_source": "e0a2e1c"
+  }
+}

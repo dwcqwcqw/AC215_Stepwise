@@ -1,0 +1,15 @@
+{
+  "status": "READY",
+  "deployment_id": "dpl_6jtQPMi5eBudMUBKQYAGUzjVtugc",
+  "production_url": "https://stepwise-one.vercel.app",
+  "deployment_url": "https://stepwise-lo0oc73cl-baileys-projects-7e3a3dc4.vercel.app",
+  "source_commit": "a8c5cc1dce5b89adcfb0721bb5e4ceff84cc7cf0",
+  "public_protection": [],
+  "verified_at_utc": "2026-10-31T17:39:09.345938+00:00",
+  "browser_checks": {
+    "research_page_loaded": true,
+    "underperformance_notice_visible": true,
+    "original_example_loaded_words": 254
+  },
+  "scope": "CLI production deployment receipt and actual browser DOM checks; inference is separately verified in public-verification.json."
+}

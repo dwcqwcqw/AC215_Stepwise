@@ -1,0 +1,11 @@
+{
+  "status": "Unlabelled human-review packet; not human gold yet",
+  "rows": 64,
+  "excluded_original_selection_rows": 128,
+  "source_pool_sha256": "30ce7be7983eb3a3810b6a1e36800e60ccbd4f1607f4c1017a355f3b59f1d7dd",
+  "selected_ids_sha256": "2d3c5565ba9451288ac494d46bc1875667f24e7a58f9d1cb847ac12d2b77945c",
+  "csv_sha256": "275e619548f576658a60250c120695d419a50ddf4265af3c25531a03d81898e1",
+  "no_current_ablation_validation_rows": true,
+  "no_training_family_overlap": true,
+  "selection_note": "Coverage of existing site label bands is used only to diversify the packet, not as proof of true proficiency. Site scores are absent from the blind CSV. No model scoring has been performed on these rows in this optimization."
+}

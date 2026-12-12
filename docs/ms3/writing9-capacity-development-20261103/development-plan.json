@@ -1,0 +1,21 @@
+{
+  "registered_at_utc": "2026-11-03T03:11:11.927208+00:00",
+  "model": "Qwen/Qwen3.5-2B",
+  "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "wrapper_sha256": "821f16d6856f74b032ee63d20df576feb72e902fe076f37d71b75fecce1d5539",
+  "numeric_source_sha256": "61196190d38af3ef916bb8649d946a13dde62915efaeaa7dd91d0c4dac69d9c5",
+  "prior_negative_comparison_sha256": "422b4587cd62ef382407ba90cf16ef13d3a332dc1aecd20f774ce3a748fa4b9c",
+  "training_records_sha256": "de7384ea45a0478ce093ea86efb9f8fa6a0905d02c87ec2d55f22317ac1c2b02",
+  "development_records_sha256": "7609e579504e287ede33162fe724fa1a7f52fbd0c961c286ee3821ee8cc6e6d5",
+  "training_records": 1024,
+  "development_records": 256,
+  "new_cloud_gpu_or_api_cap_usd": 0,
+  "test_prediction_authorized": false,
+  "deployment_authorized": false,
+  "recipe": "FP32/eager MPS; full text; batch1; essay mean/last token; train-family3fold ridge CV100/1000/10000",
+  "resource_gate": "8 shortest/longest training cases; finite4096 features; <=90seconds; >=8GiB disk headroom",
+  "development_gate": "Before any adapter: MAE at least0.03 below selected0.8B1.2470703125, all256 valid, no trait regression>0.10, no95percent dominant score",
+  "adapter_limit": "At most one32step rank8 last-attention q/v trial, effective batch8, adapter2e-4/head1e-5,1800seconds; development-only selection",
+  "independence": "Prior16 and32 tests are exposed and cannot confirm a future candidate; unused16 remain unpredicted. No test-guided feature or criterion changes.",
+  "future_paid_control": "Requires a separate prospective freeze and fresh funding review within cumulativeUSD50 and dailyUSD10 reserve; this script has no paid/test stage."
+}
