@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def collect(source, client):
     path = DATA/'raw'/source['filename']
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.exists():
+    if not path.exists() or (source.get('previous_sha256') and digest(path.read_bytes()) == source['previous_sha256']):
         try:
             response = client.get(source['url']); response.raise_for_status()
         except httpx.HTTPError as error:
@@ -21,6 +21,8 @@ def collect(source, client):
                 f"from {source['url']} on an accessible connection and place it at "
                 f"runtime/data/raw/{source['filename']}; its locked SHA-256 will still be checked."
             ) from error
+        if not response.content.startswith(b'%PDF-') or digest(response.content) != source['sha256']:
+            raise ValueError(f"Source changed: {source['id']}; audit before updating the lock.")
         temporary = path.with_suffix('.part'); temporary.write_bytes(response.content); temporary.replace(path)
     if not path.read_bytes().startswith(b'%PDF-'):
         raise ValueError(f"Not a PDF: {source['id']}")

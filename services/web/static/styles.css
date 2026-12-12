@@ -544,3 +544,13 @@ body.stepwise-app { --ink: #242138; --muted: #615c72; --accent: #5941b5; --tint:
 }
 #local-score-criteria span { max-width: none; }
 #local-score-criteria strong { font-size: 36px; }
+
+#score-comparison { margin: 1.2rem 0; font-size: .84rem; line-height: 1.45; color: #413e5a; }
+#score-comparison table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#score-comparison caption { text-align: left; font-size: 1rem; font-weight: 650; color: #242143; padding: .35rem 0; }
+#score-comparison :is(th, td) { padding: .46rem .2rem; text-align: right; border-bottom: 1px solid #e5e3ef; }
+#score-comparison th:first-child { text-align: left; width: 48%; }
+#score-comparison thead { color: #655d82; font-size: .78rem; }
+#score-comparison .gain { color: #147057; font-weight: 650; }
+#score-comparison .loss { color: #a33c36; font-weight: 650; }
+#score-comparison small { display: block; margin-top: .5rem; font-size: .78rem; }

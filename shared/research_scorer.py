@@ -1,5 +1,6 @@
 """Optional trained scorer; isolated from the established Gemini feedback flow."""
 from functools import lru_cache
+from shared import calibration
 import json
 import math
 import os
@@ -107,7 +108,11 @@ def numeric_artifact_status():
     receipt = json.loads((folder / 'receipt.json').read_text())
     if not receipt.get('actual_encoder_finetune_selected'):
         raise ResearchModelUnavailable('The verified fine-tuned numeric scoring model is unavailable.')
-    return {'model':receipt['model'],'revision':receipt['revision'],'scorer_format':scorer_format,
+    layer = calibration.load()
+    if layer and layer['checkpoint'] != receipt.get('checkpoint_sha256'):
+        raise ResearchModelUnavailable('Calibration does not match the serving checkpoint.')
+    return {'calibration': layer['data_sha256'][:12] if layer else None,
+        'model':receipt['model'],'revision':receipt['revision'],'scorer_format':scorer_format,
         'target_blind':True,'actual_encoder_finetune_selected':True,'quality_gate':'passed'}
 
 
@@ -157,7 +162,10 @@ def moe_score(prompt, essay):
         raise ResearchInputTooLong('This essay exceeds the scoring context limit; please shorten it.') from error
     with torch.inference_mode():
         result = rounded(head(pool(encoder, *batch(tokenizer, tokens, [0], 'cpu'))).numpy())[0]
-    return {'mode': 'modernbert_moe_finetuned', 'scores': validate_scores(dict(zip(CRITERIA, result.tolist()))),
+    layer = calibration.load()
+    scores = calibration.apply(result.tolist(), layer['coefficients']) if layer else result.tolist()
+    return {'mode': 'modernbert_moe_finetuned', 'scores': validate_scores(dict(zip(CRITERIA, scores))),
+            'calibration': layer['data_sha256'][:12] if layer else None,
             'model': MODEL, 'model_revision': REVISION, 'target_blind': True,
             'actual_encoder_finetune_selected': True,
             'training_run_id': receipt['wandb_run_id'], 'data_sha256': receipt['training_records_sha256'],

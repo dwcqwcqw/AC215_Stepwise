@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: stepwise, namespace: stepwise}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: stepwise}
+  template:
+    metadata:
+      labels: {app: stepwise}
+    spec:
+      serviceAccountName: scorer
+      terminationGracePeriodSeconds: 300
+      containers:
+        - name: app
+          image: STEPWISE_IMAGE
+          ports: [{containerPort: 8080, name: http}]
+          resources:
+            requests: {cpu: "1", memory: 3Gi, ephemeral-storage: 1Gi}
+            limits: {cpu: "2", memory: 4Gi}
+          env:
+            - {name: GOOGLE_CLOUD_PROJECT, value: stepwise-ac215-20261010}
+            - {name: GOOGLE_CLOUD_LOCATION, value: global}
+            - {name: GEMINI_MODEL, value: gemini-3.8-flash}
+            - {name: GEMINI_FALLBACK_MODEL, value: gemini-3.5-flash}
+            - {name: GEMINI_THINKING_LEVEL, value: MINIMAL}
+            - {name: VERTEX_AUTH_MODE, value: metadata}
+            - {name: OMP_NUM_THREADS, value: "2"}
+          startupProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 30
+            timeoutSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}

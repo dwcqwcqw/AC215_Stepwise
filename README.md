@@ -4,6 +4,61 @@ Stepwise starts with a learner’s own essay. The MS3 experiment asks whether a 
 
 [Open Stepwise](https://stepwise-one.vercel.app) · [Detailed methods and cloud receipts](docs/ms3/matched-cloud/README.md) · [W&B training](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [W&B evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72)
 
+## Milestone 5
+
+[Open Stepwise](https://stepwise-one.vercel.app/) · [Course requirements](https://harvard-iacs.github.io/2026-AC215/milestone5/) · [Deployment runbook](docs/ms5/operations.md) · [Coverage gaps](docs/ms5/coverage.md)
+
+Choose **Try a sample draft**, request feedback, select a target range and generate a model essay. Compare the two essays by criterion. A positive difference describes the model essay, not a measured gain in the learner's ability. The scorer never receives the requested target. The same model evaluates the original essay and the final reference text.
+
+### Deployment and scaling
+
+```mermaid
+flowchart LR
+    Browser --> V[Vercel UI and API gateway]
+    V -->|Google OIDC| R[Private Cloud Run proxy]
+    R -->|VPC| L[Internal load balancer]
+    L --> G[GKE Autopilot · Stepwise pods]
+    G --> M[CPU ModernBERT MoE and calibration]
+    G --> Q[Bundled Qdrant · 359 rubric entries]
+    G -->|Workload Identity| A[Vertex AI · Gemini]
+```
+
+The GKE image serves the browser bundle and API together. The public domain serves the same client through Vercel. Each pod has its own immutable index and model. Generation and blind rescoring finish within one streaming request, so requests can reach different replicas without shared learner storage. Kubernetes checks startup and readiness at `/ready` and liveness at `/health`. A rollout keeps the previous pod serving until its replacement is ready.
+
+### Local checks and CI/CD
+
+Use Python 3.12, uv, Node 22, Docker Compose v2 or later, Bash and make. The MS4 section below documents local Docker startup and optional Google sign-in. Run these commands from the repository root. The first run needs network access.
+
+```bash
+npm ci
+npm run build
+make lint coverage
+npm test
+npx playwright install chromium
+make test-system
+make run
+bash scripts/container-tests.sh
+make verify-score
+make test-system-local
+python3 -m scripts.ms5_train
+```
+
+[GitHub Actions](.github/workflows/ms5.yml) runs on pushes and every PR. It checks Python and JavaScript, builds the frontend, runs unit and API integration tests, tests the five application images with their own interpreters, checks Qdrant through actual indexing and retrieval, and verifies a real MoE prediction through the browser. The provider-free browser tests use deterministic Gemini responses. The 70% line gate counts all Python modules under `services` and `shared`. Each run publishes XML, JSON and a function-level gap report. The external Qdrant image is exercised as a dependency. Notebook, experiment, worker environment and browser execution are outside the host coverage measurement.
+
+On a passing push to `main`, the release job builds the app with the verified index and newly trained calibration model, pushes the image to Artifact Registry, and rolls it out by digest. A failed rollout or scoring smoke test restores the previous image. Only the production release job can exchange a GitHub OIDC token for deployment credentials. A push to `MS5` tests the candidate without changing production. The first GKE release is staged separately before merging. The course submission branch is `main`.
+
+### Model training and release criteria
+
+Each run preprocesses [de-identified Writing9 features](data/ms5/features.jsonl), rejects invalid scores and duplicate essays or prompt families, and excludes the registered MS3 train, validation and blind families. The feature builder verifies the pinned raw source, shuffles before sampling, filters Task 2 essays and scores the text using the frozen MoE. No user drafts enter the training pipeline. See [feature refresh and release instructions](docs/ms5/operations.md).
+
+The trainable part is a four-output linear calibration layer, one ridge regression per criterion. Regularization favors a slope of one. Each adjustment is limited to one band and rounded to the nearest half band. Training uses only the fitting partition. The first eight hex digits of the normalized question hash modulo three assign bucket zero to evaluation. Adding reviewed feature rows or changing code retrains this layer on the next push. The underlying 4,096-essay ModernBERT encoder remains frozen. Full GPU training is documented in MS3.
+
+[The gate](shared/calibration.py) requires at least 256 fitting and 128 evaluation essays, a matching checkpoint, finite parameters, positive slopes, macro mean absolute error (MAE) at most 1.20 bands, no criterion above 1.50 and no increase in macro MAE over the frozen scorer on the same evaluation rows. These project thresholds limit typical error to about one band and prevent a weak criterion from hiding behind the mean. The comparison uses third-party labels, not official examiner scores. Repeated evaluation on this set is a release check, not a new blind experiment.
+
+### Known limitations
+
+Cold model startup and live Gemini generation can take time. Quotas, provider outages or overly long inputs can interrupt a request. The app does not retain essays for recovery. Save your own draft. Local Compose without a Google project offers scoring only and uses the original checkpoint without the production calibration file. GKE and the internal load balancer incur charges while provisioned. Scaling here is a manual demonstration, not a throughput benchmark. The public Vercel client has a separate release step.
+
 ## Milestone 4
 
 Milestone 4 packages Stepwise as a locally runnable IELTS Writing Task 2 application. The browser talks to a local FastAPI service, the evaluated ModernBERT MoE checkpoint runs on the CPU, and Qdrant serves official IELTS rubric evidence. An authorized Vertex AI project enables Gemini-written feedback and reference essays. The implementation and evidence below follow the [AC215 Milestone 4 requirements](https://harvard-iacs.github.io/2026-AC215/milestone4/).
@@ -31,7 +86,7 @@ The ingestion pipeline checks the SHA-256 of two official IELTS PDFs, extracts b
 | [`services/api`](services/api) and [`shared`](shared) | Request validation, HTTP and streaming contracts, retrieval, scoring orchestration, and Vertex AI integration |
 | [`services/ingest`](services/ingest), [`services/chunk`](services/chunk), and [`services/index`](services/index) | Reproducible preparation of the official rubric index |
 | [`ms3`](ms3) | Model training and evaluation, release validation, and CPU scoring |
-| [`tests`](tests) and [`.github/workflows/ms4-ci.yml`](.github/workflows/ms4-ci.yml) | Unit, integration, and browser tests, plus CI automation |
+| [`tests`](tests) and [current CI workflow](.github/workflows/ms5.yml) | Unit, integration, and browser tests, plus CI automation |
 
 ### 2. Local setup, frontend, and API
 
@@ -74,7 +129,7 @@ The streaming routes return newline-delimited JSON with progress events and a fi
 
 ### 3. Continuous integration
 
-The [MS4 GitHub Actions workflow](.github/workflows/ms4-ci.yml) runs on every push and on pull requests targeting `milestone4`. It runs two jobs. Ruff applies the full Pyflakes rules (`E9,F`) to the app code, scripts, and tests, which catches unused imports and variables. The `ms3` research code keeps the narrower syntax and undefined-name rules.
+The [MS4 GitHub Actions workflow](.github/workflows/ms5.yml) runs on every push and on pull requests targeting `milestone4`. It runs two jobs. Ruff applies the full Pyflakes rules (`E9,F`) to the app code, scripts, and tests, which catches unused imports and variables. The `ms3` research code keeps the narrower syntax and undefined-name rules.
 
 | Job | Automated checks and evidence |
 | --- | --- |

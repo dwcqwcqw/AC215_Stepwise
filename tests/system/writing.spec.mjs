@@ -40,6 +40,8 @@ test('a learner reviews a draft and downloads an independently checked model ess
   await page.getByRole('button', { name: 'Generate my model essay' }).click();
   await expect(page.locator('#model')).toBeVisible();
   await expect(page.locator('#model-title')).toHaveText('Balancing digital services and public libraries');
+  await expect(page.locator('#score-comparison tbody tr')).toHaveCount(4);
+  await expect(page.locator('#score-comparison')).toBeVisible();
   await expect(page.locator('#model-estimate-value')).toHaveText('7.0');
   await expect(page.locator('#model-notice')).toContainText('Within target range');
   await capture(page, 'model.png');

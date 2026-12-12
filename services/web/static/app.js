@@ -278,6 +278,23 @@ function showModelEssay() {
   const estimate = brief.commentary.overall_band;
   $('model-estimate-value').textContent = Number.isFinite(estimate) ? estimate.toFixed(1) : '';
   $('model-estimate').classList.toggle('hidden', !Number.isFinite(estimate));
+  const comparison = $('score-comparison');
+  const rows = brief.commentary.criteria.map(item => {
+    const draft = report?.criteria.find(c => c.criterion === item.criterion && c.name === item.name);
+    if (!Number.isFinite(draft?.score) || !Number.isFinite(item.score)) return '';
+    const change = item.score - draft.score;
+    const label = change > 0 ? '+' + change.toFixed(1) : change.toFixed(1);
+    return `<tr><th scope="row">${escapeHtml(item.name)}</th>
+      <td>${draft.score.toFixed(1)}</td><td>${item.score.toFixed(1)}</td>
+      <td class="${change > 0 ? 'gain' : change < 0 ? 'loss' : ''}">${label}</td></tr>`;
+  });
+  comparison.hidden = !hasCurrentReview() || rows.length !== 4 || !rows.every(Boolean);
+  comparison.innerHTML = comparison.hidden ? '' : `<table>
+    <caption>How the two essays compare</caption>
+    <thead><tr><th scope="col">Criterion</th><th scope="col">Draft</th>
+    <th scope="col">Model</th><th scope="col">Change</th></tr></thead>
+    <tbody>${rows.join('')}</tbody></table>
+    <small>These estimates compare two essays on the same question. They do not measure your progress over time.</small>`;
   renderCriteria(brief.commentary.criteria, 'model-assessment-tabs', 'model-assessment-detail', target);
   screen('model');
 }

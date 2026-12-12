@@ -58,7 +58,8 @@ def readable(prompt,essay=''):
     try:require_readable(prompt,essay)
     except UnreadableText as error:raise HTTPException(422,str(error)) from error
 @app.get('/health')
-def health(): return {'status':'ok','milestone':'MS2','input_mode':'typed_or_pasted_text'}
+def health(): return {'status':'ok','milestone':'MS5','input_mode':'typed_or_pasted_text'}
+@app.get('/api/ready', include_in_schema=False)
 @app.get('/ready')
 def ready():
     try:
@@ -68,7 +69,7 @@ def ready():
         if os.environ.get('STEPWISE_SCORING_FLOW')=='qwen-gemini-v1':
             from shared.research_scorer import numeric_artifact_status
             scorer=numeric_artifact_status()
-        return {'status':'ready','scorer':scorer,**index,'generation':configuration(),'scoring_flow':os.environ.get('STEPWISE_SCORING_FLOW','gemini-rag')}
+        return {'status':'ready','milestone':'MS5','scorer':scorer,**index,'generation':configuration(),'scoring_flow':os.environ.get('STEPWISE_SCORING_FLOW','gemini-rag')}
     except Exception as error: raise HTTPException(503,'Official rubric index unavailable; inspect pipeline logs.') from error
 @app.post('/api/retrieve')
 def retrieve_context(request:RetrievalRequest):
@@ -134,3 +135,8 @@ def model_essay_stream(request:ModelEssayRequest):
     readable(request.prompt,request.source_essay)
     requirements=request.model_dump()
     return StreamingResponse(events(lambda progress:generate_request(requirements,progress)),media_type='application/x-ndjson',headers=STREAM_HEADERS)
+
+# Mount last so API routes win and the same GKE image serves a full browser client.
+if os.environ.get('STEPWISE_STATIC'):
+    from fastapi.staticfiles import StaticFiles
+    app.mount('/', StaticFiles(directory=os.environ['STEPWISE_STATIC'], html=True), name='site')

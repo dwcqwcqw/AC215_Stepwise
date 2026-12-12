@@ -31,4 +31,4 @@ evidence:
 
 .PHONY: coverage
 coverage:
-	$(PYTHON) pytest tests/unit tests/integration -q --cov=services/api --cov=services/web --cov=shared --cov-report=term --cov-report=xml:runtime/coverage.xml --cov-fail-under=50
+	$(PYTHON) pytest tests/unit tests/integration -q --cov=services --cov=shared --cov-report=term-missing --cov-report=json:runtime/coverage.json --cov-report=xml:runtime/coverage.xml --cov-fail-under=70

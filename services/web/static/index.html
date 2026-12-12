@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-<link rel="stylesheet" href="/static/styles.css?v=ms4-local-score">
+<link rel="stylesheet" href="/static/styles.css?v=ms5">
 </head>
 <body class="stepwise-app">
 <video class="page-background-video" autoplay muted loop playsinline aria-hidden="true" tabindex="-1">
@@ -89,6 +89,7 @@
       <h2 id="model-feedback-heading">Overall feedback</h2>
       <p class="model-overall" id="model-overall"></p>
       <div class="model-estimate hidden" id="model-estimate" aria-label="Estimated Task 2 band"><span>Estimated Task 2 band</span><strong id="model-estimate-value"></strong></div>
+      <div id="score-comparison" hidden></div>
       <p class="model-criterion-help">Choose a criterion to change the comments and highlights.</p>
       <div class="criteria-tabs" id="model-assessment-tabs" role="group" aria-label="Model essay criteria"></div>
       <div id="model-assessment-detail"></div>
@@ -103,7 +104,7 @@
         </main>
       </div>
   </div>
-  <footer><span>stepwise</span><p>IELTS writing feedback &amp; model essays</p><a href="/research.html">Experimental scores ↗</a><a href="https://ielts.org/cdn/ielts-guides/ielts-writing-band-descriptors.pdf" target="_blank" rel="noopener">Official IELTS descriptors ↗</a></footer>
+  <footer><span>stepwise</span><p>IELTS writing feedback &amp; model essays</p><a href="/research.html">Experimental scores ↗</a><a href="https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-band-descriptors.pdf" target="_blank" rel="noopener">Official IELTS descriptors ↗</a></footer>
 </div>
-<script type="module" src="/static/app.js?v=overall-band-card"></script>
+<script type="module" src="/static/app.js?v=ms5-comparison"></script>
 </body></html>
