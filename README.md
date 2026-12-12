@@ -1,25 +1,52 @@
-# Stepwise: IELTS Writing Task 2 scoring, feedback, and revision
+# Stepwise · IELTS Writing Task 2
 
-Stepwise starts with a learner’s own essay. The MS3 experiment asks whether a small model trained for IELTS can estimate four criterion scores more accurately than Gemini 3.8 Flash, both with and without retrieval from the official IELTS rubric. We first adapted Qwen, then trained a ModernBERT mixture-of-experts (MoE) scorer on the same dataset and evaluated their frozen checkpoints on the same held-out essays. The 4,096-essay MoE had the lowest overall error: **1.079** band points versus **1.400** for Gemini + RAG and **1.436** for Gemini without RAG. Its scores drive the new feedback and revision flow; Gemini writes the feedback and reference essays.
+Stepwise helps learners decide what to revise in an essay. It scores four IELTS criteria, explains the scores with evidence from the draft and the official rubric, then generates a reference essay around the learner’s ideas. A separate scorer reads the reference essay without seeing the target band. The final screen compares both essays and lets the learner download the example and feedback.
 
-[Open Stepwise](https://stepwise-one.vercel.app) · [Detailed methods and cloud receipts](docs/ms3/matched-cloud/README.md) · [W&B training](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [W&B evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72)
+[Try Stepwise](https://stepwise-one.vercel.app/) · [App QR code](docs/ms5/stepwise.png) · [Main branch deployments](https://github.com/dwcqwcqw/AC215_Stepwise/actions/workflows/ms5.yml?query=branch%3Amain) · [Release evidence](docs/ms5/release.md)
 
 ## Milestone 5
 
-[Open Stepwise](https://stepwise-one.vercel.app/) · [Course requirements](https://harvard-iacs.github.io/2026-AC215/milestone5/) · [Deployment runbook](docs/ms5/operations.md) · [Coverage gaps](docs/ms5/coverage.md)
+For [AC215 Milestone 5](https://harvard-iacs.github.io/2026-AC215/milestone5/), we moved the local application onto Google Kubernetes Engine (GKE), automated testing and model calibration, and connected the public website to the cluster. The final repository deliverable is the `main` branch. Earlier milestones below document the local stack and experiments.
 
-Choose **Try a sample draft**, request feedback, select a target range and generate a model essay. Compare the two essays by criterion. A positive difference describes the model essay, not a measured gain in the learner's ability. The scorer never receives the requested target. The same model evaluates the original essay and the final reference text.
+| What we delivered | How we verified it |
+| --- | --- |
+| [Kubernetes deployment](deploy/k8s) with an internal load balancer and health checks | [Manual scaling log](docs/ms5/scale.log) shows **1 → 2 → 1** ready replicas and zero restarts at peak. |
+| [GitHub Actions](.github/workflows/ms5.yml) for every PR and push, with deployment on successful pushes to `main` | The [release test run](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/48920572399) passed both test jobs and measured **80.81%** backend line coverage against a 70% minimum. |
+| [Automatic training and evaluation](scripts/ms5_train.py) of a calibration layer on the frozen ModernBERT MoE | [128 held-out essays](docs/ms5/calibration.json) gave a macro mean absolute error (MAE) of **1.087 bands**, down from **1.169** on the same essays. |
+| Side-by-side scores, target-blind rescoring and download | The [public API check](docs/ms5/public.json) reproduced all four reference scores. A separate [browser walkthrough](docs/ms5/browser.log) verified the score differences, mobile layout and download. |
 
-### Verified release · December 12, 2026
+### 1. Try the public app
 
-[Release evidence](docs/ms5/release.md) · [Scaling log](docs/ms5/scale.log) · [GitHub Actions](https://github.com/dwcqwcqw/AC215_Stepwise/actions/runs/48920572399) · [App QR code](docs/ms5/stepwise.png)
+1. Choose **Try a sample draft** or enter a Task 2 question and your own essay. Select **Review my writing**.
+2. Open a criterion to see quoted sentences, relevant rubric descriptors and a suggested edit.
+3. Select **Create a model essay**, choose a target range and generate the example. Compare the scores and download the essay with its feedback.
 
-- **GKE** served the real scorer and Vertex AI workflow. The manual scaling exercise reached 1 → 2 → 1 ready replicas.
-- **CI** measured 80.81% line coverage (1,310 of 1,621). Both test jobs passed. The initial release used the rollout script directly. Automatic deployment is reserved for pushes to `main`.
-- **ML** reduced macro MAE from 1.169 to 1.087 on 128 evaluation essays with the calibrated scorer. The [model receipt](docs/ms5/calibration.json) includes per-criterion errors.
-- **Public app** passed a browser walkthrough from draft to downloadable model essay, including [the side-by-side score comparison](docs/ms5/comparison.png).
+In the [recorded public API run](docs/ms5/public.json), the same question produced these estimates.
 
-### Deployment and scaling
+| Criterion | Original draft | Reference essay | Difference |
+| --- | ---: | ---: | ---: |
+| Task Response | 5.0 | 6.5 | +1.5 |
+| Coherence and Cohesion | 5.5 | 7.0 | +1.5 |
+| Lexical Resource | 7.5 | 7.5 | 0.0 |
+| Grammatical Range and Accuracy | 7.5 | 7.0 | −0.5 |
+
+The clearest revision opportunities were answering the question fully and connecting ideas. The lower grammar estimate also shows why a learner should review each change. This comparison describes two texts. It cannot establish how much the learner improved. Gemini generates a new example each time, so the [browser screenshot](docs/ms5/comparison.png) shows a different reference essay.
+
+### 2. Run locally
+
+Install Docker with Compose v2 or later, allocate at least 6 GB of memory, and allow outbound HTTPS for the first download. On macOS or Linux, install Git, Bash, make and Python 3. Windows users can start with `.\scripts\run.cmd` from the repository root.
+
+```bash
+git clone --branch main https://github.com/dwcqwcqw/AC215_Stepwise.git
+cd AC215_Stepwise
+make run
+curl -fsS http://localhost:8080/api/ready
+make verify-score
+```
+
+Open [localhost:8080](http://localhost:8080). The score check uses the real frozen checkpoint and requires no Google credentials. For written feedback and reference essays, use a project with Vertex AI access. Run `gcloud auth login`, set `GOOGLE_CLOUD_PROJECT` to the project ID, then run `make run` and `make verify`. These calls can incur charges. Stop the local stack with `make stop`.
+
+### 3. Deploy and scale on GKE
 
 ```mermaid
 flowchart LR
@@ -32,41 +59,68 @@ flowchart LR
     G -->|Workload Identity| A[Vertex AI · Gemini]
 ```
 
-The GKE image serves the browser bundle and API together. The public domain serves the same client through Vercel. Each pod has its own immutable index and model. Generation and blind rescoring finish within one streaming request, so requests can reach different replicas without shared learner storage. Kubernetes checks startup and readiness at `/ready` and liveness at `/health`. A rollout keeps the previous pod serving until its replacement is ready.
+We packaged FastAPI, the browser client, the verified scorer and the rubric index in one image. Each pod can complete an entire streaming request independently. We also updated the two official IELTS PDF URLs and checksums after confirming that all 121 extracted records matched the prior sources. Chunking and embedding produced 359 searchable entries.
 
-### Local checks and CI/CD
-
-Use Python 3.12, uv, Node 22, Docker Compose v2 or later, Bash and make. The MS4 section below documents local Docker startup and optional Google sign-in. Run these commands from the repository root. The first run needs network access.
+The [deployment runbook](docs/ms5/operations.md) covers the private base image, Cloud Build, Artifact Registry, service accounts, network, Vercel configuration and rollback. For the existing cluster, an authorized operator with gcloud, kubectl and the GKE auth plugin can reproduce the manual scale exercise below. These commands change live capacity.
 
 ```bash
-npm ci
-npm run build
+gcloud container clusters get-credentials stepwise-ms5 --region us-central1 --project stepwise-ac215-20261010
+kubectl -n stepwise get deployment stepwise
+kubectl -n stepwise scale deployment/stepwise --replicas=2
+kubectl -n stepwise rollout status deployment/stepwise --timeout=15m
+kubectl -n stepwise get pods -l app=stepwise
+kubectl -n stepwise scale deployment/stepwise --replicas=1
+kubectl -n stepwise rollout status deployment/stepwise --timeout=15m
+kubectl -n stepwise get deployment stepwise
+```
+
+The [scale script](deploy/k8s/scale.sh) also waits for each ready count and records timestamps. The [captured output](docs/ms5/scale.log) demonstrates replica changes. We did not measure throughput or automatic scaling.
+
+### 4. Test and release changes
+
+Install Python 3.12, uv and Node.js 22 for the developer checks. Run these commands from the repository root with the Compose stack running.
+
+```bash
+npm ci && npm run build
 make lint coverage
+python3 scripts/coverage_gaps.py
 npm test
 npx playwright install chromium
 make test-system
-make run
 bash scripts/container-tests.sh
 make verify-score
 make test-system-local
 python3 -m scripts.ms5_train
 ```
 
-[GitHub Actions](.github/workflows/ms5.yml) runs on pushes and every PR. It checks Python and JavaScript, builds the frontend, runs unit and API integration tests, tests the five application images with their own interpreters, checks Qdrant through actual indexing and retrieval, and verifies a real MoE prediction through the browser. The provider-free browser tests use deterministic Gemini responses. The 70% line gate counts all Python modules under `services` and `shared`. Each run publishes XML, JSON and a function-level gap report. The external Qdrant image is exercised as a dependency. Notebook, experiment, worker environment and browser execution are outside the host coverage measurement.
+| Check | Scope and release results |
+| --- | --- |
+| Python unit and API integration | 324 passed and 3 optional experiment tests skipped. Tests cover readiness, scoring, feedback and generation streams, invalid input, provider failures and retries. |
+| Containers | Each of ingest, chunk, index, API and web runs a [unit test inside its image](tests/containers/check.py). The pipeline exercises Qdrant through indexing and retrieval. The NGINX image validates its configuration. |
+| JavaScript and browser | 6 Node tests, 2 deterministic browser flows and 1 real Compose MoE browser test passed. The separate [live verification](scripts/ms5_live.py) calls Vertex AI and checks a fresh blind rescore. |
+| Line coverage | 1,310 of 1,621 lines under `services` and `shared` executed in the host Python suite. The workflow fails below 70% and uploads XML, JSON and a function-level gap report. |
 
-On a passing push to `main`, the release job builds the app with the verified index and newly trained calibration model, pushes the image to Artifact Registry, and rolls it out by digest. A failed rollout or scoring smoke test restores the previous image. Only the production release job can exchange a GitHub OIDC token for deployment credentials. A push to `MS5` tests the candidate without changing production. The first GKE release is staged separately before merging. The course submission branch is `main`.
+The [full coverage report](docs/ms5/coverage.md) lists functions with missed lines. In particular, the host suite does not execute the ingestion or indexing entry points. Docker exercises them separately. Some model loading, retrieval and Vertex authentication paths also fall outside the host suite. Browser, worker-process and Docker execution do not inflate that percentage.
 
-### Model training and release criteria
+**Every PR and push** runs the tests and calibration gate. **After a merge to main**, the release job waits for both test jobs, downloads the verified index, trains and checks the calibration artifact, then uses GitHub OIDC to push the image to Artifact Registry. The [rollout script](deploy/k8s/rollout.sh) deploys by image digest, waits for readiness, verifies the calibration ID and requests a real score. A failed rollout or smoke test restores the previous image. The Vercel frontend has a [separate promotion step](docs/ms5/operations.md#vercel-frontend).
 
-Each run preprocesses [de-identified Writing9 features](data/ms5/features.jsonl), rejects invalid scores and duplicate essays or prompt families, and excludes the registered MS3 train, validation and blind families. The feature builder verifies the pinned raw source, shuffles before sampling, filters Task 2 essays and scores the text using the frozen MoE. No user drafts enter the training pipeline. See [feature refresh and release instructions](docs/ms5/operations.md).
+The first production deployment used Cloud Build and the rollout script directly. [Main branch workflow runs](https://github.com/dwcqwcqw/AC215_Stepwise/actions/workflows/ms5.yml?query=branch%3Amain) record the automated releases. To check a deployed version, run `python3 -m scripts.ms5_live` after generating the local calibration artifact. This sends the bundled sample through the public site and uses billable model calls.
 
-The trainable part is a four-output linear calibration layer, one ridge regression per criterion. Regularization favors a slope of one. Each adjustment is limited to one band and rounded to the nearest half band. Training uses only the fitting partition. The first eight hex digits of the normalized question hash modulo three assign bucket zero to evaluation. Adding reviewed feature rows or changing code retrains this layer on the next push. The underlying 4,096-essay ModernBERT encoder remains frozen. Full GPU training is documented in MS3.
+### 5. Retrain and evaluate the scoring layer
 
-[The gate](shared/calibration.py) requires at least 256 fitting and 128 evaluation essays, a matching checkpoint, finite parameters, positive slopes, macro mean absolute error (MAE) at most 1.20 bands, no criterion above 1.50 and no increase in macro MAE over the frozen scorer on the same evaluation rows. These project thresholds limit typical error to about one band and prevent a weak criterion from hiding behind the mean. The comparison uses third-party labels, not official examiner scores. Repeated evaluation on this set is a release check, not a new blind experiment.
+1. **Prepare features.** The [feature builder](scripts/ms5_features.py) verifies the pinned Writing9 file, shuffles it before sampling to avoid source-order bias, filters Task 2 essays and scores them using the frozen MoE. We committed [anonymous feature rows](data/ms5/features.jsonl) containing hashes, model outputs and reference labels. The [refresh procedure](docs/ms5/operations.md#refresh-the-learning-data) runs separately when raw data changes. We do not train on live user drafts.
+2. **Split and train.** Each workflow run checks for invalid scores, duplicate essays and overlapping registered prompt hashes. A deterministic question hash keeps each question in a single partition. We fit one ridge regression per criterion on 256 essays. Each adjustment is limited to one band and rounded to the nearest half band. New feature rows or code changes trigger retraining on push. The 4,096-essay ModernBERT encoder remains frozen.
+3. **Evaluate before release.** The [validation gate](shared/calibration.py) checks the checkpoint, finite coefficients, positive slopes and minimum partition sizes of 256 training and 128 evaluation essays. A failed check blocks publication. The per-criterion ceiling prevents one weak dimension from being hidden by the average.
+
+| Release metric | Required | Observed |
+| --- | ---: | ---: |
+| Macro MAE | ≤ 1.20 bands | 1.087 |
+| Macro MAE compared with the frozen scorer | ≤ 1.169 on this evaluation set | 1.087 |
+| Highest criterion MAE | ≤ 1.50 bands | 1.281 for grammar |
 
 ### Known limitations
 
-Cold model startup and live Gemini generation can take time. Quotas, provider outages or overly long inputs can interrupt a request. The app does not retain essays for recovery. Save your own draft. Local Compose without a Google project offers scoring only and uses the original checkpoint without the production calibration file. GKE and the internal load balancer incur charges while provisioned. Scaling here is a manual demonstration, not a throughput benchmark. The public Vercel client has a separate release step.
+Writing9 labels are third-party estimates. The 128-essay release check is reused and differs from the earlier MS3 blind evaluation. Neither provides an official IELTS score. Local Compose uses the original checkpoint without the production calibration file. Cold starts, Vertex AI quotas and long inputs can delay or interrupt feedback. Save your draft before leaving the page. The cluster and load balancer incur charges while provisioned.
 
 ## Milestone 4
 
@@ -178,6 +232,8 @@ The [test guide](docs/ms4/testing.md) explains the test boundaries, how to repro
 The seven-slide [presentation](docs/ms4/Stepwise_MS4_Presentation.pdf) and [15-minute team walkthrough](docs/ms4/presentation.md) cover the application, design decisions, architecture, tests, and a live demo. MS5 covers full cloud deployment, scaling, and deployment on merge. Submit the full commit SHA of the final team `milestone4` branch in Canvas. [AC215 submission and presentation instructions](https://harvard-iacs.github.io/2026-AC215/milestone4/#submission-instructions)
 
 ## Milestone 3 changes
+
+[Detailed methods and cloud receipts](docs/ms3/matched-cloud/README.md) · [W&B training](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/z6r59g8o) · [W&B evaluation](https://forge.coreweave.com/wandb/bel472-kkr/stepwise-ms3/runs/m4096b72)
 
 Milestone 2 shipped an essay coach backed by Gemini and an official rubric index. This submission adds a fine-tuned numeric scorer, paired model evaluation, automated Vertex AI training, and a production release with request logging. The application uses ModernBERT MoE for numeric scores and Gemini for rubric-grounded feedback and reference writing.
 
